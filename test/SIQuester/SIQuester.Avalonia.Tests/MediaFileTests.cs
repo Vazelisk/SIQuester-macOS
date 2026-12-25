@@ -139,7 +139,7 @@ internal sealed class MediaFileTests
 
         var watch = Stopwatch.StartNew();
         var task = MediaFileOperations.CompressAsync(document, storage, storage.Files.ToArray(), new Progress<int>(progress.Add));
-        Assert.That(watch.ElapsedMilliseconds, Is.LessThan(200), "The method returns at once");
+        Assert.That(watch.ElapsedMilliseconds, Is.LessThan(200 * TestEnvironment.TimeFactor), "The method returns at once");
         Assert.That(document.Changed, Is.False);
 
         await host.WaitAsync(() => task.IsCompleted);

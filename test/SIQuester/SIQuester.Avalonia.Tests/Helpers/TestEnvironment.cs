@@ -110,6 +110,11 @@ internal static class TestEnvironment
     }
 
     /// <summary>
+    /// Limits of time are multiplied by this number: computers of GitHub are several times slower than usual ones.
+    /// </summary>
+    public static int TimeFactor { get; } = Environment.GetEnvironmentVariable("CI") is { Length: > 0 } ? 4 : 1;
+
+    /// <summary>
     /// Folder for screenshots or null when they are not required. Set by the SIQ_SHOTS environment variable.
     /// </summary>
     public static string? ScreenshotFolder => Environment.GetEnvironmentVariable("SIQ_SHOTS");

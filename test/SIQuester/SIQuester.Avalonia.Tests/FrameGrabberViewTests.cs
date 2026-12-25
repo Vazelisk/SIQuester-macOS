@@ -114,8 +114,7 @@ internal sealed class FrameGrabberViewTests
 
         Assert.That(isVisible(host.Film.Frames[29]), Is.False);
         host.Film.SelectedFrame = host.Film.Frames[29];
-        await host.App.LayoutAsync();
-        Assert.That(isVisible(host.Film.Frames[29]), Is.True);
+        await host.WaitAsync(() => isVisible(host.Film.Frames[29]));
     }
 
     [AvaloniaTest]

@@ -94,7 +94,7 @@ internal sealed class FlatViewPerformanceTests
         watch.Restart();
         host.Question(0, 99, 4).Model.Price = 777;
         await host.App.WaitAsync(() => host.Cell(host.Question(0, 99, 4)).FindDescendant<TextBlock>(text => text.Classes.Contains("price"))!.Text == "777");
-        Assert.That(watch.ElapsedMilliseconds, Is.LessThan(1500));
+        Assert.That(watch.ElapsedMilliseconds, Is.LessThan(1500 * TestEnvironment.TimeFactor));
     }
 
     [AvaloniaTest]
@@ -116,7 +116,7 @@ internal sealed class FlatViewPerformanceTests
         Assert.That(view.GetVisualDescendants().OfType<FlatCellView>().Count(), Is.GreaterThan(10));
         await host.App.ScreenshotAsync($"user-{scale}-{mode}".ToLowerInvariant());
         TestContext.Out.WriteLine($"{scale} {mode}: {time} ms");
-        Assert.That(time, Is.LessThan(1500), "Milliseconds");
+        Assert.That(time, Is.LessThan(1500 * TestEnvironment.TimeFactor), "Milliseconds");
     }
 
     [AvaloniaTest]

@@ -10,6 +10,13 @@ namespace SIQuester.Mac.Tests;
 /// </summary>
 internal static partial class PdfText
 {
+    /// <summary>
+    /// Font of the file.
+    /// </summary>
+    /// <param name="Characters">Texts of glyphs by their codes.</param>
+    /// <param name="CodeLength">Number of hexadecimal digits in a code. Fonts with other outlines than TrueType are embedded with short codes: on a Mac they are used for Japanese.</param>
+    private sealed record Font(Dictionary<int, string> Characters, int CodeLength);
+
     [GeneratedRegex(@"(\d+) 0 obj\n(.*?)\nendobj", RegexOptions.Singleline)]
     private static partial Regex ObjectRegex();
 
@@ -25,7 +32,7 @@ internal static partial class PdfText
     [GeneratedRegex(@"/(F\d+) [\d.]+ Tf|<([0-9A-F]+)>|\bET\b")]
     private static partial Regex TextRegex();
 
-    [GeneratedRegex(@"<([0-9A-F]{4})> <([0-9A-F]{4})> <([0-9A-F]{4})>|<([0-9A-F]{4})> <([0-9A-F]+)>")]
+    [GeneratedRegex(@"<([0-9A-F]{2,4})> <([0-9A-F]{2,4})> <([0-9A-F]{4})>|<([0-9A-F]{2,4})> <([0-9A-F]+)>")]
     private static partial Regex MapRegex();
 
     /// <summary>
@@ -42,7 +49,7 @@ internal static partial class PdfText
                 .Where(item => PageRegex().IsMatch(item))
                 .Select(page =>
                 {
-                    var fonts = FontRegex().Matches(page).ToDictionary(match => match.Groups[1].Value, match => GetCharacters(objects, objects[match.Groups[2].Value]));
+                    var fonts = FontRegex().Matches(page).ToDictionary(match => match.Groups[1].Value, match => GetFont(objects, objects[match.Groups[2].Value]));
                     return GetText(GetStream(objects, page, "Contents"), fonts);
                 })
         ];
@@ -57,11 +64,12 @@ internal static partial class PdfText
         return reader.ReadToEnd();
     }
 
-    private static Dictionary<int, string> GetCharacters(Dictionary<string, string> objects, string font)
+    private static Font GetFont(Dictionary<string, string> objects, string font)
     {
         var result = new Dictionary<int, string>();
+        var map = GetStream(objects, font, "ToUnicode")[60..];
 
-        foreach (Match match in MapRegex().Matches(GetStream(objects, font, "ToUnicode")[60..].Replace("<0000> <FFFF>", "")))
+        foreach (Match match in MapRegex().Matches(map.Replace("<0000> <FFFF>", "").Replace("<00> <FF>", "")))
         {
             if (match.Groups[1].Success)
             {
@@ -78,13 +86,13 @@ internal static partial class PdfText
             }
         }
 
-        return result;
+        return new Font(result, font.Contains("/Type3", StringComparison.Ordinal) ? 2 : 4);
     }
 
-    private static string GetText(string content, Dictionary<string, Dictionary<int, string>> fonts)
+    private static string GetText(string content, Dictionary<string, Font> fonts)
     {
         var text = new StringBuilder();
-        Dictionary<int, string>? font = null;
+        Font? font = null;
 
         foreach (Match match in TextRegex().Matches(content))
         {
@@ -92,11 +100,11 @@ internal static partial class PdfText
             {
                 font = fonts[match.Groups[1].Value];
             }
-            else if (match.Groups[2].Success)
+            else if (match.Groups[2].Success && font != null)
             {
-                for (var i = 0; i < match.Groups[2].Length; i += 4)
+                for (var i = 0; i < match.Groups[2].Length; i += font.CodeLength)
                 {
-                    text.Append(font!.GetValueOrDefault(ParseHex(match.Groups[2].Value.Substring(i, 4)), "?"));
+                    text.Append(font.Characters.GetValueOrDefault(ParseHex(match.Groups[2].Value.Substring(i, font.CodeLength)), "?"));
                 }
             }
             else

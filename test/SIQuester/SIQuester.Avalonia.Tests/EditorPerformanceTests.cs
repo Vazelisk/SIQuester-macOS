@@ -4,6 +4,7 @@ using Avalonia.Headless.NUnit;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using NUnit.Framework;
+using SIQuester.Mac.Tests.Helpers;
 using SIQuester.Mac.Views.Editors;
 using SIQuester.ViewModel;
 using System.Diagnostics;
@@ -63,6 +64,6 @@ internal sealed class EditorPerformanceTests
 
         times.Sort();
         TestContext.Out.WriteLine($"PERF median {times[times.Count / 2]:F1} ms, min {times[0]:F1}, max {times[^1]:F1}, visuals {visualCount}");
-        Assert.That(times[times.Count / 2], Is.LessThan(LimitMilliseconds));
+        Assert.That(times[times.Count / 2], Is.LessThan(LimitMilliseconds * TestEnvironment.TimeFactor));
     }
 }

@@ -82,7 +82,7 @@ internal sealed class TreeViewPerformanceTests
         NodeCommands.SetExpanded(host.Package, true, true);
         host.App.Window.UpdateLayout();
         Log($"{name}: all questions are expanded in {watch.ElapsedMilliseconds} ms");
-        Assert.That(watch.ElapsedMilliseconds, Is.LessThan(OpenLimit));
+        Assert.That(watch.ElapsedMilliseconds, Is.LessThan(OpenLimit * TestEnvironment.TimeFactor));
 
         await CheckScrollingAsync(host, $"{name}, complete questions", 200, 40);
         await CheckKeyboardAsync(host, $"{name}, complete questions");
@@ -103,7 +103,7 @@ internal sealed class TreeViewPerformanceTests
         parent.Children.Remove(view);
 
         Log($"{name}: opened in {watch.ElapsedMilliseconds} ms");
-        Assert.That(watch.ElapsedMilliseconds, Is.LessThan(OpenLimit));
+        Assert.That(watch.ElapsedMilliseconds, Is.LessThan(OpenLimit * TestEnvironment.TimeFactor));
         Assert.That(host.Panel.RealizedViews.Count(), Is.LessThan(45), "Only visible rows must be created");
     }
 
@@ -166,6 +166,6 @@ internal sealed class TreeViewPerformanceTests
         times.Sort();
         var median = times[times.Count / 2];
         Log($"{name}, {action}: {times.Count} steps, median {median:0.0} ms, 95% {times[times.Count * 95 / 100]:0.0} ms, maximum {times[^1]:0.0} ms{details}");
-        Assert.That(median, Is.LessThan(limit));
+        Assert.That(median, Is.LessThan(limit * TestEnvironment.TimeFactor));
     }
 }

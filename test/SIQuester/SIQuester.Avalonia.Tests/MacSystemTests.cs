@@ -25,7 +25,7 @@ internal sealed class MacSystemTests
     }
 
     [TearDown]
-    public void TearDown() => _system.Dispose();
+    public void TearDown() => _system?.Dispose(); // It is not created where these tests are skipped
 
     #region Spelling
 
