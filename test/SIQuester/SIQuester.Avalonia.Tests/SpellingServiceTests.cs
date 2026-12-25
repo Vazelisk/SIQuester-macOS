@@ -57,7 +57,17 @@ internal sealed class SpellingServiceTests
     /// <summary>
     /// Lines written to the log by the test.
     /// </summary>
-    private string ReadLog() => File.Exists(FileLog.CurrentFile) ? File.ReadAllText(FileLog.CurrentFile)[(int)_logLength..] : "";
+    private string ReadLog()
+    {
+        if (!File.Exists(FileLog.CurrentFile))
+        {
+            return "";
+        }
+
+        using var stream = new FileStream(FileLog.CurrentFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+        stream.Seek(_logLength, SeekOrigin.Begin);
+        return new StreamReader(stream).ReadToEnd();
+    }
 
     [AvaloniaTest]
     public void Dictionaries_AreLoaded()

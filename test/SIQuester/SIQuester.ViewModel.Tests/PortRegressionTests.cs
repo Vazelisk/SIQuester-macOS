@@ -134,6 +134,19 @@ internal sealed class PortRegressionTests
         document.Dispose();
     }
 
+    /// <summary>
+    /// A new item takes the focus as soon as its editor is shown. If the package is closed before that, editors of other packages must not wait for it.
+    /// </summary>
+    [Test]
+    public void AddedItem_IsForgotten_WhenPackageIsClosed()
+    {
+        var document = CreateDocument();
+        document.Package.AddRound.Execute(null);
+        Assert.That(QDocument.ActivatedObject, Is.Not.Null);
+        document.Dispose();
+        Assert.That(QDocument.ActivatedObject, Is.Null);
+    }
+
     [Test]
     public void SwappedContentItems_AreTrackedOnce()
     {

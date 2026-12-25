@@ -6,7 +6,7 @@
 [исходного кода оригинала](https://github.com/VladimirKhil/SI), интерфейс написан заново на [Avalonia](https://avaloniaui.net).
 Пакеты полностью совместимы с SIQuester и SIGame для Windows.
 
-Программа собрана и проверена на Windows, на настоящем Mac её ещё не запускали: что проверено и что нет, написано в [отчёте о тестах](docs/TESTING.md).
+GitHub собирает программу и проверяет её запуск на настоящих Mac с Intel и Apple Silicon. Люди на Mac ею ещё не пользовались: что проверено и что нет, написано в [отчёте о тестах](docs/TESTING.md).
 
 ![Дерево пакета](docs/images/tree.png)
 
@@ -130,7 +130,7 @@ python tools/macos/package.py
 SIQuester for macOS is an unofficial native version of [SIQuester](https://vladimirkhil.com/si/siquester), the editor of SIGame question packages (`.siq`).
 It is made for Apple Silicon and Intel Macs, needs no Windows, Wine or virtual machines and creates packages that are fully compatible with
 the original SIQuester and SIGame. The editing logic comes from the [original source code](https://github.com/VladimirKhil/SI) by Vladimir Khil (MIT),
-the interface is rewritten with Avalonia. The application is built and tested on Windows and has not been started on a real Mac yet.
+the interface is rewritten with Avalonia. GitHub builds the application and checks that it starts on real Intel and Apple Silicon Macs, but nobody has worked with it on a Mac yet.
 The film search (⌘L, it uses Wikidata) and online question libraries need the Internet, everything else works offline.
 
 **Installation:** ready files will appear on the [Releases](https://github.com/Vazelisk/SIQuester-macOS/releases) page. Until then, build the application yourself.

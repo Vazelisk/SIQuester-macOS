@@ -24,12 +24,10 @@ namespace SIQuester.Mac.Tests;
 /// </summary>
 internal sealed class MacInputTests
 {
-    private static bool _isRegistered;
-
     [AvaloniaTest]
     public async Task ControlClick_OpensContextMenus()
     {
-        Register();
+        using var input = Register();
         using var host = await TreeHost.StartAsync(TestEnvironment.CopyPackage(TestEnvironment.DemoPackage));
         var question = host.Package.Rounds
             .SelectMany(round => round.Themes)
@@ -83,7 +81,7 @@ internal sealed class MacInputTests
     [AvaloniaTest]
     public async Task Emoji_IsInserted_AfterPanelHasTakenFocus()
     {
-        Register();
+        using var input = Register();
         using var host = await TreeHost.StartAsync(TestEnvironment.CopyPackage(TestEnvironment.DemoPackage));
         var question = host.Package.Rounds[0].Themes[0].Questions[0];
         question.IsExpanded = question.OwnerTheme!.IsExpanded = question.OwnerTheme.OwnerRound!.IsExpanded = true;
@@ -109,7 +107,7 @@ internal sealed class MacInputTests
     [AvaloniaTest]
     public async Task CommandWithArrow_MovesCaret_ToEdgesOfText()
     {
-        Register();
+        using var input = Register();
         using var host = await AppHost.StartAsync();
         var field = new TextBox { AcceptsReturn = true, Text = "Первая\nВторая\nТретья" };
         var window = new Window { Content = field, Width = 300, Height = 200 };
@@ -160,14 +158,10 @@ internal sealed class MacInputTests
         }
     }
 
-    internal static void Register()
-    {
-        if (!_isRegistered)
-        {
-            _isRegistered = true;
-            MacInput.Register(Application.Current!.PlatformSettings!.HotkeyConfiguration);
-        }
-    }
+    /// <summary>
+    /// Turns the input of macOS on until the end of the test.
+    /// </summary>
+    internal static IDisposable Register() => MacInput.Register(Application.Current!.PlatformSettings!.HotkeyConfiguration);
 
     private static async Task ControlClickAsync(TreeHost host, Point point)
     {

@@ -26,18 +26,38 @@ internal static class MacInput
     /// Adds handlers for all windows of the application.
     /// </summary>
     /// <param name="keys">Shortcuts of text fields.</param>
-    public static void Register(PlatformHotkeyConfiguration? keys)
+    /// <returns>Object which removes the handlers. The application needs them all the time, but tests of other functions do not expect them.</returns>
+    public static IDisposable Register(PlatformHotkeyConfiguration? keys)
     {
-        InputElement.PointerPressedEvent.AddClassHandler<Window>(OnPressed, RoutingStrategies.Tunnel);
-        InputElement.PointerReleasedEvent.AddClassHandler<Window>(OnReleased, RoutingStrategies.Tunnel);
-        InputElement.GotFocusEvent.AddClassHandler<TextBox>((field, _) => LastField.SetTarget(field));
-        InputElement.TextInputEvent.AddClassHandler<Window>(OnTextInput);
+        IDisposable[] handlers =
+        [
+            InputElement.PointerPressedEvent.AddClassHandler<Window>(OnPressed, RoutingStrategies.Tunnel),
+            InputElement.PointerReleasedEvent.AddClassHandler<Window>(OnReleased, RoutingStrategies.Tunnel),
+            InputElement.GotFocusEvent.AddClassHandler<TextBox>((field, _) => LastField.SetTarget(field)),
+            InputElement.TextInputEvent.AddClassHandler<Window>(OnTextInput)
+        ];
 
         // Cmd+arrows: Avalonia knows only Cmd+Home and Cmd+End, but there are no such keys on MacBooks
-        keys?.MoveCursorToTheStartOfDocument.Add(new KeyGesture(Key.Up, keys.CommandModifiers));
-        keys?.MoveCursorToTheEndOfDocument.Add(new KeyGesture(Key.Down, keys.CommandModifiers));
-        keys?.MoveCursorToTheStartOfDocumentWithSelection.Add(new KeyGesture(Key.Up, keys.CommandModifiers | keys.SelectionModifiers));
-        keys?.MoveCursorToTheEndOfDocumentWithSelection.Add(new KeyGesture(Key.Down, keys.CommandModifiers | keys.SelectionModifiers));
+        (List<KeyGesture> Gestures, KeyGesture Gesture)[] shortcuts = keys == null ? [] :
+        [
+            (keys.MoveCursorToTheStartOfDocument, new KeyGesture(Key.Up, keys.CommandModifiers)),
+            (keys.MoveCursorToTheEndOfDocument, new KeyGesture(Key.Down, keys.CommandModifiers)),
+            (keys.MoveCursorToTheStartOfDocumentWithSelection, new KeyGesture(Key.Up, keys.CommandModifiers | keys.SelectionModifiers)),
+            (keys.MoveCursorToTheEndOfDocumentWithSelection, new KeyGesture(Key.Down, keys.CommandModifiers | keys.SelectionModifiers))
+        ];
+
+        Array.ForEach(shortcuts, shortcut => shortcut.Gestures.Add(shortcut.Gesture));
+
+        return new Registration(() =>
+        {
+            Array.ForEach(handlers, handler => handler.Dispose());
+            Array.ForEach(shortcuts, shortcut => shortcut.Gestures.Remove(shortcut.Gesture));
+        });
+    }
+
+    private sealed class Registration(Action remove) : IDisposable
+    {
+        public void Dispose() => remove();
     }
 
     /// <summary>

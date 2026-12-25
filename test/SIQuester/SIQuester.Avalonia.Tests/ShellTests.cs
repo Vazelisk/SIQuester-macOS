@@ -202,6 +202,7 @@ internal sealed class ShellTests
     public async Task WindowPlacement_IsRemembered()
     {
         using var host = await AppHost.StartAsync();
+        File.Delete(Path.Combine(TestEnvironment.DataFolder, "window.json")); // It could be written by another test
 
         Window Open()
         {

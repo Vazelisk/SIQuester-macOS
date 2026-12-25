@@ -228,7 +228,7 @@ internal sealed class SpellingMenuTests
         using var _ = host;
         var box = host.GetView(question).FindDescendant<ContentItemView>()!.TextBox!;
         await TypeAsync(host.App, box, "Добрый превет ");
-        MacInputTests.Register();
+        using var input = MacInputTests.Register();
         await host.App.ClickAsync(host.App.Window, SpellingHost.GetPoint(box, "превет"), modifiers: RawInputModifiers.Control);
         Assert.That(SpellingHost.GetMenu(box), Does.Contain(Learn));
         await host.App.ClickMenuAsync(host.App.Window, "привет");

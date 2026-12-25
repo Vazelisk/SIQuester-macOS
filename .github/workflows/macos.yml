@@ -74,7 +74,7 @@ jobs:
         run: |
           result=0
           for project in $(find test -name '*.Tests.csproj' | sort); do
-            dotnet test "$project" --configuration Release --verbosity quiet || result=1
+            dotnet test "$project" --configuration Release --verbosity quiet --logger "console;verbosity=minimal" || result=1
           done
           exit $result
 

@@ -4075,6 +4075,9 @@ public sealed class QDocument : WorkspaceViewModel
 
         Lock.WithLock(Document.Dispose); // Saving which is still running must be finished
 
+        // An item added right before closing has not been shown. Editors of other packages would wait until somebody takes it
+        ActivatedObject = null;
+
         // Copied items and the kept auto-save refer to the same files. In this case the files are deleted when the application is closed
         if (!_clipboardService.ContainsData(ClipboardKey) && _incompleteAutoSave == null)
         {
