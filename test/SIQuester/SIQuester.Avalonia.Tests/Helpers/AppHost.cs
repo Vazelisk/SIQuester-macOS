@@ -107,15 +107,15 @@ internal sealed class AppHost : IDisposable
     /// </summary>
     public async Task LayoutAsync(int milliseconds = 50)
     {
+        const int minPassCount = 5; // On a slow computer the first pass can take all the time, but new controls appear only after several ones
         var watch = Stopwatch.StartNew();
 
-        do
+        for (var pass = 0; pass < minPassCount || watch.ElapsedMilliseconds < milliseconds; pass++)
         {
             Dispatcher.UIThread.RunJobs();
             AvaloniaHeadlessPlatform.ForceRenderTimerTick();
             await Task.Delay(10);
         }
-        while (watch.ElapsedMilliseconds < milliseconds);
     }
 
     /// <summary>
