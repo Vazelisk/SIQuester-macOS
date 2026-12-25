@@ -1,0 +1,188 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:f="using:SIQuester.Mac.Tools.Frames"
+    xmlns:v="using:SIQuester.Mac.Tools.Frames.Views"
+    x:Class="SIQuester.Mac.Tools.Frames.Views.FilmView"
+    x:ClassModifier="internal"
+    x:DataType="f:FrameGrabberViewModel">
+    <Grid RowDefinitions="*,Auto,Auto" ColumnDefinitions="1.7*,1*" ColumnSpacing="12" Margin="12,10,12,8">
+        <!-- Selected moment of the film -->
+        <Grid RowDefinitions="*,Auto,Auto">
+            <Border Background="{DynamicResource FrameScreenBrush}" CornerRadius="6" ClipToBounds="True">
+                <Panel>
+                    <Image x:Name="picture" Source="{Binding Preview.Picture}" Stretch="Uniform" IsVisible="{Binding PreviewError, Converter={x:Static StringConverters.IsNullOrEmpty}}" />
+
+                    <Border Classes="tileBadge" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="8" Padding="6,2" IsVisible="{Binding Preview.HasPicture}">
+                        <TextBlock x:Name="time" FontSize="12" FontFeatures="+tnum">
+                            <Run Text="{Binding Preview.PositionText}" FontWeight="SemiBold" /><Run Text=" / " /><Run Text="{Binding Preview.DurationText}" />
+                        </TextBlock>
+                    </Border>
+
+                    <!-- The background is dark in all themes -->
+                    <ThemeVariantScope RequestedThemeVariant="Dark" IsVisible="{Binding PreviewError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="10" MaxWidth="540" Margin="16">
+                            <c:Icon Data="{StaticResource app_warning}" IconSize="28" Foreground="{DynamicResource WarningBrush}" HorizontalAlignment="Center" />
+                            <TextBlock
+                                x:Name="errorText"
+                                Text="{Binding PreviewError}"
+                                Foreground="{DynamicResource WindowForegroundBrush}"
+                                TextWrapping="Wrap"
+                                TextAlignment="Center" />
+                            <v:EngineHelp IsVisible="{Binding CurrentFilm.NeedsEngine, FallbackValue=False}" />
+                            <Button
+                                x:Name="retryButton"
+                                Classes="command"
+                                HorizontalAlignment="Center"
+                                Content="{h:Loc Ru='Повторить', En='Try again'}"
+                                IsVisible="{Binding !CurrentFilm.NeedsEngine, FallbackValue=False}" />
+                        </StackPanel>
+                    </ThemeVariantScope>
+
+                    <ProgressBar IsIndeterminate="True" IsVisible="{Binding Preview.IsLoading}" Height="2" MinHeight="2" VerticalAlignment="Bottom" />
+                </Panel>
+            </Border>
+
+            <!-- A film which cannot be opened has no moments, and the explanation needs more space -->
+            <v:FilmTimeline
+                x:Name="timeline"
+                Grid.Row="1"
+                IsVisible="{Binding !CurrentFilm.HasError, FallbackValue=True}"
+                Margin="0,2,0,4"
+                Duration="{Binding Preview.Duration}"
+                Position="{Binding Preview.Position}"
+                SkipStart="{Binding Options.SkipStart}"
+                SkipEnd="{Binding Options.SkipEnd}"
+                TrackBrush="{DynamicResource SeparatorBrush}"
+                AccentBrush="{DynamicResource AccentFillBrush}"
+                MarkForeground="{DynamicResource FrameScreenForegroundBrush}" />
+
+            <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="4" IsEnabled="{Binding Preview.HasPicture}" IsVisible="{Binding !CurrentFilm.HasError, FallbackValue=True}">
+                <Button x:Name="back10Button" Classes="step" ToolTip.Tip="{h:Loc Ru='На 10 секунд назад (⇧←)', En='10 seconds back (⇧←)'}">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <Path Data="M5,0L0,4L5,8ZM10,0L5,4L10,8Z" />
+                        <TextBlock Text="{h:Loc Ru='10 с', En='10 s'}" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="back1Button" Classes="step" ToolTip.Tip="{h:Loc Ru='На секунду назад (←)', En='1 second back (←)'}">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <Path Data="M5,0L0,4L5,8Z" />
+                        <TextBlock Text="{h:Loc Ru='1 с', En='1 s'}" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="previousButton" Classes="step" ToolTip.Tip="{h:Loc Ru='Предыдущий кадр (⌥←)', En='Previous frame (⌥←)'}">
+                    <Path Data="M6,0L1,4L6,8ZM0,0L1.5,0L1.5,8L0,8Z" />
+                </Button>
+                <Button
+                    x:Name="takeButton"
+                    Classes="command accent"
+                    Content="{h:Loc Ru='Сделать кадр', En='Take frame'}"
+                    ToolTip.Tip="{h:Loc Ru='Добавить этот кадр в вопрос (пробел)', En='Add this frame to the question (space)'}" />
+                <Button x:Name="nextButton" Classes="step" ToolTip.Tip="{h:Loc Ru='Следующий кадр (⌥→)', En='Next frame (⌥→)'}">
+                    <Path Data="M0,0L5,4L0,8ZM4.5,0L6,0L6,8L4.5,8Z" />
+                </Button>
+                <Button x:Name="forward1Button" Classes="step" ToolTip.Tip="{h:Loc Ru='На секунду вперёд (→)', En='1 second forward (→)'}">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <TextBlock Text="{h:Loc Ru='1 с', En='1 s'}" />
+                        <Path Data="M0,0L5,4L0,8Z" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="forward10Button" Classes="step" ToolTip.Tip="{h:Loc Ru='На 10 секунд вперёд (⇧→)', En='10 seconds forward (⇧→)'}">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <TextBlock Text="{h:Loc Ru='10 с', En='10 s'}" />
+                        <Path Data="M0,0L5,4L0,8ZM5,0L10,4L5,8Z" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Grid>
+
+        <!-- Small pictures from the whole film -->
+        <DockPanel Grid.Column="1">
+            <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" MinHeight="26" Margin="0,0,0,4">
+                <TextBlock Classes="part" Text="{h:Loc Ru='Раскадровка', En='Storyboard'}" ToolTip.Tip="{h:Loc Ru='Щёлкните по картинке, чтобы добавить кадр. Если внизу выбран кадр, он будет заменён', En='Click a picture to add the frame. If a frame is selected below, it will be replaced'}" />
+                <Button x:Name="otherPicturesButton" Grid.Column="1" Classes="link" IsVisible="{Binding CurrentFilm.Storyboard.Pictures.Count, FallbackValue=False}" Content="{h:Loc Ru='Показать другие', En='Show others'}" />
+            </Grid>
+            <Panel>
+                <ScrollViewer x:Name="storyboardScroll" HorizontalScrollBarVisibility="Disabled">
+                    <ItemsControl x:Name="storyboard" ItemsSource="{Binding CurrentFilm.Storyboard.Pictures}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <v:TilePanel MinTileWidth="128" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="f:CandidateViewModel">
+                                <Border Classes="tile" Classes.used="{Binding IsUsed}" PointerPressed="OnPicturePressed">
+                                    <Panel Background="Transparent">
+                                        <c:MediaImage Path="{Binding Path}" DecodeWidth="200" StretchDirection="Both" />
+                                        <Border Classes="tileBadge number" IsVisible="{Binding IsUsed}">
+                                            <TextBlock Text="{Binding Number}" />
+                                        </Border>
+                                        <Border Classes="tileBadge time">
+                                            <TextBlock Text="{Binding TimeText}" />
+                                        </Border>
+                                    </Panel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </ScrollViewer>
+                <ProgressBar IsIndeterminate="True" IsVisible="{Binding CurrentFilm.Storyboard.IsLoading, FallbackValue=False}" Height="2" MinHeight="2" VerticalAlignment="Top" />
+            </Panel>
+        </DockPanel>
+
+        <!-- Commands for frames of the question -->
+        <WrapPanel Grid.Row="1" Grid.ColumnSpan="2" Margin="0,10,0,6" ItemSpacing="6" LineSpacing="4">
+            <TextBlock Classes="part" Text="{h:Loc Ru='Кадры вопроса', En='Frames of the question'}" />
+            <TextBlock x:Name="framesText" Text="{Binding CurrentFilm.FramesText}" Foreground="{DynamicResource SecondaryForegroundBrush}" VerticalAlignment="Center" Margin="0,0,10,0" />
+            <Button
+                x:Name="selectButton"
+                Classes="command"
+                Content="{h:Loc Ru='Выбрать заново', En='Select again'}"
+                ToolTip.Tip="{h:Loc Ru='Автоматически выбрать кадры из всего фильма (⌘R)', En='Select frames from the whole film automatically (⌘R)'}" />
+            <c:NumberBox x:Name="count" AutomationProperties.Name="{h:Loc Ru='Число кадров', En='Number of frames'}" Value="{Binding Options.Count}" Minimum="1" Maximum="{x:Static f:FrameLimits.MaxCount}" Width="48" VerticalAlignment="Center" ToolTip.Tip="{h:Loc Ru='Сколько кадров выбирать', En='Number of frames to select'}" />
+            <ComboBox x:Name="distribution" AutomationProperties.Name="{h:Loc Ru='Как выбирать кадры', En='How frames are selected'}" SelectedIndex="{Binding Options.Distribution}" VerticalAlignment="Center">
+                <ComboBoxItem Content="{h:Loc Ru='равномерно', En='evenly'}" />
+                <ComboBoxItem Content="{h:Loc Ru='случайно', En='randomly'}" />
+            </ComboBox>
+            <Button
+                x:Name="replaceButton"
+                Classes="command"
+                Content="{h:Loc Ru='Заменить на этот кадр', En='Replace with this frame'}"
+                IsVisible="{Binding CurrentFilm.SelectedFrame, Converter={x:Static ObjectConverters.IsNotNull}, FallbackValue=False}"
+                ToolTip.Tip="{h:Loc Ru='Поставить кадр из просмотра вместо выбранного (⇧пробел)', En='Put the frame from the preview instead of the selected one (⇧space)'}" />
+            <Button x:Name="shuffleButton" Classes="link" IsEnabled="{Binding CurrentFilm.HasFrames, FallbackValue=False}" Content="{h:Loc Ru='Перемешать', En='Shuffle'}" Margin="6,0,0,0" />
+            <Button x:Name="reverseButton" Classes="link" IsEnabled="{Binding CurrentFilm.HasFrames, FallbackValue=False}" Content="{h:Loc Ru='В обратном порядке', En='Reverse'}" ToolTip.Tip="{h:Loc Ru='Кадры обычно идут от сложного к простому', En='Usually frames go from difficult to easy'}" />
+            <Button x:Name="clearButton" Classes="link" IsEnabled="{Binding CurrentFilm.HasFrames, FallbackValue=False}" Content="{h:Loc Ru='Убрать все', En='Remove all'}" ToolTip.Tip="{h:Loc Ru='Убрать все кадры (⌘⌫)', En='Remove all frames (⌘⌫)'}" />
+            <Button x:Name="undoButton" Classes="link" Content="{h:Loc Ru='Вернуть', En='Undo'}" IsVisible="{Binding CurrentFilm.CanUndo, FallbackValue=False}" ToolTip.Tip="{h:Loc Ru='Отменить последнее изменение кадров (⌘Z)', En='Undo the last change of frames (⌘Z)'}" />
+        </WrapPanel>
+
+        <!-- Frames in the order of showing -->
+        <Border Grid.Row="2" Grid.ColumnSpan="2" MinHeight="92" Background="{DynamicResource EditPanelBrush}" CornerRadius="6" Padding="6">
+            <Panel>
+                <TextBlock
+                    Classes="hint"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    IsVisible="{Binding CurrentFilm.IsWithoutFrames, FallbackValue=False}"
+                    Text="{h:Loc Ru='Нажмите пробел, чтобы сделать кадр из просмотра, или щёлкните по картинке в раскадровке', En='Press the space bar to take a frame from the preview or click a picture of the storyboard'}" />
+                <ScrollViewer x:Name="stripScroll" HorizontalScrollBarVisibility="Disabled">
+                    <v:FrameStrip x:Name="strip" DataContext="{Binding CurrentFilm}" x:DataType="f:FilmViewModel" ItemsSource="{Binding Frames}">
+                        <v:FrameStrip.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <v:TilePanel MinTileWidth="90" MaxTileWidth="200" IsSingleRow="True" />
+                            </ItemsPanelTemplate>
+                        </v:FrameStrip.ItemsPanel>
+                        <v:FrameStrip.ItemTemplate>
+                            <DataTemplate x:DataType="f:FrameViewModel">
+                                <v:FrameTile />
+                            </DataTemplate>
+                        </v:FrameStrip.ItemTemplate>
+                    </v:FrameStrip>
+                </ScrollViewer>
+            </Panel>
+        </Border>
+    </Grid>
+</UserControl>

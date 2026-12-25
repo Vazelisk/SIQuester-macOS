@@ -1,0 +1,85 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:f="using:SIQuester.Mac.Views.Workspaces.FolderSearch"
+    xmlns:p="using:SIQuester.Properties"
+    xmlns:vp="using:SIQuester.ViewModel.Properties"
+    x:Class="SIQuester.Mac.Views.Workspaces.SearchFolderView">
+    <UserControl.Styles>
+        <StyleInclude Source="/Views/Workspaces/PageStyles.axaml" />
+    </UserControl.Styles>
+
+    <Grid x:Name="root" Classes="page" x:DataType="f:FolderSearchModel" DataContext="{x:Null}" RowDefinitions="Auto,Auto,Auto,*">
+        <TextBlock Classes="pageTitle" Text="{x:Static vp:Resources.FileSearch}" />
+
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+            <TextBlock Classes="field" Text="{x:Static p:Resources.SearchText}" />
+            <TextBox x:Name="query" Grid.Column="1" Grid.ColumnSpan="2" Text="{Binding Text}" MaxLength="200" />
+
+            <TextBlock Grid.Row="1" Classes="field" Text="{h:Loc Ru='Папка', En='Folder'}" />
+            <TextBox
+                x:Name="folderBox"
+                Grid.Row="1"
+                Grid.Column="1"
+                Text="{Binding FolderPath}"
+                PlaceholderText="{x:Static p:Resources.SelectSearchFolder}" />
+            <Button x:Name="folderButton" Grid.Row="1" Grid.Column="2" Classes="command" Content="{x:Static p:Resources.SearchFolder}" />
+
+            <CheckBox Grid.Row="2" Grid.Column="1" Grid.ColumnSpan="2" IsChecked="{Binding SearchSubfolders}" Content="{x:Static p:Resources.SubfolderSearch}" />
+        </Grid>
+
+        <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0,12,0,8" MinHeight="32">
+            <StackPanel VerticalAlignment="Center" Spacing="4">
+                <TextBlock
+                    x:Name="status"
+                    TextWrapping="Wrap"
+                    Foreground="{DynamicResource SecondaryForegroundBrush}"
+                    Text="{Binding Status}"
+                    ToolTip.Tip="{Binding UnreadableFiles}" />
+                <ProgressBar
+                    Height="4"
+                    MinHeight="4"
+                    Value="{Binding Progress}"
+                    IsIndeterminate="{Binding IsCounting}"
+                    IsVisible="{Binding IsSearching}" />
+            </StackPanel>
+            <Button
+                x:Name="stopButton"
+                Grid.Column="1"
+                Classes="command"
+                Margin="12,0,0,0"
+                VerticalAlignment="Center"
+                Content="{h:Loc Ru='Остановить', En='Stop'}"
+                IsVisible="{Binding IsSearching}" />
+        </Grid>
+
+        <Border Grid.Row="3" Classes="frame">
+            <ListBox
+                x:Name="results"
+                Classes="pageList"
+                AutomationProperties.Name="{x:Static p:Resources.SearchResults}"
+                ItemsSource="{Binding Results}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="f:FoundText">
+                        <StackPanel Spacing="2" ToolTip.Tip="{Binding Path}">
+                            <DockPanel>
+                                <TextBlock DockPanel.Dock="Left" FontWeight="SemiBold" Text="{Binding FileName}" TextTrimming="CharacterEllipsis" MaxWidth="420" />
+                                <TextBlock
+                                    Classes="hint"
+                                    Margin="10,0,0,0"
+                                    VerticalAlignment="Center"
+                                    TextWrapping="NoWrap"
+                                    TextTrimming="PathSegmentEllipsis"
+                                    Text="{Binding Folder}" />
+                            </DockPanel>
+                            <TextBlock TextWrapping="Wrap"><Run Text="{Binding Begin, Mode=OneTime}" /><Run Text="{Binding Match, Mode=OneTime}" FontWeight="SemiBold" Foreground="{DynamicResource ErrorBrush}" /><Run Text="{Binding End, Mode=OneTime}" /></TextBlock>
+                            <TextBlock Classes="hint" Text="{Binding Location}" />
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+    </Grid>
+</UserControl>

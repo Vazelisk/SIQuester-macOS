@@ -1,0 +1,145 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:wz="using:SIQuester.Mac.Tools.Wizards"
+    xmlns:w="using:SIQuester.Mac.Tools.Wizards.Views"
+    x:Class="SIQuester.Mac.Tools.Wizards.Views.PackagePreviewView"
+    x:ClassModifier="internal"
+    x:DataType="w:PreviewViewModel">
+    <DockPanel>
+        <TextBlock x:Name="summary" DockPanel.Dock="Top" Text="{Binding Summary}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="16,12,16,8" />
+
+        <Border
+            x:Name="problems"
+            DockPanel.Dock="Top"
+            Classes="notice"
+            IsVisible="{Binding HasProblems}"
+            Margin="16,0,16,8"
+            Padding="4">
+            <ScrollViewer MaxHeight="124">
+                <ItemsControl ItemsSource="{Binding Problems}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="wz:WizardProblem">
+                            <Button Classes="problem" Click="OnProblemClick">
+                                <DockPanel>
+                                    <c:Icon
+                                        Classes="severity"
+                                        Classes.error="{Binding IsError}"
+                                        Classes.information="{Binding IsInformation}"
+                                        DockPanel.Dock="Left"
+                                        Data="{StaticResource app_warning}"
+                                        IconSize="14"
+                                        VerticalAlignment="Top"
+                                        Margin="0,2,8,0" />
+                                    <TextBlock Text="{Binding Message}" TextWrapping="Wrap" FontSize="13" />
+                                </DockPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+
+        <ListBox
+            x:Name="rows"
+            Classes="preview"
+            Focusable="True"
+            ItemsSource="{Binding Rows}"
+            SelectedItem="{Binding SelectedRow}"
+            ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+            <ListBox.DataTemplates>
+                <DataTemplate x:DataType="w:RoundRow">
+                    <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,14,0,2">
+                        <TextBlock Text="{Binding Title}" FontSize="17" FontWeight="SemiBold" />
+                        <TextBlock Classes="hint" Text="{Binding Details}" VerticalAlignment="Bottom" Margin="0,0,0,2" TextWrapping="NoWrap" />
+                        <TextBlock
+                            IsVisible="{Binding IsFinal}"
+                            Text="{h:Loc Ru='финал', En='final'}"
+                            Foreground="{DynamicResource FinalRoundBrush}"
+                            VerticalAlignment="Bottom"
+                            Margin="0,0,0,1" />
+                    </StackPanel>
+                </DataTemplate>
+
+                <DataTemplate x:DataType="w:ThemeRow">
+                    <StackPanel Orientation="Horizontal" Spacing="10" Margin="0,8,0,4">
+                        <TextBlock Text="{Binding Title}" FontWeight="SemiBold" />
+                        <TextBlock Classes="hint" Text="{Binding Details}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </DataTemplate>
+
+                <DataTemplate x:DataType="w:QuestionRow">
+                    <Grid ColumnDefinitions="58,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" Margin="0,3">
+                        <StackPanel>
+                            <TextBlock Text="{Binding Price}" FontWeight="SemiBold" />
+                            <TextBlock Text="{Binding Title}" Foreground="{DynamicResource SecondaryForegroundBrush}" FontSize="11" />
+                            <c:Icon
+                                IsVisible="{Binding Problems, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                Data="{StaticResource app_warning}"
+                                Foreground="{DynamicResource WarningBrush}"
+                                IconSize="14"
+                                HorizontalAlignment="Left"
+                                Margin="0,2,0,0"
+                                ToolTip.Tip="{Binding Problems}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Spacing="3">
+                            <TextBlock
+                                IsVisible="{Binding TypeName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                Text="{Binding TypeName}"
+                                FontSize="12"
+                                Foreground="{DynamicResource IconMoveBrush}" />
+                            <TextBlock
+                                IsVisible="{Binding Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                Text="{Binding Text}"
+                                TextWrapping="Wrap"
+                                MaxLines="4"
+                                TextTrimming="CharacterEllipsis" />
+                            <ItemsControl ItemsSource="{Binding Frames}" IsVisible="{Binding Frames.Count}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <WrapPanel />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="w:FrameItem">
+                                        <w:FrameView Classes="movable" PointerPressed="OnFramePressed" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock
+                                IsVisible="{Binding Options, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                Text="{Binding Options}"
+                                TextWrapping="Wrap"
+                                FontSize="13" />
+                            <TextBlock
+                                IsVisible="{Binding Details, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                Classes="hint"
+                                Text="{Binding Details}"
+                                MaxLines="2"
+                                TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+
+                        <StackPanel Classes="answers" Spacing="4">
+                            <Border Classes="answer" IsVisible="{Binding Answer, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                                <TextBlock Text="{Binding Answer}" FontStyle="Italic" TextWrapping="Wrap" MaxLines="4" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Answer}" />
+                            </Border>
+                            <Border Classes="answer absent" IsVisible="{Binding IsAnswerMissing}">
+                                <TextBlock Text="{h:Loc Ru='нет ответа', En='no answer'}" />
+                            </Border>
+                            <ItemsControl ItemsSource="{Binding AnswerFrames}" IsVisible="{Binding AnswerFrames.Count}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="w:FrameItem">
+                                        <w:FrameView PointerPressed="OnFramePressed" />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Grid>
+                </DataTemplate>
+            </ListBox.DataTemplates>
+        </ListBox>
+    </DockPanel>
+</UserControl>

@@ -1,0 +1,64 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:vm="using:SIQuester.ViewModel"
+    xmlns:v="using:SIQuester.Mac.Views"
+    x:Class="SIQuester.Mac.Views.DocumentBreadcrumbs"
+    x:DataType="vm:QDocument">
+    <UserControl.Styles>
+        <Style Selector="Button.crumb">
+            <Setter Property="Padding" Value="6,2" />
+            <Setter Property="FontSize" Value="14" />
+        </Style>
+        <Style Selector="Button.crumbMenu">
+            <Setter Property="Padding" Value="5,2" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+        </Style>
+
+        <!-- Saving is usually fast. The text appears only when it takes noticeable time, so it never blinks -->
+        <Style Selector="Border#savingMark">
+            <Setter Property="Opacity" Value="0" />
+        </Style>
+        <Style Selector="Border#savingMark.active">
+            <Style.Animations>
+                <Animation Delay="0:0:0.4" Duration="0:0:0.2" FillMode="Both">
+                    <KeyFrame Cue="0%">
+                        <Setter Property="Opacity" Value="0" />
+                    </KeyFrame>
+                    <KeyFrame Cue="100%">
+                        <Setter Property="Opacity" Value="1" />
+                    </KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+    </UserControl.Styles>
+
+    <Border Background="{DynamicResource ToolbarBackgroundBrush}" Padding="4,1">
+        <Panel>
+            <ItemsControl ItemsSource="{Binding ActiveChain}" MinHeight="24">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <v:DocumentBreadcrumbPanel />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:IItemViewModel">
+                        <v:DocumentBreadcrumb />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- Covers the end of a long path for a while: nothing is moved -->
+            <Border
+                x:Name="savingMark"
+                Classes.active="{Binding IsSaving}"
+                HorizontalAlignment="Right"
+                Padding="10,0,8,0"
+                IsHitTestVisible="False"
+                Background="{DynamicResource ToolbarBackgroundBrush}">
+                <TextBlock Text="{h:Loc Ru='Сохранение…', En='Saving…'}" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource SecondaryForegroundBrush}" />
+            </Border>
+        </Panel>
+    </Border>
+</UserControl>

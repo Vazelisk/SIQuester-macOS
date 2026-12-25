@@ -1,0 +1,17 @@
+<Project>
+  <PropertyGroup>
+    <Company>Khil-soft</Company>
+    <Copyright>Copyright © Khil-soft 2002 - 2026; macOS port contributors 2026</Copyright>
+
+    <!-- Versions of the original components (upstream commit is recorded in UPSTREAM.md) -->
+    <SIGameVersion>7.13.12</SIGameVersion>
+    <SIQuesterVersion>6.10.0</SIQuesterVersion>
+
+    <!-- Version of the macOS application -->
+    <SIQuesterAvaloniaVersion>1.1.0</SIQuesterAvaloniaVersion>
+
+    <!-- All build output goes to a single "artifacts" folder, sources stay clean -->
+    <UseArtifactsOutput>true</UseArtifactsOutput>
+    <ArtifactsPath Condition="'$(ArtifactsPath)' == ''">$(MSBuildThisFileDirectory)artifacts</ArtifactsPath>
+  </PropertyGroup>
+</Project>

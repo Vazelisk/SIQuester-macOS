@@ -1,0 +1,91 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.Input.Platform;
+using Avalonia.Interactivity;
+
+namespace SIQuester.Mac.Services;
+
+/// <summary>
+/// Adds input which works in all Mac applications but is not supported by Avalonia:
+/// Control+click, characters from the system panel with emoji, movement to the edges of a text.
+/// </summary>
+internal static class MacInput
+{
+    /// <summary>
+    /// Text field which had the focus last. It must not keep a closed package in memory.
+    /// </summary>
+    private static readonly WeakReference<TextBox?> LastField = new(null);
+
+    /// <summary>
+    /// The left button has been pressed together with Control.
+    /// </summary>
+    private static bool _isControlClick;
+
+    /// <summary>
+    /// Adds handlers for all windows of the application.
+    /// </summary>
+    /// <param name="keys">Shortcuts of text fields.</param>
+    public static void Register(PlatformHotkeyConfiguration? keys)
+    {
+        InputElement.PointerPressedEvent.AddClassHandler<Window>(OnPressed, RoutingStrategies.Tunnel);
+        InputElement.PointerReleasedEvent.AddClassHandler<Window>(OnReleased, RoutingStrategies.Tunnel);
+        InputElement.GotFocusEvent.AddClassHandler<TextBox>((field, _) => LastField.SetTarget(field));
+        InputElement.TextInputEvent.AddClassHandler<Window>(OnTextInput);
+
+        // Cmd+arrows: Avalonia knows only Cmd+Home and Cmd+End, but there are no such keys on MacBooks
+        keys?.MoveCursorToTheStartOfDocument.Add(new KeyGesture(Key.Up, keys.CommandModifiers));
+        keys?.MoveCursorToTheEndOfDocument.Add(new KeyGesture(Key.Down, keys.CommandModifiers));
+        keys?.MoveCursorToTheStartOfDocumentWithSelection.Add(new KeyGesture(Key.Up, keys.CommandModifiers | keys.SelectionModifiers));
+        keys?.MoveCursorToTheEndOfDocumentWithSelection.Add(new KeyGesture(Key.Down, keys.CommandModifiers | keys.SelectionModifiers));
+    }
+
+    /// <summary>
+    /// Replaces Control+click with a click of the right button. A Magic Mouse has no right button until it is turned on in the system settings.
+    /// </summary>
+    /// <remarks>https://github.com/AvaloniaUI/Avalonia/issues/5575</remarks>
+    private static void OnPressed(Window window, PointerPressedEventArgs e)
+    {
+        var isControlClick = e.KeyModifiers == KeyModifiers.Control
+            && e.Properties.PointerUpdateKind == PointerUpdateKind.LeftButtonPressed
+            && TopLevel.GetTopLevel(e.Source as Visual) == window; // Items of opened menus are selected as usual
+
+        if (isControlClick)
+        {
+            var properties = new PointerPointProperties(RawInputModifiers.RightMouseButton, PointerUpdateKind.RightButtonPressed);
+            e.Handled = true;
+            ((Interactive)e.Source!).RaiseEvent(new PointerPressedEventArgs(e.Source, e.Pointer, window, e.GetPosition(null), e.Timestamp, properties, KeyModifiers.None));
+        }
+
+        _isControlClick = isControlClick; // The replacing event has been processed here too
+    }
+
+    private static void OnReleased(Window window, PointerReleasedEventArgs e)
+    {
+        if (_isControlClick && e.InitialPressMouseButton == MouseButton.Left)
+        {
+            var properties = new PointerPointProperties(RawInputModifiers.None, PointerUpdateKind.RightButtonReleased);
+            _isControlClick = false;
+            e.Handled = true;
+            (e.Source as Interactive)?.RaiseEvent(new PointerReleasedEventArgs(e.Source, e.Pointer, window, e.GetPosition(null), e.Timestamp, properties, KeyModifiers.None, MouseButton.Right));
+        }
+    }
+
+    /// <summary>
+    /// Returns the character to the text field. When the panel with emoji is opened, the window becomes inactive and the field loses the focus.
+    /// </summary>
+    /// <remarks>https://github.com/AvaloniaUI/Avalonia/issues/20616</remarks>
+    private static void OnTextInput(Window window, TextInputEventArgs e)
+    {
+        if (e.Source == window
+            && !window.IsActive
+            && LastField.TryGetTarget(out var field)
+            && field is { IsReadOnly: false }
+            && TopLevel.GetTopLevel(field) == window
+            && field.Focus())
+        {
+            e.Handled = true;
+            field.RaiseEvent(new TextInputEventArgs { RoutedEvent = InputElement.TextInputEvent, Source = field, Text = e.Text });
+        }
+    }
+}

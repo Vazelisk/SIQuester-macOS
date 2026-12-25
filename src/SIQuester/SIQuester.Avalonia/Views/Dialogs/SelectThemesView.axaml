@@ -1,0 +1,124 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:p="using:SIQuester.Properties"
+    xmlns:e="using:SIQuester.Mac.Services.Export"
+    xmlns:vm="using:SIQuester.ViewModel"
+    x:Class="SIQuester.Mac.Views.Dialogs.SelectThemesView"
+    x:DataType="vm:SelectThemesViewModel">
+    <UserControl.Styles>
+        <Style Selector="Border.round">
+            <Setter Property="Background" Value="{DynamicResource FlatThemeCellBrush}" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="10,2" />
+            <Setter Property="Margin" Value="0,8,0,2" />
+        </Style>
+        <Style Selector="Border.theme">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Padding" Value="24,0,10,0" />
+        </Style>
+        <Style Selector="Border.theme:pointerover">
+            <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel x:Name="root" x:DataType="e:ThemeSelection" Margin="4,0,4,4">
+        <StackPanel DockPanel.Dock="Top" Spacing="10" Margin="0,0,0,6">
+            <TextBlock
+                Classes="hint"
+                Text="{h:Loc Ru='Отмеченные темы будут скопированы в новый пакет вместе с изображениями, звуком и видео. Этот пакет не изменится.', En='Selected themes will be copied to a new package together with images, sound and video. This package will not be changed.'}" />
+
+            <WrapPanel ItemSpacing="20" LineSpacing="8">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button x:Name="allButton" Content="{h:Loc Ru='Отметить все', En='Select all'}" />
+                    <Button x:Name="noneButton" Content="{h:Loc Ru='Снять отметки', En='Select none'}" />
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Text="{x:Static p:Resources.Range}" VerticalAlignment="Center" />
+                    <TextBlock Text="{h:Loc Ru='с', En='from'}" VerticalAlignment="Center" />
+                    <c:NumberBox x:Name="fromBox" Width="50" Minimum="1" Maximum="{Binding Total}" Value="1" VerticalAlignment="Center" />
+                    <TextBlock Text="{h:Loc Ru='по', En='to'}" VerticalAlignment="Center" />
+                    <c:NumberBox x:Name="toBox" Width="50" Minimum="1" Maximum="{Binding Total}" VerticalAlignment="Center" />
+                    <Button x:Name="rangeButton" Content="{h:Loc Ru='Отметить интервал', En='Select range'}" />
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <TextBlock Text="{x:Static p:Resources.TotalThemes}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding Total}" VerticalAlignment="Center" />
+                </StackPanel>
+            </WrapPanel>
+        </StackPanel>
+
+        <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+            <Button
+                x:Name="createButton"
+                DockPanel.Dock="Right"
+                Classes="accent"
+                IsDefault="True"
+                Content="{h:Loc Ru='Создать пакет', En='Create package'}"
+                IsEnabled="{Binding HasSelection}" />
+            <CheckBox
+                DockPanel.Dock="Right"
+                Margin="20,0"
+                IsChecked="{Binding KeepRounds}"
+                Content="{h:Loc Ru='Сохранить раунды', En='Keep rounds'}"
+                ToolTip.Tip="{h:Loc Ru='Если не отмечено, все темы попадут в один раунд «Коллекция тем»', En='If not checked, all themes are placed into one round'}" />
+            <Panel VerticalAlignment="Center">
+                <TextBlock x:Name="summaryText" Text="{Binding Summary}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                <StackPanel x:Name="progressPanel" Orientation="Horizontal" Spacing="12" IsVisible="False">
+                    <TextBlock x:Name="progressText" VerticalAlignment="Center" />
+                    <ProgressBar x:Name="progressBar" Width="180" Height="6" MinHeight="6" VerticalAlignment="Center" />
+                </StackPanel>
+            </Panel>
+        </DockPanel>
+
+        <Border BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="0,1">
+            <!-- Arrows move the focus between check boxes -->
+            <ScrollViewer XYFocus.NavigationModes="Keyboard">
+                <ItemsControl x:Name="rounds" ItemsSource="{Binding Rounds}" Margin="0,0,12,8">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="e:RoundChoice">
+                            <StackPanel>
+                                <Border Classes="round">
+                                    <DockPanel>
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Description}" VerticalAlignment="Center" Margin="12,0,0,0" />
+                                        <CheckBox IsChecked="{Binding IsSelected}">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                        </CheckBox>
+                                    </DockPanel>
+                                </Border>
+
+                                <ItemsControl ItemsSource="{Binding Themes}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="e:ThemeChoice">
+                                            <Border Classes="theme">
+                                                <DockPanel>
+                                                    <TextBlock
+                                                        DockPanel.Dock="Right"
+                                                        Text="{Binding Statistics}"
+                                                        Foreground="{DynamicResource SecondaryForegroundBrush}"
+                                                        VerticalAlignment="Center"
+                                                        Margin="12,0,0,0" />
+                                                    <CheckBox IsChecked="{Binding IsSelected}" HorizontalAlignment="Stretch">
+                                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                                            <TextBlock Text="{Binding Number}" MinWidth="20" Foreground="{DynamicResource SecondaryForegroundBrush}" />
+                                                            <TextBlock Text="{Binding Name}" />
+                                                        </StackPanel>
+                                                    </CheckBox>
+                                                </DockPanel>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+    </DockPanel>
+</UserControl>

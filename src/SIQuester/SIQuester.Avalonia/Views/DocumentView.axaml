@@ -1,0 +1,65 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:p="using:SIQuester.Properties"
+    xmlns:vm="using:SIQuester.ViewModel"
+    xmlns:v="using:SIQuester.Mac.Views"
+    x:Class="SIQuester.Mac.Views.DocumentView"
+    x:DataType="vm:QDocument"
+    Background="{DynamicResource WindowBackgroundBrush}">
+    <UserControl.Styles>
+        <Style Selector="Border#dialogSurface">
+            <Setter Property="Margin" Value="24,20" />
+            <Setter Property="Padding" Value="12" />
+        </Style>
+
+        <!-- Small window: dialogs need the whole page -->
+        <Style Selector="v|DocumentView.compact Border#dialogSurface">
+            <Setter Property="Margin" Value="8" />
+            <Setter Property="Padding" Value="4,8" />
+        </Style>
+    </UserControl.Styles>
+
+    <Panel>
+        <DockPanel x:Name="page">
+            <v:DocumentToolbar x:Name="toolbar" DockPanel.Dock="Top" />
+            <v:DocumentBreadcrumbs x:Name="breadcrumbs" DockPanel.Dock="Top" />
+            <v:ContextToolbar x:Name="contextToolbar" DockPanel.Dock="Top" />
+
+            <Grid x:Name="body" ColumnDefinitions="0,Auto,*">
+                <Decorator x:Name="sidePanelHost" />
+                <GridSplitter x:Name="splitter" Grid.Column="1" Width="5" MinWidth="5" Focusable="False" IsVisible="{Binding IsSideOpened}" Background="{DynamicResource SeparatorBrush}" />
+                <Decorator x:Name="contentHost" Grid.Column="2" />
+                <ProgressBar x:Name="progress" Grid.ColumnSpan="3" IsIndeterminate="True" IsVisible="{Binding IsProgress}" Height="3" MinHeight="3" VerticalAlignment="Top" />
+                <ProgressBar x:Name="downloading" Grid.ColumnSpan="3" IsIndeterminate="True" IsVisible="{Binding IsDownloading}" Height="3" MinHeight="3" VerticalAlignment="Top" />
+            </Grid>
+        </DockPanel>
+
+        <!-- Dialogs of the document: export, question preview, theme selection -->
+        <Panel x:Name="dialogLayer" IsVisible="False" KeyboardNavigation.TabNavigation="Cycle" Background="{DynamicResource OverlayBrush}">
+            <Border
+                x:Name="dialogSurface"
+                CornerRadius="8"
+                BorderThickness="1"
+                BorderBrush="{DynamicResource SeparatorBrush}"
+                ClipToBounds="True"
+                Focusable="True"
+                Background="{DynamicResource WindowBackgroundBrush}">
+                <DockPanel>
+                    <DockPanel DockPanel.Dock="Top" Margin="4,0,4,4">
+                        <Button x:Name="closeDialogButton" Classes="tool" DockPanel.Dock="Right" Padding="8" ToolTip.Tip="{v:DocumentHint Text={x:Static p:Resources.Close}, Keys='esc'}">
+                            <c:Icon Data="{StaticResource mac_close}" IconSize="12" StrokeThickness="2" />
+                        </Button>
+                        <TextBlock x:Name="dialogTitle" FontSize="16" FontWeight="Bold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                    <ContentControl
+                        x:Name="dialogContent"
+                        Content="{Binding Dialog}"
+                        HorizontalContentAlignment="Stretch"
+                        VerticalContentAlignment="Stretch" />
+                </DockPanel>
+            </Border>
+        </Panel>
+    </Panel>
+</UserControl>

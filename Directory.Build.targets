@@ -1,0 +1,8 @@
+<Project>
+  <PropertyGroup>
+    <!-- SIPackages produces a NuGet package on every build upstream; it is not needed here -->
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+    <!-- Vendored upstream projects are compiled as is: do not flood the log with their warnings -->
+    <NoWarn Condition="'$(IsPortProject)' != 'true'">$(NoWarn);CS1591;CS1573;CS8600;CS8601;CS8602;CS8603;CS8604;CS8618;CS8625;CS8765;CS8767;CS0618;SYSLIB0014;SYSLIB0021;CS4014;CS1998;CS0168;CS0169;CS0649;CS0414</NoWarn>
+  </PropertyGroup>
+</Project>

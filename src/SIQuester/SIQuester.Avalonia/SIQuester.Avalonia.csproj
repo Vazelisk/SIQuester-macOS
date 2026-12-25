@@ -1,0 +1,78 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <IsPortProject>true</IsPortProject>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>SIQuester.Mac</RootNamespace>
+    <AssemblyName>SIQuester</AssemblyName>
+    <AssemblyTitle>SIQuester</AssemblyTitle>
+    <Product>SIQuester</Product>
+    <Description>SIGame package editor for macOS (Avalonia UI)</Description>
+    <Version>$(SIQuesterAvaloniaVersion)</Version>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <SatelliteResourceLanguages>ru-RU</SatelliteResourceLanguages>
+    <!-- Culture data for ru-RU is taken from the system ICU on macOS -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <TieredPGO>true</TieredPGO>
+    <!-- Precompiled code makes the start twice as fast. The runtime itself is already precompiled -->
+    <PublishReadyToRun Condition="'$(RuntimeIdentifier)' != ''">true</PublishReadyToRun>
+    <PublishReadyToRunComposite>false</PublishReadyToRunComposite>
+    <ServerGarbageCollector>false</ServerGarbageCollector>
+    <ConcurrentGarbageCollection>true</ConcurrentGarbageCollection>
+    <WarningsAsErrors>$(WarningsAsErrors);AVLN2000</WarningsAsErrors>
+    <PublishDocumentationFiles>false</PublishDocumentationFiles>
+    <PublishReferencesDocumentationFiles>false</PublishReferencesDocumentationFiles>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.1.6" />
+    <PackageReference Include="Avalonia.Controls.WebView" Version="12.1.2" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="10.0.3" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.3" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="10.0.3" />
+    <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="10.0.3" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SIQuester.ViewModel\SIQuester.ViewModel.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="SIQuester.Avalonia.Tests" />
+  </ItemGroup>
+
+  <!-- Localized strings are shared with the original WPF application -->
+  <ItemGroup>
+    <Compile Include="..\SIQuester\Properties\Resources.Designer.cs" Link="Properties\Resources.Designer.cs" />
+    <EmbeddedResource Include="..\SIQuester\Properties\Resources.resx" Link="Properties\Resources.resx" LogicalName="SIQuester.Properties.Resources.resources" />
+    <EmbeddedResource Include="..\SIQuester\Properties\Resources.ru-RU.resx" Link="Properties\Resources.ru-RU.resx" LogicalName="SIQuester.Properties.Resources.ru-RU.resources" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+
+  <!-- Read-only content that lives next to the executable in development and in Contents/Resources inside the .app bundle -->
+  <ItemGroup>
+    <None Include="..\SIQuester\wwwroot\**" Link="wwwroot\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\SIQuester\Help.ru-RU.pdf" Link="Help.ru-RU.pdf" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\SIQuester\Help.en-US.pdf" Link="Help.en-US.pdf" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Licenses\**" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Help\**" CopyToOutputDirectory="PreserveNewest" />
+    <!-- The rest of the original licence files belongs to components used only by the Windows version -->
+    <None Include="..\SIQuester\licenses\Modern UI Icons.license.txt" Link="Licenses\Modern UI Icons.LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\SIQuester\licenses\OpenAI.LICENSE.txt;..\SIQuester\licenses\Polly.LICENSE.txt;..\SIQuester\licenses\Steamworks.NET.LICENSE.txt;..\SIQuester\licenses\YamlDotNet.LICENSE.txt" Link="Licenses\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\..\LICENSE" Link="Licenses\SIQuester.LICENSE.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\..\test\SIGame\SIGame.Tests\SIGameTestNew.siq" Link="Templates\SIGameTestNew.siq" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\..\test\SIGame\SIGame.Tests\SIGameTestEn.siq" Link="Templates\SIGameTestEn.siq" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="appsettings.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

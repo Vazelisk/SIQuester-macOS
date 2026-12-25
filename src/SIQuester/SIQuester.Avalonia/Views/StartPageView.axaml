@@ -1,0 +1,81 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:cv="using:SIQuester.Mac.Converters"
+    xmlns:p="using:SIQuester.Properties"
+    xmlns:vm="using:SIQuester.ViewModel"
+    xmlns:v="using:SIQuester.Mac.Views"
+    x:Class="SIQuester.Mac.Views.StartPageView"
+    x:DataType="vm:MainViewModel">
+    <ScrollViewer>
+        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center" Width="660" Margin="0,24" Spacing="16">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
+                <Button Classes="start" Command="{Binding New}">
+                    <StackPanel Spacing="6">
+                        <c:Icon Data="{StaticResource app_new}" IconSize="28" Foreground="{DynamicResource AccentBrush}" />
+                        <TextBlock Text="{h:Loc Ru='Новый пакет', En='New package'}" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button Classes="start" Command="{Binding Open}">
+                    <StackPanel Spacing="6">
+                        <c:Icon Data="{StaticResource app_open}" IconSize="28" Foreground="#E2A21B" />
+                        <TextBlock Text="{h:Loc Ru='Открыть…', En='Open…'}" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="framesWizard" Classes="start" ToolTip.Tip="{h:Loc Ru='Собрать пакет из папки с картинками, аудио или видео', En='Build a package from a folder with images, audio or video'}">
+                    <StackPanel Spacing="6">
+                        <c:Icon Data="{StaticResource mac_film}" IconSize="28" Foreground="{DynamicResource AccentBrush}" />
+                        <TextBlock Text="{h:Loc Ru='Из папки с медиа', En='From media folder'}" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <Button x:Name="tableImport" Classes="start" ToolTip.Tip="{h:Loc Ru='Собрать пакет из таблицы Excel, Numbers, Google Таблиц или CSV', En='Build a package from Excel, Numbers, Google Sheets or CSV'}">
+                    <StackPanel Spacing="6">
+                        <c:Icon Data="{StaticResource mac_table}" IconSize="28" Foreground="{DynamicResource AccentBrush}" />
+                        <TextBlock Text="{h:Loc Ru='Из таблицы', En='From table'}" HorizontalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+
+            <StackPanel IsVisible="{Binding Settings.History.Files.Count}" Spacing="8">
+                <TextBlock Text="{x:Static p:Resources.RecentFiles}" FontSize="22" HorizontalAlignment="Center" />
+                <ItemsControl ItemsSource="{Binding Settings.History.Files}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="x:String">
+                            <Button
+                                Classes="recent"
+                                Command="{Binding $parent[v:StartPageView].((vm:MainViewModel)DataContext).OpenRecent}"
+                                CommandParameter="{Binding}"
+                                ToolTip.Tip="{Binding}">
+                                <DockPanel>
+                                    <Button
+                                        Classes="tool removeRecent"
+                                        DockPanel.Dock="Right"
+                                        Command="{Binding $parent[v:StartPageView].((vm:MainViewModel)DataContext).RemoveRecent}"
+                                        CommandParameter="{Binding}"
+                                        ToolTip.Tip="{x:Static p:Resources.RemoveLink}">
+                                        <Path Data="M0,0L8,8M0,8L8,0" Stroke="{DynamicResource SecondaryForegroundBrush}" StrokeThickness="1.6" />
+                                    </Button>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Converter={x:Static cv:PathConverters.FileName}}" FontSize="16" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Converter={x:Static cv:PathConverters.Directory}}" FontSize="11" Opacity="0.65" TextTrimming="PathSegmentEllipsis" />
+                                    </StackPanel>
+                                </DockPanel>
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <TextBlock
+                Text="{h:Loc Ru='Перетащите сюда файлы .siq, чтобы открыть их', En='Drop .siq files here to open them'}"
+                HorizontalAlignment="Center"
+                Opacity="0.6" />
+
+            <Expander Header="{x:Static p:Resources.ContentGuidelineHeader}" HorizontalAlignment="Stretch">
+                <TextBlock Text="{x:Static p:Resources.ContentGuideline}" TextWrapping="Wrap" />
+            </Expander>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

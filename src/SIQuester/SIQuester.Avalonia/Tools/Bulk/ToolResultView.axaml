@@ -1,0 +1,14 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:b="using:SIQuester.Mac.Tools.Bulk"
+    x:Class="SIQuester.Mac.Tools.Bulk.ToolResultView"
+    x:DataType="b:PackageToolViewModel"
+    VerticalAlignment="Center">
+    <!-- The grid takes only the required width: the button is next to a short text and does not leave the window because of a long one -->
+    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="4" HorizontalAlignment="Left">
+        <TextBlock x:Name="resultText" Text="{Binding ResultText}" Foreground="{DynamicResource SuccessBrush}" TextWrapping="Wrap" VerticalAlignment="Center" />
+        <Button x:Name="undoButton" Grid.Column="1" Classes="link" Content="{h:Loc Ru='Отменить', En='Undo'}" IsVisible="{Binding CanUndo}" VerticalAlignment="Center" />
+    </Grid>
+</UserControl>

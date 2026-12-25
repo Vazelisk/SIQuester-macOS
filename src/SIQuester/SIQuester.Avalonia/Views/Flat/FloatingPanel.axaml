@@ -1,0 +1,105 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:f="using:SIQuester.Mac.Views.Flat"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:p="using:SIQuester.Properties"
+    xmlns:s="using:SIQuester.Mac.Services"
+    xmlns:v="using:SIQuester.Mac.Views"
+    xmlns:vm="using:SIQuester.ViewModel"
+    x:Class="SIQuester.Mac.Views.Flat.FloatingPanel">
+    <UserControl.Styles>
+        <Style Selector="Border.floating">
+            <Setter Property="Background" Value="{DynamicResource WindowBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SeparatorBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="BoxShadow" Value="0 3 12 0 #60000000" />
+            <Setter Property="Opacity" Value="0.9" />
+            <Setter Property="Transitions">
+                <Transitions>
+                    <DoubleTransition Property="Opacity" Duration="0:0:0.2" />
+                </Transitions>
+            </Setter>
+        </Style>
+
+        <!-- Only the type picker is shown near a tile. The type is one of the fields when all of them are shown -->
+        <Style Selector="TextBlock.nodeTitle">
+            <Setter Property="IsVisible" Value="False" />
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="Margin" Value="8,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.floating.expanded TextBlock.nodeTitle">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="Border.floating.expanded Panel.typeBox">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+
+        <Style Selector="Border.floating:pointerover, Border.floating:focus-within, Border.floating.expanded">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+    </UserControl.Styles>
+
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="vm:PackageViewModel">
+            <TextBlock Text="{x:Static p:Resources.Package}" FontSize="16" VerticalAlignment="Center" Margin="8,0" />
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:RoundViewModel">
+            <StackPanel Orientation="Horizontal" Spacing="2">
+                <TextBlock Classes="nodeTitle" Text="{x:Static p:Resources.Round}" />
+                <Panel Classes="typeBox">
+                    <c:OptionPicker Width="130" Focusable="False" Options="{x:Static s:OptionLists.RoundTypes}" OwnValueTitle="{h:Loc Ru='Собственный тип раунда: его поймёт только программа, для которой он придуман', En='Own round type: only the application it was created for knows it'}" Value="{Binding Model.Type, Mode=TwoWay}" ToolTip.Tip="{x:Static p:Resources.Type}" />
+                </Panel>
+                <v:DocumentToolButton Command="{Binding Remove}" IsEditing="True" ToolTip.Tip="{v:DocumentHint Text={x:Static p:Resources.RemoveRound}, Keys='⌘⌫'}">
+                    <c:Icon Data="{StaticResource app_delete}" IconSize="16" StrokeThickness="2" Foreground="{DynamicResource IconRemoveBrush}" />
+                </v:DocumentToolButton>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:ThemeViewModel">
+            <StackPanel Orientation="Horizontal" Spacing="2">
+                <TextBlock Classes="nodeTitle" Text="{x:Static p:Resources.Theme}" />
+                <v:DocumentToolButton Command="{Binding Remove}" IsEditing="True" ToolTip.Tip="{v:DocumentHint Text={x:Static p:Resources.RemoveTheme}, Keys='⌘⌫'}">
+                    <c:Icon Data="{StaticResource app_delete}" IconSize="16" StrokeThickness="2" Foreground="{DynamicResource IconRemoveBrush}" />
+                </v:DocumentToolButton>
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:QuestionViewModel">
+            <StackPanel Orientation="Horizontal" Spacing="2">
+                <TextBlock Classes="nodeTitle" Text="{x:Static p:Resources.Question}" />
+                <Panel Classes="typeBox">
+                    <c:OptionPicker Width="190" Focusable="False" Options="{x:Static s:OptionLists.QuestionTypes}" Value="{Binding TypeName, Mode=TwoWay}" ToolTip.Tip="{x:Static p:Resources.QuestionType}" IsVisible="{Binding Model.Price, Converter={x:Static f:FlatConverters.IsUsualPrice}}" />
+                </Panel>
+                <v:DocumentToolButton Command="{Binding OwnerTheme.OwnerRound.OwnerPackage.Document.PlayQuestion}" CommandParameter="{Binding}" ToolTip.Tip="{v:DocumentHint Text={x:Static p:Resources.PlayQuestion}, Keys='⌘P'}" IsVisible="{Binding Model.Price, Converter={x:Static f:FlatConverters.IsUsualPrice}}">
+                    <c:Icon Data="{StaticResource app_play}" IconSize="16" Foreground="{DynamicResource IconAddBrush}" />
+                </v:DocumentToolButton>
+                <v:DocumentToolButton Command="{Binding SwitchEmpty}" IsEditing="True" ToolTip.Tip="{x:Static p:Resources.MakeEmpty}" IsVisible="{Binding Model.Price, Converter={x:Static f:FlatConverters.IsUsualPrice}}">
+                    <c:Icon Data="{StaticResource app_contrast}" IconSize="16" />
+                </v:DocumentToolButton>
+                <v:DocumentToolButton Command="{Binding SwitchEmpty}" IsEditing="True" ToolTip.Tip="{x:Static p:Resources.MakeNonEmpty}" IsVisible="{Binding Model.Price, Converter={x:Static f:FlatConverters.IsEmptyPrice}}">
+                    <c:Icon Data="{StaticResource app_contrast}" IconSize="16" />
+                </v:DocumentToolButton>
+                <v:DocumentToolButton Command="{Binding Remove}" IsEditing="True" ToolTip.Tip="{v:DocumentHint Text={x:Static p:Resources.RemoveQuestion}, Keys='⌘⌫'}">
+                    <c:Icon Data="{StaticResource app_delete}" IconSize="16" StrokeThickness="2" Foreground="{DynamicResource IconRemoveBrush}" />
+                </v:DocumentToolButton>
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <Border x:Name="frame" Classes="floating">
+        <DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="4,3">
+                <Button x:Name="expandButton" DockPanel.Dock="Right" Classes="tool" VerticalAlignment="Center" Focusable="False">
+                    <c:Icon x:Name="expandIcon" Data="{StaticResource mac_chevron}" IconSize="12" StrokeThickness="2" />
+                </Button>
+                <ContentControl x:Name="commands" />
+            </DockPanel>
+            <f:NodeEditPanel x:Name="editors" ShowHeader="False" IsVisible="False" />
+        </DockPanel>
+    </Border>
+</UserControl>

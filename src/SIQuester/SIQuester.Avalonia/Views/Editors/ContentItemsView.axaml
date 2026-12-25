@@ -1,0 +1,12 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:e="using:SIQuester.Mac.Views.Editors"
+    xmlns:vm="using:SIQuester.ViewModel"
+    x:Class="SIQuester.Mac.Views.Editors.ContentItemsView"
+    x:DataType="vm:ContentItemsViewModel">
+    <!-- Items are created in code, see ContentItemView -->
+    <StackPanel x:Name="root" Spacing="4" Background="Transparent">
+        <e:ContentPanel x:Name="panel" />
+    </StackPanel>
+</UserControl>

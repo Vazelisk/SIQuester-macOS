@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>CFBundleInfoDictionaryVersion</key>
+    <string>6.0</string>
+    <key>CFBundlePackageType</key>
+    <string>APPL</string>
+    <key>CFBundleIdentifier</key>
+    <string>io.github.vazelisk.siquester</string>
+    <key>CFBundleName</key>
+    <string>SIQuester</string>
+    <key>CFBundleDisplayName</key>
+    <string>SIQuester</string>
+    <key>CFBundleExecutable</key>
+    <string>SIQuester</string>
+    <key>CFBundleIconFile</key>
+    <string>AppIcon</string>
+    <!-- Versions are replaced by the build scripts -->
+    <key>CFBundleShortVersionString</key>
+    <string>0.0.0</string>
+    <key>CFBundleVersion</key>
+    <string>0.0.0</string>
+    <key>LSMinimumSystemVersion</key>
+    <string>12.0</string>
+    <key>LSApplicationCategoryType</key>
+    <string>public.app-category.productivity</string>
+    <key>NSHumanReadableCopyright</key>
+    <string>SIQuester © Vladimir Khil. macOS version © 2026 contributors. MIT License</string>
+    <key>NSHighResolutionCapable</key>
+    <true/>
+    <key>NSPrincipalClass</key>
+    <string>NSApplication</string>
+    <key>NSSupportsAutomaticTermination</key>
+    <false/>
+    <key>NSSupportsSuddenTermination</key>
+    <false/>
+    <key>CFBundleDevelopmentRegion</key>
+    <string>ru</string>
+    <key>CFBundleLocalizations</key>
+    <array>
+        <string>ru</string>
+        <string>en</string>
+    </array>
+    <!-- Question preview and media player use a local web server available only on this computer -->
+    <key>NSAppTransportSecurity</key>
+    <dict>
+        <key>NSAllowsLocalNetworking</key>
+        <true/>
+    </dict>
+    <key>NSDesktopFolderUsageDescription</key>
+    <string>SIQuester открывает и сохраняет пакеты и медиафайлы, которые вы выбираете.</string>
+    <key>NSDocumentsFolderUsageDescription</key>
+    <string>SIQuester открывает и сохраняет пакеты и медиафайлы, которые вы выбираете.</string>
+    <key>NSDownloadsFolderUsageDescription</key>
+    <string>SIQuester открывает и сохраняет пакеты и медиафайлы, которые вы выбираете.</string>
+    <key>NSRemovableVolumesUsageDescription</key>
+    <string>SIQuester открывает и сохраняет пакеты и медиафайлы, которые вы выбираете.</string>
+    <key>NSNetworkVolumesUsageDescription</key>
+    <string>SIQuester открывает и сохраняет пакеты и медиафайлы, которые вы выбираете.</string>
+    <key>CFBundleDocumentTypes</key>
+    <array>
+        <dict>
+            <key>CFBundleTypeName</key>
+            <string>Пакет вопросов SIGame</string>
+            <key>CFBundleTypeRole</key>
+            <string>Editor</string>
+            <key>CFBundleTypeIconFile</key>
+            <string>Document</string>
+            <key>LSHandlerRank</key>
+            <string>Default</string>
+            <key>LSItemContentTypes</key>
+            <array>
+                <string>io.github.vazelisk.siquester.siq</string>
+            </array>
+        </dict>
+    </array>
+    <!-- "Imported" because the format belongs to the original SIQuester and SIGame -->
+    <key>UTImportedTypeDeclarations</key>
+    <array>
+        <dict>
+            <key>UTTypeIdentifier</key>
+            <string>io.github.vazelisk.siquester.siq</string>
+            <key>UTTypeDescription</key>
+            <string>Пакет вопросов SIGame</string>
+            <key>UTTypeIconFile</key>
+            <string>Document</string>
+            <key>UTTypeConformsTo</key>
+            <array>
+                <string>public.data</string>
+                <string>public.content</string>
+            </array>
+            <key>UTTypeTagSpecification</key>
+            <dict>
+                <key>public.filename-extension</key>
+                <array>
+                    <string>siq</string>
+                </array>
+                <key>public.mime-type</key>
+                <array>
+                    <string>application/x-siq</string>
+                </array>
+            </dict>
+        </dict>
+    </array>
+</dict>
+</plist>

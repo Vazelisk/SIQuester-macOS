@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIQuester for macOS: guide</title>
+<link rel="stylesheet" href="guide.css">
+</head>
+<body>
+<div class="page">
+<nav>
+<a href="#start">Quick start</a>
+<a href="#window">The window</a>
+<a href="#tree">Tree</a>
+<a href="#tiles">Tiles</a>
+<a href="#questions">Questions and answers</a>
+<a href="#media">Pictures, audio, video</a>
+<a href="#preview">Question preview</a>
+<a href="#frames">“Guess the film” packages</a>
+<a href="#bulk">Bulk edit</a>
+<a href="#check">Package check</a>
+<a href="#spelling">Spelling</a>
+<a href="#replace">Find and replace</a>
+<a href="#size">Package size</a>
+<a href="#import">Import</a>
+<a href="#export">Export</a>
+<a href="#safety">Saving and recovery</a>
+<a href="#settings">Settings</a>
+<a href="#keys">Keyboard shortcuts</a>
+<a href="#problems">Troubleshooting</a>
+</nav>
+<main>
+<h1>SIQuester for macOS: guide</h1>
+<p class="lead">An editor of SIGame packages. This guide describes the Mac version and its differences from the Windows application.</p>
+
+<h2 id="start">Quick start</h2>
+<ol>
+<li>Click <b>New package</b> on the start page and choose a variant, e.g. “Classic game”. Rounds and prices are shown on the right. Click <b>Create</b>.</li>
+<li>Click a question and expand it with the arrow on the left. Type a text or drag pictures, audio and video from Finder.</li>
+<li>Type the right answer. <kbd>↩</kbd> adds one more accepted variant.</li>
+<li>Look at the question on the game table: <kbd>⌘</kbd> <kbd>P</kbd>.</li>
+<li>Check the whole package: <kbd>⌘</kbd> <kbd>K</kbd>. Save it: <kbd>⌘</kbd> <kbd>S</kbd>. If the package has no tags, the application offers to set them. It is optional: click “Cancel”, and the package is saved without them.</li>
+</ol>
+<p>The <code>.siq</code> file can be opened in SIGame and in SIQuester for Windows.</p>
+
+<h2 id="window">The window</h2>
+<ul>
+<li>Packages and pages are opened in tabs. Any item can be dragged to another tab: hold it over the tab title.</li>
+<li>The package toolbar contains saving, undo, views, search and tools. The path to the selected item is below it.</li>
+<li>The next row belongs to the selected item: add, duplicate, delete, change the question type, add an answer, an author, a source or a comment. Most of these commands are also in the menu “Item” at the top of the screen, and the most useful ones are in the menu of the right mouse button. <kbd>Control</kbd>-click opens the same menu.</li>
+<li>The menu “View” switches between the tree and tiles, the layout of tiles and the theme: light, dark or dark gray.</li>
+<li>Search in the package: <kbd>⌘</kbd> <kbd>F</kbd>, then <kbd>↩</kbd> for the next match and <kbd>⇧</kbd> <kbd>↩</kbd> for the previous one. The field turns red when nothing is found.</li>
+<li>The side panel is opened by the first button of the toolbar. It contains authors, sources, all media files and statistics.</li>
+<li>The place where a file is used is shown under its name: a click shows this place, the next click shows the next one. The button with a triangle leaves only unused files in the list.</li>
+<li>Files can be dragged from the side panel to questions. <kbd>Space</kbd> opens a file, <kbd>↩</kbd> renames it.</li>
+</ul>
+
+<h2 id="tree">Tree</h2>
+<p>The whole package as one list. A collapsed question shows its text or thumbnails of its pictures and the answer. The arrow on the left opens editors.</p>
+<ul>
+<li>Names and prices are edited right in the row: <kbd>↩</kbd> writes the new value, <kbd>Esc</kbd> returns the old one. A double click on a collapsed question opens the clicked part for editing: the text, a picture or the answer.</li>
+<li>Drag questions, themes and rounds by an empty place of the row, not by the name or the price. Hold <kbd>⌥</kbd> to create a copy, press <kbd>Esc</kbd> to cancel. Wait over a collapsed theme, and it opens.</li>
+<li><kbd>⌥</kbd> <kbd>→</kbd> expands everything inside a theme, a round or the package, <kbd>⌥</kbd> <kbd>←</kbd> collapses it.</li>
+<li>Files from Finder can be dropped on a question. Pictures dropped on a theme create new questions.</li>
+<li>The type of a round is selected to the right of its name: “Table”, “Theme list” for the final, or “Other…” for a type of your own. SIGame plays a round of such a type as an ordinary table.</li>
+</ul>
+
+<h2 id="tiles">Tiles</h2>
+<p>A view that looks like the game table.</p>
+<ul>
+<li>The slider or <kbd>⌘</kbd> <kbd>+</kbd> and <kbd>⌘</kbd> <kbd>−</kbd> change the scale: rounds with themes, themes with prices, questions with their content and answers.</li>
+<li>The pencil to the right of the search field selects where to edit: “Fixed panel” is on the right, “Floating panel” is near the tile, and then the name and the price are edited right in it.</li>
+<li><kbd>↩</kbd> or a double click starts editing, <kbd>Esc</kbd> returns to tiles. <kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>→</kbd> opens the next question, and the cursor stays in the same field: it is convenient for typing answers one by one.</li>
+<li>Drag tiles with the mouse, hold <kbd>⌥</kbd> to copy. Files from Finder can be dropped on a question or a theme.</li>
+<li>Small marks show unfinished questions: without an answer, content or a file.</li>
+</ul>
+
+<h2 id="questions">Questions and answers</h2>
+<ul>
+<li>The question type is selected in the expanded question or on the toolbar. Its parameters appear below: for example, the theme, the price and who can get a question with a secret.</li>
+<li>The “+” button after the content adds a text, a picture, audio, video, HTML or a link.</li>
+<li>The “Parameter” button adds a complex answer, wrong answers, time for the answer and comments.</li>
+<li>In the list of answers <kbd>↩</kbd> adds the next answer, <kbd>⌫</kbd> in an empty field removes it. Several pasted lines become separate answers.</li>
+<li>If the answer is a film title, press <kbd>⌘</kbd> <kbd>L</kbd> or the film icon above the answer. The application finds the film in the Wikidata directory and adds its original and English titles to the answers. The year in the first answer is turned on if there is another known film with the same title. Less known titles are offered without a mark. The Internet is required.</li>
+<li>The answer type is selected above the answer: text, number with a deviation, option, point on a picture, mini-game.</li>
+<li>Drop a picture on the answer, e.g. a film poster: players will see it together with the answer.</li>
+<li>Authors, sources and comments belong to the package, rounds, themes and questions. Players do not see comments for the showman.</li>
+</ul>
+
+<h2 id="media">Pictures, audio, video</h2>
+<ul>
+<li>Several files are added in the natural order of their names: “frame 2” before “frame 10”.</li>
+<li>The time is shown under every picture. Click it and enter seconds: “5”, “2.5” or “1:30”; “auto” means that the game selects the time. The field below the pictures sets the time for all of them.</li>
+<li><kbd>⌘</kbd>-click and <kbd>⇧</kbd>-click select several pictures. Drag them inside the question or to another question, move them with <kbd>⌥</kbd> <kbd>←</kbd> <kbd>→</kbd>, delete or copy. Type a digit to change the time of all selected pictures.</li>
+<li><kbd>Space</kbd> shows the whole picture, plays audio and video.</li>
+<li>Pictures and files copied in Finder can be pasted: <kbd>⌘</kbd> <kbd>V</kbd>.</li>
+<li>Select items and choose “Play together” in the menu of the right mouse button: they are shown at the same time, e.g. a picture with a sound. The game adds up times of pictures shown together: six pictures of 5 seconds stay on the screen for 30 seconds.</li>
+<li>If a file is missing, its tile warns about it. Click “Replace…”.</li>
+<li>Files are copied at once. The originals can be moved or deleted even before the package is saved.</li>
+<li>Packages of other authors can contain links instead of files. Package → <b>Download all external media into package</b> replaces them with files. You can go on working while the line under the toolbar is moving. At the end you see what could not be downloaded.</li>
+</ul>
+
+<h2 id="preview">Question preview</h2>
+<p><kbd>⌘</kbd> <kbd>P</kbd> shows the question as players will see it: every picture stays as long as you have set.</p>
+<ul>
+<li><kbd>Space</kbd> or <kbd>→</kbd> — next, <kbd>←</kbd> — back, <kbd>P</kbd> — pause, <kbd>R</kbd> — restart, <kbd>A</kbd> — the answer.</li>
+<li><kbd>↑</kbd> and <kbd>↓</kbd> go to the neighbouring question: the whole package can be viewed without closing the window.</li>
+<li>Click the track under the table to go to any step. Its parts are filled during the show: the content is blue, the time for the answer is orange, the right answer is green.</li>
+<li>“Open in browser” shows the table in a separate window, e.g. on the second display.</li>
+<li>“As in the game” shows the real SIGame table. If it cannot be opened, the application turns on “Simple view” itself. <kbd>Esc</kbd> closes the preview.</li>
+</ul>
+
+<h2 id="frames">“Guess the film” packages</h2>
+<h3>From a folder with pictures</h3>
+<ol>
+<li>Click <b>From media folder</b> on the start page, or choose Tools → <b>Wizard: package from media folder</b> if a package is already opened. Drop the folder on the window.</li>
+<li>Pictures are grouped into questions by file names (<code>film01_1.jpg</code>, <code>film01_2.jpg</code>), by subfolders or by a number of pictures. A forgotten picture can be dropped later, it joins its question.</li>
+<li>Copy the list of answers and press <kbd>⌘</kbd> <kbd>V</kbd>. One line is one question, right answers are separated with <code>/</code> or <code>;</code>. If files are named by films (<code>RIO_1.jpg</code>), the order of lines is not important: the answer is found by the title.</li>
+<li>Name posters for answers <code>film01_poster.jpg</code> or put them into the folder “Posters”: players see them together with the answer. If a poster is missing, the number of its question is shown.</li>
+<li>Is a picture in a wrong question? Drag it or press <kbd>⌥</kbd> <kbd>←</kbd> or <kbd>⌥</kbd> <kbd>→</kbd>.</li>
+<li>Rounds, themes and prices are selected automatically, change them on the left. <kbd>⌘</kbd> <kbd>↩</kbd> creates the package.</li>
+</ol>
+<p>If a package is opened, the list “To” at the bottom allows to add questions to it.</p>
+<h3>From a video file</h3>
+<p>Tools → <b>Frames from video</b> (<kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>K</kbd>). Drop a film, several films or a folder on the window.</p>
+<ol>
+<li>The application takes six frames of every film. It skips the beginning, credits, dark and equal frames, and gets the title from the file name.</li>
+<li>Replace a bad frame by the round arrow on it, or select another one in the storyboard on the right. Frames can be dragged, shuffled and reversed.</li>
+<li>Check the answer. Right answers are separated by <kbd>/</kbd>: “Рио / RIO”, the button “Find a film…” adds other titles. A poster shown with the answer can be dropped or pasted.</li>
+<li><kbd>⌘</kbd> <kbd>↩</kbd> adds the question to the package. The list “Place” selects where to add it.</li>
+</ol>
+<p>MP4 and MOV work at once. MKV and AVI require the free program ffmpeg: run <code>brew install ffmpeg</code> in Terminal (Homebrew is required).</p>
+<h3>From a table</h3>
+<p>The button <b>From table</b> on the start page, or Tools → <b>Wizard: package from table</b>. Copy cells from Excel, Numbers or Google Sheets and press <kbd>⌘</kbd> <kbd>V</kbd>, or drop a CSV file. Columns are recognized by their names: “Round”, “Theme”, “Price”, “Question”, “Answer”, “Original title”, “Frame 1”, “Poster” and others. An example of the table can be saved on the same page.</p>
+<p>Texts of a ready package can be edited in a table too: File → Export → <b>Editable table (CSV)</b>. To return corrections, open the package, start the wizard, open the table in it and choose “Replace all rounds” at the bottom. Pictures and sounds stay in their places.</p>
+
+<h2 id="bulk">Bulk edit</h2>
+<p><kbd>⌘</kbd> <kbd>E</kbd>. The selected question, theme, round or the whole package is already marked.</p>
+<ul>
+<li>Questions can be filtered by round, theme, type and text, or only unfinished ones can be shown. A click on a theme name marks all its questions, <kbd>⇧</kbd>-click marks a range.</li>
+<li>Turn on changes on the right: prices, order and types of questions, time, answers, authors, sources, comments, names. The total time can be divided between pictures: 30 seconds for six pictures.</li>
+<li>“More right answers” add what players will say: “King Kong” to “King Kong (2005)”, “Terminator” to “Terminator: Genisys”, and two titles written as “Рио / RIO” become two answers.</li>
+<li>The old and the new values are shown below. The package is changed only by the “Apply” button, and one <kbd>⌘</kbd> <kbd>Z</kbd> returns everything.</li>
+</ul>
+
+<h2 id="check">Package check</h2>
+<p><kbd>⌘</kbd> <kbd>K</kbd>. Finds empty questions, missing, damaged and unused files, files of wrong format or size, repeats, mistakes in prices and misprints. The package size and the approximate play time are shown too. The window can stay open: the check is repeated after every change.</p>
+<ul>
+<li><kbd>↩</kbd>, a double click or “Go to” show the place in the package.</li>
+<li>“Correct” corrects one problem, “Correct everything safe” corrects everything that can be corrected automatically. It is undone as one action.</li>
+<li>“Check a file…” checks another package without opening it.</li>
+</ul>
+
+<h2 id="spelling">Spelling</h2>
+<p>An unknown word is underlined with red in the field where the cursor is. Russian and English are checked. Dictionaries are a part of macOS, the Internet is not needed.</p>
+<ul>
+<li>Click the word with the right mouse button and select the right variant.</li>
+<li>If the word is correct, choose “Ignore” (until the application is closed) or “Add to dictionary” (forever and for all applications on this Mac).</li>
+<li>Names with a capital letter are usually not underlined: many films, actors and cities are not in dictionaries.</li>
+<li>Misprints of the whole package are shown by the package check: <kbd>⌘</kbd> <kbd>K</kbd>, the group “Spelling”. The button “Correct” offers variants and replaces the word everywhere.</li>
+</ul>
+
+<h2 id="replace">Find and replace</h2>
+<p><kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>F</kbd>. Finds and replaces texts in names, questions, answers, comments, authors and sources. The result is shown before the replacement. <kbd>Space</kbd> unmarks a match which must not be changed, then press “Replace selected”.</p>
+
+<h2 id="size">Package size</h2>
+<p>The SIGame server accepts packages up to 100 MB, or up to 150 MB if “Quality control” is on. The quality control also limits every file: 1 MB for a picture, 5 MB for audio, 10 MB for video, and forbids links to files on the Internet.</p>
+<p>Tools → <b>Reduce media size</b> compresses pictures, merges equal files and deletes unused ones. The new size is shown in advance.</p>
+
+<h2 id="import">Import</h2>
+<h3>Text</h3>
+<ul>
+<li>File → Import → <b>Text</b>. Paste a text (<kbd>⌘</kbd> <kbd>V</kbd>), open a .txt file or drop it on the window. The encoding is detected automatically. Click “Start import”.</li>
+<li>Each question starts with a new line and a price (100, 200, 300…) or a number (1, 2, 3…). The theme name is located before its first question, the round name before its first theme.</li>
+<li>Colours show what is a question, an answer or a comment. Unrecognized places are marked with “!”, and “Correct errors” goes through them.</li>
+<li>A skipped text is not lost: it goes to comments of the theme or the package. When there are no more errors, click “Create package”.</li>
+</ul>
+<h3>Other sources</h3>
+<p>XML, YAML, the db.chgk.info question base and the SIGame library. The last two require the Internet.</p>
+
+<h2 id="export">Export</h2>
+<ul>
+<li>File → Export → <b>Dinabank</b> or <b>Questions database</b>: the text of the package, which can be saved to TXT, HTML, DOCX, RTF, PDF or printed. “Details” adds question types, names of files and options. Media files are saved nearby to the “…_Media” folder.</li>
+<li><b>Table (PDF)</b> with all themes, <b>Editable table (CSV)</b>, <b>YAML</b>, <b>Package image</b>.</li>
+<li>Package → <b>Select themes</b> creates a new package from marked themes with their files.</li>
+</ul>
+<p>There is no XPS: this format exists only in Windows.</p>
+
+<h2 id="safety">Saving and recovery</h2>
+<ul>
+<li>You can go on working while the package is being saved. The old file is replaced only when the new one has been checked. If the package has been changed by another program, SIQuester asks what to do.</li>
+<li>Before closing the application asks about every unsaved package, about an unfinished wizard and about frames which are not added to a package yet.</li>
+<li>Unfinished work is copied every 20 seconds. After a crash the application offers to restore packages, even those that have never been saved. “Not now” postpones the question till the next start, “Delete” deletes the copy forever.</li>
+<li>If the file of the package has been changed since the crash, the restored work is opened in a separate tab. Save it under another name.</li>
+<li>If the disk with the package is not connected, choose “Restore later” and connect it.</li>
+</ul>
+
+<h2 id="settings">Settings</h2>
+<p><kbd>⌘</kbd> <kbd>,</kbd> or the gear at the top right. Changes are applied at once, the language after a restart of the application.</p>
+<ul>
+<li>The language, the theme, the font of the package, auto-save and spell checking.</li>
+<li>“Change question costs when dragging”: questions change places, and prices stay in order.</li>
+<li>“Set default image duration”: every new picture gets the time at once, e.g. 5 seconds.</li>
+<li>“Ask to set tags on save”: turn it off if you do not need tags.</li>
+</ul>
+
+<h2 id="keys">Keyboard shortcuts</h2>
+<table>
+<tr><th>Keys</th><th>Action</th></tr>
+<tr><td><kbd>⌘</kbd> <kbd>N</kbd> &nbsp; <kbd>⌘</kbd> <kbd>O</kbd></td><td>New package, open</td></tr>
+<tr><td><kbd>⌘</kbd> <kbd>S</kbd> &nbsp; <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>S</kbd></td><td>Save, save as</td></tr>
+<tr><td><kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>S</kbd></td><td>Save all packages</td></tr>
+<tr><td><kbd>⌘</kbd> <kbd>W</kbd></td><td>Close the preview, the tool window or the tab</td></tr>
+<tr><td><kbd>⌘</kbd> <kbd>Z</kbd> &nbsp; <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>Z</kbd></td><td>Undo, redo</td></tr>
+<tr><td><kbd>⌘</kbd> <kbd>X</kbd> <kbd>C</kbd> <kbd>V</kbd></td><td>Cut, copy, paste a text, pictures or a whole question, theme, round</td></tr>
+<tr><td><kbd>⌘</kbd> <kbd>⌫</kbd></td><td>Delete the selected item; in a field, the text before the cursor</td></tr>
+<tr><td><kbd>⌘</kbd> <kbd>F</kbd> &nbsp; <kbd>⌘</kbd> <kbd>G</kbd></td><td>Find, next match</td></tr>
+<tr><td><kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>F</kbd></td><td>Find and replace</td></tr>
+<tr><td><kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>F</kbd></td><td>File search: a text in all packages of a folder</td></tr>
+<tr><td><kbd>⌘</kbd> <kbd>P</kbd> &nbsp; <kbd>Space</kbd></td><td>Question preview</td></tr>
+<tr><td><kbd>⌘</kbd> <kbd>L</kbd></td><td>Find a film and add its titles to the answers</td></tr>
+<tr><td><kbd>⌘</kbd> <kbd>E</kbd> &nbsp; <kbd>⌘</kbd> <kbd>K</kbd></td><td>Bulk edit, package check</td></tr>
+<tr><td><kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>K</kbd></td><td>Frames from video</td></tr>
+<tr><td><kbd>⌘</kbd> <kbd>1</kbd> &nbsp; <kbd>⌘</kbd> <kbd>2</kbd></td><td>Tree, tiles</td></tr>
+<tr><td><kbd>⌘</kbd> <kbd>+</kbd> &nbsp; <kbd>⌘</kbd> <kbd>−</kbd></td><td>Scale of tiles</td></tr>
+<tr><td><kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>←</kbd> <kbd>→</kbd></td><td>Previous, next question in tiles</td></tr>
+<tr><td><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></td><td>Select a row or a tile; <kbd>←</kbd> <kbd>→</kbd> collapse and expand rows of the tree</td></tr>
+<tr><td><kbd>⌥</kbd> <kbd>↑</kbd> <kbd>↓</kbd></td><td>Move the item</td></tr>
+<tr><td><kbd>⌥</kbd> <kbd>←</kbd> <kbd>→</kbd></td><td>Move a tile or a picture; in the tree, collapse or expand everything inside</td></tr>
+<tr><td><kbd>⌘</kbd> <kbd>↩</kbd> &nbsp; <kbd>⇧</kbd> <kbd>⌘</kbd> <kbd>↩</kbd></td><td>Add an item inside the selected one; add one more item of the same kind to the end</td></tr>
+<tr><td><kbd>⌘</kbd> <kbd>D</kbd></td><td>Duplicate: the copy is placed next to the item</td></tr>
+<tr><td><kbd>↩</kbd> or <kbd>F2</kbd></td><td>Edit</td></tr>
+<tr><td><kbd>Esc</kbd></td><td>Finish editing: texts and answers are kept, a name and a number return to their old values. Close the preview, export or the tool window</td></tr>
+<tr><td><kbd>Control</kbd> <kbd>Tab</kbd></td><td>Next tab; the previous one with <kbd>⇧</kbd></td></tr>
+<tr><td><kbd>⌘</kbd> <kbd>,</kbd></td><td>Settings</td></tr>
+<tr><td><kbd>F1</kbd></td><td>Open this guide (<kbd>fn</kbd> <kbd>F1</kbd> on a laptop)</td></tr>
+</table>
+
+<h2 id="problems">Troubleshooting</h2>
+<ul>
+<li><b>macOS does not open a new version of the application.</b> Click “Done” (the blue button “Move to Trash” deletes the application). Then System Settings → Privacy &amp; Security, “Open Anyway” at the bottom. The button is available for about an hour after an attempt to start the application.</li>
+<li><b>No access to a folder.</b> System Settings → Privacy &amp; Security → Files and Folders → SIQuester.</li>
+<li><b>Misprints are not underlined.</b> Check that “Spell checking” is on in the settings. A word is underlined when the cursor is in its field but has already left the word.</li>
+<li><b>Audio or video is not played.</b> Formats of macOS are supported: MP3, M4A, WAV, MP4, MOV. MP3 and MP4 are the best choice for the game.</li>
+<li><b>The application has reported an error.</b> See the log: Help → Logs folder.</li>
+</ul>
+<p class="note">Settings, templates and copies of unfinished work are located in <code>~/Library/Application Support/SIQuester</code>. The application sends nothing to the Internet by itself: the network is used only by the film search, question libraries, the list of publishers, question statistics, GPT and packages which contain links to files on the Internet. The search sends the film title to wikidata.org, the statistics button sends the package name and its authors to the SIGame server, GPT gets texts of the theme.</p>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,9 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:SIQuester.ViewModel"
+    x:Class="SIQuester.Mac.Views.Editors.QuestionParametersView"
+    x:DataType="vm:QuestionViewModel">
+    <!-- Rows are created only for existing parameters, see ParameterRow -->
+    <StackPanel x:Name="root" Spacing="4" />
+</UserControl>

@@ -1,0 +1,194 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:n="using:SIQuester.Mac.Views.Workspaces.NewPackage"
+    xmlns:sp="using:SIQuester.Mac.Views.Spelling"
+    xmlns:p="using:SIQuester.Properties"
+    xmlns:vp="using:SIQuester.ViewModel.Properties"
+    x:Class="SIQuester.Mac.Views.Workspaces.NewView">
+    <UserControl.Styles>
+        <StyleInclude Source="/Views/Workspaces/PageStyles.axaml" />
+
+        <!-- The group caption is a part of the first item, so only the name is highlighted -->
+        <Style Selector="ListBox.starts > ListBoxItem">
+            <Setter Property="Padding" Value="0" />
+        </Style>
+        <Style Selector="ListBox.starts > ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter, ListBox.starts > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBox.starts > ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter, ListBox.starts > ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="ListBox.starts Border.start">
+            <Setter Property="Padding" Value="12,7" />
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+        <Style Selector="ListBox.starts Border.start:pointerover">
+            <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+        </Style>
+        <Style Selector="DockPanel.parameter">
+            <Setter Property="Width" Value="296" />
+        </Style>
+        <Style Selector="DockPanel.parameter > TextBox">
+            <Setter Property="Width" Value="84" />
+        </Style>
+        <Style Selector="ListBox.starts > ListBoxItem:selected Border.start">
+            <Setter Property="Background" Value="{DynamicResource ActiveNodeBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel x:Name="root" x:DataType="n:NewPackageModel" DataContext="{x:Null}">
+        <Border Classes="pageFooter" DockPanel.Dock="Bottom">
+            <DockPanel MaxWidth="1040">
+                <Button
+                    x:Name="createButton"
+                    Classes="command accent"
+                    DockPanel.Dock="Right"
+                    Content="{x:Static p:Resources.Create}"
+                    IsEnabled="{Binding CanCreate}" />
+                <Panel VerticalAlignment="Center" Margin="0,0,16,0">
+                    <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" IsVisible="{Binding !IsTooLarge}" />
+                    <TextBlock Text="{Binding TooLargeMessage}" TextWrapping="Wrap" Foreground="{DynamicResource ErrorBrush}" IsVisible="{Binding IsTooLarge}" />
+                </Panel>
+            </DockPanel>
+        </Border>
+
+        <ScrollViewer>
+            <Grid Classes="page" ColumnDefinitions="3*,28,5*" RowDefinitions="Auto,*">
+                <TextBlock Grid.ColumnSpan="3" Classes="pageTitle" Text="{x:Static vp:Resources.NewPackage}" />
+
+                <Border Grid.Row="1" Classes="frame" VerticalAlignment="Top">
+                    <ListBox
+                        x:Name="starts"
+                        Classes="pageList starts"
+                        AutomationProperties.Name="{x:Static p:Resources.PackageType}"
+                        ItemsSource="{Binding Starts}"
+                        SelectedItem="{Binding Selected}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="n:PackageStart">
+                                <StackPanel>
+                                    <TextBlock
+                                        Classes="hint"
+                                        Text="{Binding Group}"
+                                        IsVisible="{Binding Group, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                        Margin="12,10,12,4" />
+                                    <Border Classes="start">
+                                        <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
+                                    </Border>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Border>
+
+                <StackPanel Grid.Row="1" Grid.Column="2">
+                    <TextBlock Classes="section" Margin="0" Text="{Binding Selected.Title}" />
+                    <TextBlock Margin="0,6,0,0" TextWrapping="Wrap" Text="{Binding Selected.Description}" />
+                    <Button
+                        x:Name="wizardButton"
+                        Classes="command"
+                        Margin="0,10,0,0"
+                        Content="{h:Loc Ru='Собрать из папки с медиа…', En='Build from a media folder…'}"
+                        IsVisible="{Binding Selected.HasWizard}" />
+                    <Button
+                        x:Name="removeButton"
+                        Classes="command"
+                        Margin="0,10,0,0"
+                        Content="{x:Static p:Resources.RemoveTemplate}"
+                        IsVisible="{Binding Selected.IsOwn}" />
+
+                    <Grid Margin="0,16,0,0" ColumnDefinitions="120,*" RowDefinitions="Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+                        <TextBlock Classes="field" Text="{x:Static p:Resources.PackageName}" />
+                        <TextBox
+                            x:Name="nameBox"
+                            Grid.Column="1"
+                            AutomationProperties.AutomationId="NewPackageName"
+                            sp:SpellCheck.Kind="Title"
+                            Text="{Binding Source.PackageName}"
+                            PlaceholderText="{Binding DefaultName}" />
+                        <TextBlock Grid.Row="1" Classes="field" Text="{x:Static p:Resources.PackageAuthor}" />
+                        <TextBox x:Name="authorBox" Grid.Row="1" Grid.Column="1" Text="{Binding Source.PackageAuthor}" />
+                    </Grid>
+
+                    <StackPanel IsVisible="{Binding HasQualityControl}" Margin="0,12,0,0">
+                        <CheckBox x:Name="qualityBox" IsChecked="{Binding Source.QualityControl}" Content="{x:Static p:Resources.QualityControl}" />
+                        <TextBlock Classes="hint" Margin="28,2,0,0" Text="{x:Static p:Resources.QualityControlHint}" IsVisible="{Binding Source.QualityControl}" />
+                        <DockPanel Margin="28,2,0,0" IsVisible="{Binding !Source.QualityControl}">
+                            <c:Icon DockPanel.Dock="Left" Data="{StaticResource app_warning}" Foreground="{DynamicResource WarningBrush}" IconSize="16" Margin="0,0,8,0" VerticalAlignment="Top" />
+                            <TextBlock TextWrapping="Wrap" Text="{x:Static p:Resources.QualityControlWarning}" />
+                        </DockPanel>
+                    </StackPanel>
+
+                    <StackPanel IsVisible="{Binding Selected.HasLayout}">
+                        <TextBlock Classes="section" Text="{h:Loc Ru='Параметры', En='Parameters'}" />
+                        <WrapPanel ItemSpacing="24" LineSpacing="8">
+                            <DockPanel Classes="parameter">
+                                <c:NumberBox x:Name="roundBox" DockPanel.Dock="Right" Value="{Binding RoundCount}" Maximum="{x:Static n:NewPackageModel.MaximumRoundCount}" />
+                                <TextBlock Classes="field" Text="{x:Static p:Resources.RoundCount}" />
+                            </DockPanel>
+                            <DockPanel Classes="parameter">
+                                <c:NumberBox x:Name="themeBox" DockPanel.Dock="Right" Value="{Binding ThemeCount}" Maximum="{x:Static n:NewPackageModel.MaximumThemeCount}" />
+                                <TextBlock Classes="field" Text="{x:Static p:Resources.RoundThemeCount}" />
+                            </DockPanel>
+                            <DockPanel Classes="parameter">
+                                <c:NumberBox x:Name="questionBox" DockPanel.Dock="Right" Value="{Binding QuestionCount}" Maximum="{x:Static n:NewPackageModel.MaximumQuestionCount}" />
+                                <TextBlock Classes="field" Text="{x:Static p:Resources.ThemeQuestionCount}" />
+                            </DockPanel>
+                            <DockPanel Classes="parameter">
+                                <c:NumberBox x:Name="priceBox" DockPanel.Dock="Right" Value="{Binding BasePrice}" Step="100" Maximum="{x:Static n:NewPackageModel.MaximumBasePrice}" />
+                                <TextBlock Classes="field" Text="{x:Static p:Resources.BaseQuestionPrice}" />
+                            </DockPanel>
+                            <DockPanel Classes="parameter">
+                                <CheckBox x:Name="finalBox" IsChecked="{Binding HasFinal}" Content="{x:Static p:Resources.FinalRound}" />
+                            </DockPanel>
+                            <DockPanel Classes="parameter">
+                                <c:NumberBox x:Name="finalThemeBox" DockPanel.Dock="Right" Value="{Binding FinalThemeCount}" Maximum="{x:Static n:NewPackageModel.MaximumThemeCount}" IsEnabled="{Binding HasFinal}" />
+                                <TextBlock Classes="field" Text="{x:Static p:Resources.FinalThemeCount}" />
+                            </DockPanel>
+                        </WrapPanel>
+                    </StackPanel>
+
+                    <StackPanel IsVisible="{Binding HasRounds}">
+                        <TextBlock Classes="section" Text="{h:Loc Ru='Что будет создано', En='What will be created'}" />
+                        <Border Classes="frame">
+                            <StackPanel>
+                                <Grid ColumnDefinitions="2*,90,3*" ColumnSpacing="12" Margin="12,7">
+                                    <TextBlock Classes="hint" Text="{x:Static p:Resources.Round}" />
+                                    <TextBlock Grid.Column="1" Classes="hint" Text="{h:Loc Ru='Число тем', En='Themes'}" />
+                                    <TextBlock Grid.Column="2" Classes="hint" Text="{h:Loc Ru='Стоимости вопросов', En='Question prices'}" />
+                                </Grid>
+                                <ItemsControl x:Name="rounds" ItemsSource="{Binding Rounds}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate x:DataType="n:RoundRow">
+                                            <Border BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="0,1,0,0">
+                                                <Grid ColumnDefinitions="2*,90,3*" ColumnSpacing="12" Margin="12,5" MinHeight="26">
+                                                    <TextBlock Classes="field" Text="{Binding Name}" />
+                                                    <c:NumberBox
+                                                        Grid.Column="1"
+                                                        VerticalAlignment="Center"
+                                                        Value="{Binding ThemeCount}"
+                                                        Maximum="{x:Static n:NewPackageModel.MaximumThemeCount}"
+                                                        AutomationProperties.Name="{h:Loc Ru='Число тем в этом раунде', En='Number of themes in this round'}"
+                                                        ToolTip.Tip="{h:Loc Ru='Число тем в этом раунде', En='Number of themes in this round'}"
+                                                        IsVisible="{Binding IsEditable}" />
+                                                    <TextBlock Grid.Column="1" Classes="field" Text="{Binding ThemeCount}" IsVisible="{Binding !IsEditable}" />
+                                                    <TextBlock Grid.Column="2" Classes="field" Text="{Binding Prices}" />
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+
+                    <Border
+                        Classes="notice error"
+                        Margin="0,16,0,0"
+                        IsVisible="{Binding OutlineError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                        <SelectableTextBlock Text="{Binding OutlineError}" TextWrapping="Wrap" />
+                    </Border>
+                </StackPanel>
+            </Grid>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

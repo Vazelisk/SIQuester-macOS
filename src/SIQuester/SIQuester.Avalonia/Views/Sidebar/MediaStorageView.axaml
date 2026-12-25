@@ -1,0 +1,178 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:p="using:SIQuester.Properties"
+    xmlns:vp="using:SIQuester.ViewModel.Properties"
+    xmlns:vm="using:SIQuester.ViewModel"
+    xmlns:v="using:SIQuester.Mac.Views"
+    xmlns:s="using:SIQuester.Mac.Views.Sidebar"
+    x:Class="SIQuester.Mac.Views.Sidebar.MediaStorageView"
+    x:DataType="vm:MediaStorageViewModel">
+    <UserControl.Styles>
+        <!-- Buttons are needed only for the file under the pointer and for the selected one -->
+        <Style Selector="StackPanel.fileCommands">
+            <Setter Property="Orientation" Value="Horizontal" />
+            <Setter Property="Opacity" Value="0" />
+        </Style>
+        <Style Selector="ListBoxItem:pointerover StackPanel.fileCommands, ListBoxItem:selected StackPanel.fileCommands">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="StackPanel.fileCommands Button">
+            <Setter Property="Padding" Value="4" />
+        </Style>
+        <Style Selector="StackPanel.fileCommands c|Icon">
+            <Setter Property="IconSize" Value="14" />
+        </Style>
+
+        <Style Selector="Border.dropTarget">
+            <Setter Property="IsVisible" Value="False" />
+            <Setter Property="IsHitTestVisible" Value="False" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="BorderBrush" Value="{DynamicResource DropIndicatorBrush}" />
+            <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+        </Style>
+        <Style Selector="Border.dropTarget.active">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+    </UserControl.Styles>
+
+    <Panel Background="Transparent">
+        <DockPanel Margin="6,2,6,6">
+            <TextBox
+                x:Name="filterBox"
+                DockPanel.Dock="Top"
+                Text="{Binding Filter}"
+                PlaceholderText="{x:Static p:Resources.Filter}"
+                ToolTip.Tip="{h:Loc Ru='Показать только файлы с этим текстом в имени', En='Show only files with this text in their names'}" />
+
+            <DockPanel DockPanel.Dock="Top" Margin="0,6">
+                <v:DocumentToolButton x:Name="addButton" DockPanel.Dock="Left" ToolTip.Tip="{h:Loc Ru='Добавить файлы. Файлы можно также перетащить сюда из Finder', En='Add files. Files can be also dropped here from Finder'}">
+                    <StackPanel Orientation="Horizontal" Spacing="4">
+                        <c:Icon Data="{StaticResource app_add}" IconSize="14" Foreground="{DynamicResource IconAddBrush}" />
+                        <TextBlock Text="{x:Static p:Resources.Add}" Foreground="{DynamicResource WindowForegroundBrush}" />
+                    </StackPanel>
+                </v:DocumentToolButton>
+                <ToggleButton
+                    x:Name="unusedButton"
+                    Classes="tool"
+                    DockPanel.Dock="Right"
+                    Focusable="False"
+                    AutomationProperties.Name="{h:Loc Ru='Показать только неиспользуемые файлы', En='Show only unused files'}"
+                    ToolTip.Tip="{h:Loc Ru='Показать только неиспользуемые файлы', En='Show only unused files'}">
+                    <c:Icon Data="{StaticResource app_warning}" IconSize="14" Foreground="{DynamicResource WarningBrush}" />
+                </ToggleButton>
+                <v:DocumentToolButton x:Name="directionButton" DockPanel.Dock="Right">
+                    <c:Icon x:Name="directionIcon" IconSize="12" />
+                </v:DocumentToolButton>
+                <ComboBox
+                    x:Name="sortBox"
+                    DockPanel.Dock="Right"
+                    Focusable="False"
+                    MinWidth="84"
+                    SelectedIndex="0"
+                    AutomationProperties.Name="{h:Loc Ru='Сортировка', En='Sorting'}"
+                    ToolTip.Tip="{h:Loc Ru='Сортировка', En='Sorting'}">
+                    <ComboBoxItem Content="{x:Static vp:Resources.Name}" />
+                    <ComboBoxItem Content="{x:Static vp:Resources.Size}" />
+                </ComboBox>
+                <Panel />
+            </DockPanel>
+
+            <StackPanel DockPanel.Dock="Bottom" Margin="2,6,0,0" Spacing="2">
+                <TextBlock x:Name="resultText" Classes="hint" Foreground="{DynamicResource WindowForegroundBrush}" IsVisible="{Binding $self.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <TextBlock x:Name="storageSizeText" Classes="hint" />
+                <TextBlock x:Name="packageSizeText" Classes="hint" />
+            </StackPanel>
+
+            <Panel>
+                <Border Background="{DynamicResource SidebarContentBrush}" CornerRadius="4" />
+                <TextBlock
+                    x:Name="emptyText"
+                    Classes="hint"
+                    TextAlignment="Center"
+                    Margin="24"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center" />
+
+                <ListBox x:Name="list" Classes="cards" SelectionMode="Multiple">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="s:MediaFileItem">
+                            <Grid ColumnDefinitions="Auto,*" Height="74" Background="Transparent">
+                                <Panel Width="104" Margin="0,0,8,0" Background="{DynamicResource SidebarContentBrush}" ClipToBounds="True">
+                                    <TextBlock
+                                        Text="{Binding Extension}"
+                                        Foreground="{DynamicResource SecondaryForegroundBrush}"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        IsVisible="{Binding IsImage}" />
+                                    <c:MediaImage
+                                        Media="{Binding File.MediaSource}"
+                                        DecodeWidth="120"
+                                        IsVisible="{Binding IsImage}"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center" />
+                                    <v:DocumentToolButton
+                                        Classes="play"
+                                        IsVisible="{Binding IsPlayable}"
+                                        HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Padding="10"
+                                        Click="OnOpenClick"
+                                        ToolTip.Tip="{h:Loc Ru='Открыть', En='Open'}">
+                                        <c:Icon Data="{Binding File.Type, Converter={x:Static s:MediaStorageView.OpenIcon}}" IconSize="26" />
+                                    </v:DocumentToolButton>
+                                    <ToolTip.Tip>
+                                        <StackPanel Spacing="6" MaxWidth="480">
+                                            <c:MediaImage Media="{Binding File.MediaSource}" DecodeWidth="480" MaxWidth="480" MaxHeight="360" IsVisible="{Binding IsImage}" />
+                                            <TextBlock Text="{Binding Name}" TextWrapping="Wrap" />
+                                        </StackPanel>
+                                    </ToolTip.Tip>
+                                </Panel>
+
+                                <DockPanel Grid.Column="1">
+                                    <DockPanel DockPanel.Dock="Top">
+                                        <Border
+                                            DockPanel.Dock="Right"
+                                            Margin="4,0,0,0"
+                                            Background="Transparent"
+                                            VerticalAlignment="Center"
+                                            IsVisible="{Binding File.ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                            ToolTip.Tip="{Binding File.ErrorMessage}">
+                                            <c:Icon Data="{StaticResource app_warning}" IconSize="14" Foreground="{DynamicResource WarningBrush}" />
+                                        </Border>
+                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" MaxLines="1" ToolTip.Tip="{Binding Name}" />
+                                    </DockPanel>
+                                    <TextBlock DockPanel.Dock="Top" Text="{Binding SizeText}" FontSize="12" Foreground="{DynamicResource SecondaryForegroundBrush}" />
+                                    <Panel DockPanel.Dock="Top">
+                                        <Button Classes="usage" IsVisible="{Binding IsUsed}" Click="OnUsageClick" ToolTip.Tip="{Binding UsageHint}">
+                                            <TextBlock Text="{Binding UsageText}" TextTrimming="CharacterEllipsis" MaxLines="1" />
+                                        </Button>
+                                        <TextBlock Text="{Binding UsageText}" FontSize="12" Foreground="{DynamicResource WarningTextBrush}" IsVisible="{Binding !IsUsed}" ToolTip.Tip="{Binding UsageHint}" />
+                                    </Panel>
+                                    <StackPanel Classes="fileCommands" DockPanel.Dock="Bottom" Margin="-4,0,0,0">
+                                        <v:DocumentToolButton Click="OnRenameClick" ToolTip.Tip="{h:Loc Ru='Переименовать', En='Rename'}">
+                                            <c:Icon Data="{StaticResource app_edit}" />
+                                        </v:DocumentToolButton>
+                                        <v:DocumentToolButton Click="OnCompressClick" IsVisible="{Binding IsImage}" ToolTip.Tip="{x:Static p:Resources.Compress}">
+                                            <c:Icon Data="{StaticResource app_lightning}" />
+                                        </v:DocumentToolButton>
+                                        <v:DocumentToolButton Click="OnExportClick" ToolTip.Tip="{x:Static p:Resources.ExportMediaCommand}">
+                                            <c:Icon Data="{StaticResource app_save}" />
+                                        </v:DocumentToolButton>
+                                        <v:DocumentToolButton Click="OnDeleteClick" ToolTip.Tip="{v:DocumentHint Text={x:Static p:Resources.Delete}, Keys='⌘⌫'}">
+                                            <c:Icon Data="{StaticResource app_delete}" StrokeThickness="2" Foreground="{DynamicResource IconRemoveBrush}" />
+                                        </v:DocumentToolButton>
+                                    </StackPanel>
+                                    <Panel />
+                                </DockPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Panel>
+        </DockPanel>
+        <Border x:Name="dropMark" Classes="dropTarget" />
+    </Panel>
+</UserControl>

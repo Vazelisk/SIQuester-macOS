@@ -1,0 +1,171 @@
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:v="using:SIQuester.Mac.Tools.Frames.Views">
+    <Styles.Resources>
+        <!-- Outline icon: another frame instead of this one -->
+        <StreamGeometry x:Key="frames_another">M20,12 A8,8 0 1 1 17,5.7 M17.5,1.5 L17.5,6.2 L12.8,6.2</StreamGeometry>
+        <!-- A picture is always shown on a dark background, as in the game -->
+        <SolidColorBrush x:Key="FrameScreenBrush" Color="#1B1B1B" />
+        <SolidColorBrush x:Key="FrameScreenForegroundBrush" Color="#F0F0F0" />
+        <SolidColorBrush x:Key="FrameBadgeBrush" Color="#B0000000" />
+    </Styles.Resources>
+
+    <!-- Buttons do not take the focus: keys of the window must work after a click -->
+    <Style Selector="Button.command">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Padding" Value="10,5" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.link">
+        <Setter Property="Focusable" Value="False" />
+    </Style>
+    <Style Selector="Button.link.small">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.step">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Padding" Value="8,4" />
+        <Setter Property="MinHeight" Value="28" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.step Path">
+        <Setter Property="Fill" Value="{DynamicResource IconBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- These buttons have no text, so VoiceOver reads their hints -->
+    <Style Selector="Button.step, StackPanel.tileCommands > Button, Button.nameFromHint, ToggleButton.nameFromHint">
+        <Setter Property="AutomationProperties.Name" Value="{Binding $self.(ToolTip.Tip)}" />
+    </Style>
+
+    <!-- Title of a part of the window -->
+    <Style Selector="TextBlock.part">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- Frame of the question -->
+    <Style Selector="Border.tile">
+        <Setter Property="Background" Value="{DynamicResource FrameScreenBrush}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="CornerRadius" Value="5" />
+        <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Border.tile:pointerover">
+        <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
+    </Style>
+    <Style Selector="Border.tile.selected, Border.tile.used">
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="Border.tileBadge">
+        <Setter Property="Background" Value="{DynamicResource FrameBadgeBrush}" />
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="Padding" Value="4,0" />
+        <Setter Property="Margin" Value="3" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+    <Style Selector="Border.tileBadge > TextBlock">
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="FontSize" Value="11" />
+    </Style>
+    <Style Selector="Border.tileBadge.number">
+        <Setter Property="Background" Value="{DynamicResource AccentFillBrush}" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="MinWidth" Value="18" />
+    </Style>
+    <Style Selector="Border.tileBadge.number > TextBlock">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.tileBadge.time">
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+    </Style>
+
+    <!-- Commands of a frame are shown under the pointer -->
+    <Style Selector="StackPanel.tileCommands">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Margin" Value="3" />
+        <Setter Property="Spacing" Value="3" />
+        <Setter Property="Opacity" Value="0" />
+    </Style>
+    <Style Selector="Border.tile:pointerover StackPanel.tileCommands, Border.tile.selected StackPanel.tileCommands">
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="StackPanel.tileCommands > Button">
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Width" Value="22" />
+        <Setter Property="Height" Value="22" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Background" Value="{DynamicResource FrameBadgeBrush}" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="StackPanel.tileCommands > Button:pointerover /template/ ContentPresenter#PART_ContentPresenter, StackPanel.tileCommands > Button:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource AccentFillBrush}" />
+        <Setter Property="Foreground" Value="White" />
+    </Style>
+
+    <Style Selector="ProgressBar.tileProgress">
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="MinHeight" Value="3" />
+        <Setter Property="Height" Value="3" />
+        <Setter Property="Margin" Value="14,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="IsHitTestVisible" Value="False" />
+    </Style>
+
+    <!-- Picture of the answer -->
+    <Style Selector="v|PosterView Border.poster">
+        <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
+        <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="v|PosterView Border.poster:pointerover, v|PosterView.over Border.poster">
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    </Style>
+
+    <!-- The question would have no right answer -->
+    <Style Selector="TextBox.noAnswer /template/ Border#PART_BorderElement">
+        <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}" />
+    </Style>
+
+    <!-- Area for files dropped from Finder -->
+    <Style Selector="Border.dropArea">
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="Border.dropArea.over">
+        <Setter Property="BorderBrush" Value="{DynamicResource DropIndicatorBrush}" />
+    </Style>
+
+    <Style Selector="TextBlock#sizeText">
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}" />
+    </Style>
+    <Style Selector="TextBlock#sizeText.exceeded">
+        <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
+    </Style>
+    <Style Selector="c|Icon.done">
+        <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+    </Style>
+</Styles>

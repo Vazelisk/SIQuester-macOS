@@ -1,0 +1,74 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:t="using:SIQuester.Mac.Views.Workspaces.TextImport"
+    xmlns:p="using:SIQuester.Properties"
+    x:Class="SIQuester.Mac.Views.Workspaces.TextImport.TemplateEditor"
+    x:DataType="t:TemplateItem">
+    <Grid RowDefinitions="Auto,Auto,Auto" ColumnDefinitions="*,Auto">
+        <TextBlock VerticalAlignment="Center" FontWeight="SemiBold" Text="{Binding Name}" />
+
+        <!-- The buttons do not take the focus: they act on the caret position and selection in the field -->
+        <StackPanel Grid.Column="1" Orientation="Horizontal">
+            <Button x:Name="variantsButton" Classes="tool" Focusable="False" IsVisible="{Binding HasVariants}">
+                <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock FontSize="12" Text="{Binding Variants.Count, StringFormat={h:Loc Ru='Вариантов: {0}', En='Variants: {0}'}}" />
+                    <c:Icon Data="{StaticResource mac_chevron}" StrokeThickness="2" IconSize="8" />
+                </StackPanel>
+            </Button>
+            <Button
+                x:Name="addButton"
+                Classes="tool"
+                Focusable="False"
+                ToolTip.Tip="{h:Loc Ru='Добавить вариант шаблона: для фрагментов, которые записаны иначе', En='Add a variant of the template: for fragments written differently'}"
+                AutomationProperties.Name="{h:Loc Ru='Добавить вариант шаблона', En='Add a variant of the template'}">
+                <c:Icon Data="{StaticResource app_add}" IconSize="14" />
+            </Button>
+            <Border Classes="toolSeparator" />
+            <Button x:Name="objectButton" Classes="tool" Focusable="False" ToolTip.Tip="{x:Static p:Resources.Object}" AutomationProperties.Name="{x:Static p:Resources.Object}">
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <TextBlock Text="{}{ }" />
+                    <c:Icon Data="{StaticResource mac_chevron}" StrokeThickness="2" IconSize="8" />
+                </StackPanel>
+            </Button>
+            <Button x:Name="optionalButton" Classes="tool" Focusable="False" ToolTip.Tip="{x:Static p:Resources.OptionalFragment}" AutomationProperties.Name="{x:Static p:Resources.OptionalFragment}">
+                <TextBlock Text="[ ]" />
+            </Button>
+            <Border Classes="toolSeparator" />
+            <Button x:Name="cutButton" Classes="tool" Focusable="False" ToolTip.Tip="{x:Static p:Resources.CutTemplate}" AutomationProperties.Name="{x:Static p:Resources.CutTemplate}">
+                <c:Icon Data="{StaticResource app_cut}" IconSize="14" />
+            </Button>
+            <Button x:Name="copyButton" Classes="tool" Focusable="False" ToolTip.Tip="{x:Static p:Resources.CopyTemplate}" AutomationProperties.Name="{x:Static p:Resources.CopyTemplate}">
+                <c:Icon Data="{StaticResource app_copy}" IconSize="14" />
+            </Button>
+            <Button x:Name="pasteButton" Classes="tool" Focusable="False" ToolTip.Tip="{x:Static p:Resources.PasteTemplate}" AutomationProperties.Name="{x:Static p:Resources.PasteTemplate}">
+                <c:Icon Data="{StaticResource app_paste}" IconSize="14" />
+            </Button>
+        </StackPanel>
+
+        <t:HighlightedTextBox
+            x:Name="editor"
+            Grid.Row="1"
+            Grid.ColumnSpan="2"
+            Margin="0,2,0,0"
+            Padding="8,5"
+            AcceptsReturn="True"
+            NewLine="&#10;"
+            TextWrapping="Wrap"
+            AreLineBreaksShown="True"
+            AutomationProperties.Name="{Binding Name}"
+            Highlights="{Binding Highlights}"
+            Text="{Binding Text}" />
+
+        <TextBlock
+            Grid.Row="2"
+            Grid.ColumnSpan="2"
+            Margin="0,3,0,0"
+            TextWrapping="Wrap"
+            Foreground="{DynamicResource ErrorBrush}"
+            Text="{Binding Error}"
+            IsVisible="{Binding Error, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+    </Grid>
+</UserControl>

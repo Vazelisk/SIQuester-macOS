@@ -1,0 +1,144 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:cv="using:SIQuester.Mac.Converters"
+    xmlns:p="using:SIQuester.Properties"
+    xmlns:vm="using:SIQuester.ViewModel"
+    xmlns:v="using:SIQuester.Mac.Views"
+    x:Class="SIQuester.Mac.Views.MainWindow"
+    x:DataType="vm:MainViewModel"
+    Title="SIQuester"
+    Icon="/Assets/logo.png"
+    Width="1280"
+    Height="820"
+    MinWidth="760"
+    MinHeight="480"
+    WindowStartupLocation="CenterScreen"
+    Background="{DynamicResource WindowBackgroundBrush}"
+    Foreground="{DynamicResource WindowForegroundBrush}">
+    <DockPanel>
+        <!-- Shown only where the system menu bar is not available (development on Windows and Linux) -->
+        <NativeMenuBar DockPanel.Dock="Top" />
+
+        <Border Classes="appHeader" DockPanel.Dock="Top">
+            <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="2">
+                    <Button Classes="header" Command="{Binding SetSettings}" ToolTip.Tip="{v:DocumentHint Text={x:Static p:Resources.Settings}, Keys='⌘,'}">
+                        <c:Icon Data="{StaticResource app_cog}" />
+                    </Button>
+                    <Button Classes="header" ToolTip.Tip="{x:Static p:Resources.Help}">
+                        <TextBlock Text="?" FontWeight="Bold" FontSize="16" />
+                        <Button.Flyout>
+                            <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                <MenuItem Header="{x:Static p:Resources.HowToUse}" Command="{Binding Help}" />
+                                <MenuItem Header="{h:Loc Ru='Сайт автора SIQuester…', En='Site of the SIQuester author…'}" Command="{Binding Feedback}" />
+                                <MenuItem Header="{x:Static p:Resources.Donate}" Command="{Binding Donate}" />
+                                <Separator />
+                                <MenuItem Header="{x:Static p:Resources.About}" Command="{Binding About}" />
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Spacing="2">
+                    <Button x:Name="newButton" Classes="header" Command="{Binding New}" ToolTip.Tip="{v:DocumentHint Text={h:Loc Ru='Новый…', En='New…'}, Keys='⌘N'}">
+                        <c:Icon Data="{StaticResource app_new}" />
+                    </Button>
+                    <Button x:Name="openButton" Classes="header" Command="{Binding Open}" ToolTip.Tip="{v:DocumentHint Text={h:Loc Ru='Открыть…', En='Open…'}, Keys='⌘O'}">
+                        <c:Icon Data="{StaticResource app_open}" Foreground="#FFCD58" />
+                    </Button>
+                    <Button
+                        x:Name="recentButton"
+                        Classes="header narrow"
+                        IsEnabled="{Binding Settings.History.Files.Count}"
+                        ToolTip.Tip="{x:Static p:Resources.OpenRecent}">
+                        <Path Data="M0,0L8,0L4,4z" Fill="White" VerticalAlignment="Center" />
+                        <Button.Flyout>
+                            <MenuFlyout ItemsSource="{Binding Settings.History.Files}" Placement="BottomEdgeAlignedLeft">
+                                <MenuFlyout.ItemContainerTheme>
+                                    <ControlTheme TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}" x:DataType="x:String">
+                                        <Setter Property="Command" Value="{Binding $parent[v:MainWindow].((vm:MainViewModel)DataContext).OpenRecent}" />
+                                        <Setter Property="CommandParameter" Value="{Binding}" />
+                                        <Setter Property="ToolTip.Tip" Value="{Binding}" />
+                                    </ControlTheme>
+                                </MenuFlyout.ItemContainerTheme>
+                                <MenuFlyout.ItemTemplate>
+                                    <!-- The width of menus is limited: names must not be cut off together with ends of long paths -->
+                                    <DataTemplate x:DataType="x:String">
+                                        <StackPanel Margin="0,2">
+                                            <TextBlock Text="{Binding Converter={x:Static cv:PathConverters.FileName}}" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding Converter={x:Static cv:PathConverters.Directory}}" FontSize="11" Opacity="0.65" TextTrimming="PathSegmentEllipsis" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </MenuFlyout.ItemTemplate>
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+                    <Button x:Name="importButton" Classes="header" ToolTip.Tip="{x:Static p:Resources.Import}">
+                        <c:Icon Data="{StaticResource app_import}" />
+                    </Button>
+                    <Button x:Name="saveAllButton" Classes="header" Command="{Binding SaveAll}" ToolTip.Tip="{v:DocumentHint Text={h:Loc Ru='Сохранить все пакеты', En='Save all packages'}, Keys='⌥⌘S'}">
+                        <Panel>
+                            <c:Icon Data="{StaticResource app_save}" IconSize="12" Margin="0,5,7,0" />
+                            <c:Icon Data="{StaticResource app_save}" IconSize="12" Margin="7,0,0,5" />
+                        </Panel>
+                    </Button>
+                    <Button x:Name="searchFolderButton" Classes="header" Command="{Binding SearchFolder}" ToolTip.Tip="{v:DocumentHint Text={x:Static p:Resources.ToolTipFileSearch}, Keys='⇧⌘F'}">
+                        <c:Icon Data="{StaticResource app_search}" />
+                    </Button>
+                    <Border Width="1" Margin="4,5" Background="#60FFFFFF" />
+                    <Button x:Name="wizardButton" Classes="header" ToolTip.Tip="{h:Loc Ru='Мастера создания пакетов', En='Package wizards'}">
+                        <c:Icon Data="{StaticResource mac_wand}" />
+                    </Button>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+
+        <Border x:Name="tabPanel" Classes="tabPanel" DockPanel.Dock="Top" IsVisible="{Binding DocList.Count}">
+            <ScrollViewer x:Name="tabScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                <ScrollViewer.Styles>
+                    <!-- The scroll bar becomes wide under the pointer and covers names of tabs. The thin line is enough to show that there are more of them -->
+                    <Style Selector="ScrollViewer /template/ ScrollBar">
+                        <Setter Property="IsHitTestVisible" Value="False" />
+                    </Style>
+                </ScrollViewer.Styles>
+                <ListBox x:Name="tabs" Classes="tabs" ItemsSource="{Binding DocList}">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:WorkspaceViewModel">
+                            <DockPanel Background="Transparent" Height="26" DragDrop.AllowDrop="True" ToolTip.Tip="{Binding ToolTip}">
+                                <Button
+                                    Classes="closeTab"
+                                    DockPanel.Dock="Right"
+                                    Command="{Binding Close}"
+                                    ToolTip.Tip="{x:Static p:Resources.Close}">
+                                    <Path Data="M0,0L8,8M0,8L8,0" Stroke="{DynamicResource SecondaryForegroundBrush}" StrokeThickness="1.6" />
+                                </Button>
+                                <c:Icon
+                                    DockPanel.Dock="Left"
+                                    Data="{StaticResource app_warning}"
+                                    Foreground="{DynamicResource WarningBrush}"
+                                    IconSize="14"
+                                    Margin="0,0,4,0"
+                                    IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                    ToolTip.Tip="{Binding ErrorMessage}" />
+                                <TextBlock Text="{Binding Header}" MinWidth="70" MaxWidth="260" TextTrimming="CharacterEllipsis" TextAlignment="Center" VerticalAlignment="Center" />
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </ScrollViewer>
+        </Border>
+
+        <Panel>
+            <v:StartPageView x:Name="startPage" />
+            <Panel x:Name="workspaces" />
+        </Panel>
+    </DockPanel>
+</Window>

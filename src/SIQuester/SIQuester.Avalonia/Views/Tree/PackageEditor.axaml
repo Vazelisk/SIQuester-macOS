@@ -1,0 +1,175 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:s="using:SIQuester.Mac.Services"
+    xmlns:p="using:SIQuester.Properties"
+    xmlns:vm="using:SIQuester.ViewModel"
+    xmlns:t="using:SIQuester.Mac.Views.Tree"
+    xmlns:sp="using:SIQuester.Mac.Views.Spelling"
+    x:Class="SIQuester.Mac.Views.Tree.PackageEditor"
+    x:DataType="vm:PackageViewModel">
+    <UserControl.Styles>
+        <!-- Fields are aligned: the width of captions depends on the font size of the document -->
+        <Style Selector="Grid.treeLine > TextBlock.label">
+            <Setter Property="MinWidth" Value="{Binding $parent[UserControl].FontSize, Converter={x:Static t:TreeConverters.Scale}, ConverterParameter=10}" />
+        </Style>
+    </UserControl.Styles>
+
+    <StackPanel Margin="0,4,0,6">
+        <DockPanel>
+            <t:LogoEditor x:Name="logo" />
+
+            <StackPanel>
+                <DockPanel>
+                    <StackPanel x:Name="statistics" DockPanel.Dock="Left" Orientation="Horizontal" Spacing="8" Margin="4,0,6,0" VerticalAlignment="Center">
+                        <TextBlock
+                            Classes="treeStatistics tries"
+                            Text="{Binding Document.GamesStartedCount, StringFormat='▶ {0}'}"
+                            ToolTip.Tip="{x:Static p:Resources.GamesStartedTooltip}" />
+                        <TextBlock
+                            Classes="treeStatistics right"
+                            Text="{Binding Document.GamesFinishedPercent, StringFormat='✓ {0}%'}"
+                            ToolTip.Tip="{x:Static p:Resources.GamesFinishedTooltip}" />
+                    </StackPanel>
+                    <TextBox
+                        x:Name="nameBox"
+                        HorizontalAlignment="Left"
+                        Classes="inline treeField"
+                        AutomationProperties.AutomationId="EditorPackageName"
+                        sp:SpellCheck.Kind="Title"
+                        AutomationProperties.Name="{x:Static p:Resources.Title}"
+                        Text="{Binding Model.Name, UpdateSourceTrigger=LostFocus, TargetNullValue=''}"
+                        PlaceholderText="{x:Static p:Resources.Empty}"
+                        FontSize="{Binding $parent[UserControl].FontSize, Converter={x:Static t:TreeConverters.Scale}, ConverterParameter=1.4}" />
+                </DockPanel>
+
+                <t:FieldsPanel Spacing="24" MinColumnWidth="330" MaxColumnWidth="470">
+                    <Grid ColumnDefinitions="Auto,*,Auto" Classes="treeLine">
+                        <TextBlock Classes="label" Text="{x:Static p:Resources.CreationDate}" />
+                        <TextBox
+                            x:Name="dateBox"
+                            Grid.Column="1"
+                            Classes="inline treeField"
+                            AutomationProperties.Name="{x:Static p:Resources.CreationDate}"
+                            Text="{Binding Model.Date, UpdateSourceTrigger=LostFocus, TargetNullValue=''}"
+                            PlaceholderText="{h:Loc Ru='не указана', En='not set'}" />
+                        <Button
+                            x:Name="todayButton"
+                            Grid.Column="2"
+                            Classes="treeButton"
+                            Content="{x:Static p:Resources.Today}"
+                            ToolTip.Tip="{x:Static p:Resources.TodayTip}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="Auto,*" Classes="treeLine">
+                        <TextBlock Classes="label" Text="{x:Static p:Resources.Restriction}" />
+                        <TextBox
+                            x:Name="restrictionBox"
+                            Grid.Column="1"
+                            Classes="inline treeField"
+                            AutomationProperties.Name="{x:Static p:Resources.Restriction}"
+                            Text="{Binding Model.Restriction, UpdateSourceTrigger=LostFocus, TargetNullValue=''}"
+                            PlaceholderText="{h:Loc Ru='например, 12+', En='e.g. 12+'}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="Auto,*" Classes="treeLine">
+                        <TextBlock Classes="label" Text="{x:Static p:Resources.Publisher}" />
+                        <t:SuggestBox
+                            x:Name="publisherBox"
+                            Classes="treeField"
+                            Grid.Column="1"
+                            AutomationProperties.Name="{x:Static p:Resources.Publisher}"
+                            Value="{Binding Model.Publisher}"
+                            ItemsSource="{Binding Document.StorageContext.Publishers}"
+                            PlaceholderText="{h:Loc Ru='не указан', En='not set'}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="Auto,Auto,*" Classes="treeLine">
+                        <TextBlock Classes="label" Text="{x:Static p:Resources.Difficulty}" />
+                        <StackPanel Grid.Column="1" Classes="treeSpinner" Orientation="Horizontal" Background="Transparent">
+                            <c:NumberBox
+                                x:Name="difficultyBox"
+                                Classes="inline treeField"
+                                AutomationProperties.Name="{x:Static p:Resources.Difficulty}"
+                                Value="{Binding Model.Difficulty}"
+                                Minimum="1"
+                                Maximum="10"
+                                ToolTip.Tip="{h:Loc Ru='От 1 (просто) до 10 (очень сложно)', En='From 1 (easy) to 10 (very hard)'}" />
+                            <StackPanel VerticalAlignment="Center">
+                                <RepeatButton x:Name="difficultyUp">
+                                    <Path Data="M0,4L4,0L8,4" />
+                                </RepeatButton>
+                                <RepeatButton x:Name="difficultyDown">
+                                    <Path Data="M0,0L4,4L8,0" />
+                                </RepeatButton>
+                            </StackPanel>
+                        </StackPanel>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="Auto,*,Auto" Classes="treeLine">
+                        <TextBlock Classes="label" Text="{x:Static p:Resources.Tags}" />
+                        <TextBlock x:Name="tagsText" Grid.Column="1" Classes="treeValue" />
+                        <Button
+                            x:Name="tagsButton"
+                            Grid.Column="2"
+                            Classes="tool"
+                            VerticalAlignment="Center"
+                            ToolTip.Tip="{x:Static p:Resources.SetTags}">
+                            <c:Icon Data="{StaticResource app_edit}" IconSize="14" />
+                        </Button>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="Auto,*" Classes="treeLine">
+                        <TextBlock Classes="label" Text="{x:Static p:Resources.ContactUri}" />
+                        <TextBox
+                            x:Name="contactBox"
+                            Grid.Column="1"
+                            Classes="inline treeField"
+                            AutomationProperties.Name="{x:Static p:Resources.ContactUri}"
+                            Text="{Binding Model.ContactUri, UpdateSourceTrigger=LostFocus, TargetNullValue=''}"
+                            PlaceholderText="{x:Static p:Resources.ContactUriHint}" />
+                    </Grid>
+
+                    <Grid ColumnDefinitions="Auto,Auto,*" Classes="treeLine">
+                        <TextBlock Classes="label" Text="{x:Static p:Resources.QualityControl}" />
+                        <CheckBox
+                            x:Name="qualityBox"
+                            Grid.Column="1"
+                            AutomationProperties.Name="{x:Static p:Resources.QualityControl}"
+                            IsChecked="{Binding HasQualityControl, Mode=OneWay}"
+                            MinWidth="0"
+                            Margin="4,0,6,0"
+                            VerticalAlignment="Center" />
+                        <Border
+                            Grid.Column="2"
+                            Background="Transparent"
+                            HorizontalAlignment="Left"
+                            VerticalAlignment="Center"
+                            IsVisible="{Binding !HasQualityControl}"
+                            ToolTip.Tip="{x:Static p:Resources.QualityControlWarning}">
+                            <c:Icon Data="{StaticResource app_warning}" Foreground="{DynamicResource WarningBrush}" IconSize="18" />
+                        </Border>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="Auto,Auto,*" Classes="treeLine">
+                        <TextBlock Classes="label" Text="{x:Static p:Resources.Language}" />
+                        <c:OptionPicker
+                            x:Name="languagePicker"
+                            Classes="treeField"
+                            Grid.Column="1"
+                            AutomationProperties.Name="{x:Static p:Resources.Language}"
+                            Options="{x:Static s:OptionLists.Languages}"
+                            Value="{Binding Model.Language, Mode=TwoWay}"
+                            PlaceholderText="{h:Loc Ru='не указан', En='not set'}"
+                            MinWidth="140"
+                            VerticalAlignment="Center" />
+                    </Grid>
+                </t:FieldsPanel>
+            </StackPanel>
+        </DockPanel>
+
+        <t:InfoHost Margin="0,2,0,0" />
+    </StackPanel>
+</UserControl>

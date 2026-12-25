@@ -1,0 +1,194 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:v="using:SIQuester.Mac.Views"
+    xmlns:t="using:SIQuester.Mac.Views.Workspaces.TextImport"
+    xmlns:sp="using:SIQuester.Mac.Views.Spelling"
+    xmlns:p="using:SIQuester.Properties"
+    x:Class="SIQuester.Mac.Views.Workspaces.TextImport.ReadingView"
+    x:DataType="t:ReadingModel">
+    <UserControl.Styles>
+        <Style Selector="GridSplitter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="MinHeight" Value="0" />
+        </Style>
+        <Style Selector="GridSplitter:pointerover">
+            <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+        </Style>
+
+        <!-- During the repair the explanation of the problem is located near the text of the fragment -->
+        <Style Selector="DockPanel#templatePane">
+            <Setter Property="Grid.RowSpan" Value="3" />
+        </Style>
+        <Style Selector="DockPanel#templatePane.repair">
+            <Setter Property="Grid.RowSpan" Value="1" />
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel>
+        <Border Classes="pageFooter" DockPanel.Dock="Bottom">
+            <Grid MaxWidth="1552" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                <Button x:Name="backButton" Classes="command" Content="{h:Loc Ru='Назад к тексту', En='Back to the text'}" />
+                <TextBlock x:Name="summary" Grid.Column="1" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding Summary}" />
+                <Button
+                    x:Name="goButton"
+                    Grid.Column="2"
+                    Classes="command accent"
+                    Content="{Binding GoText}"
+                    IsEnabled="{Binding IsReady}"
+                    ToolTip.Tip="{v:DocumentHint Text={h:Loc Ru='Дальше', En='Next'}, Keys='⌘↩'}" />
+            </Grid>
+        </Border>
+
+        <Grid Classes="page wide" Margin="24,14,24,14" RowDefinitions="Auto,*">
+            <TextBlock Classes="pageTitle" Margin="0,0,0,10" Text="{x:Static p:Resources.QuestionParsing}" />
+
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="5*" MinWidth="240" />
+                    <ColumnDefinition Width="12" />
+                    <ColumnDefinition Width="6*" MinWidth="340" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="3*" MinHeight="80" />
+                    <RowDefinition Height="10" />
+                    <RowDefinition Height="2*" MinHeight="80" />
+                </Grid.RowDefinitions>
+
+                <!-- Fragments -->
+                <Border Classes="frame">
+                    <ListBox
+                        x:Name="fragments"
+                        Classes="pageList"
+                        AutomationProperties.Name="{x:Static p:Resources.QuestionSplitting}"
+                        ItemsSource="{Binding Fragments}"
+                        SelectedItem="{Binding Current}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="t:FragmentItem">
+                                <StackPanel Spacing="3">
+                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                        <c:Icon Data="{StaticResource mac_check}" IconSize="12" Foreground="{DynamicResource SuccessBrush}">
+                                            <c:Icon.IsVisible>
+                                                <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                                    <Binding Path="IsRead" />
+                                                    <Binding Path="!IsDoubtful" />
+                                                </MultiBinding>
+                                            </c:Icon.IsVisible>
+                                        </c:Icon>
+                                        <c:Icon Data="{StaticResource app_warning}" IconSize="12" Foreground="{DynamicResource WarningBrush}" IsVisible="{Binding IsProblem}" />
+                                        <c:Icon Data="{StaticResource app_warning}" IconSize="12" Foreground="{DynamicResource WarningBrush}" IsVisible="{Binding IsDoubtful}" />
+                                        <c:Icon Data="{StaticResource app_message}" IconSize="12" Foreground="{DynamicResource IconBrush}" IsVisible="{Binding IsSkipped}" />
+                                        <TextBlock Classes="hint" Text="{Binding Caption}" />
+                                    </StackPanel>
+                                    <t:HighlightedTextBlock Text="{Binding ListText}" Highlights="{Binding ListHighlights}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </Border>
+
+                <GridSplitter Grid.Row="1" ResizeDirection="Rows" />
+
+                <DockPanel Grid.Row="2">
+                    <TextBlock DockPanel.Dock="Top" Classes="hint" Margin="0,0,0,4" Text="{h:Loc Ru='Текст фрагмента: его можно исправить', En='Text of the fragment: it can be corrected'}" />
+                    <t:HighlightedTextBox
+                        x:Name="fragmentBox"
+                        AcceptsReturn="True"
+                        NewLine="&#10;"
+                        Padding="10,6"
+                        TextWrapping="Wrap"
+                        AutomationProperties.Name="{x:Static p:Resources.SourceFragment}"
+                        sp:SpellCheck.Kind="Text"
+                        Highlights="{Binding Current.Highlights}"
+                        Text="{Binding Current.Text}" />
+                </DockPanel>
+
+                <GridSplitter Grid.Column="1" Grid.RowSpan="3" ResizeDirection="Columns" />
+
+                <!-- Templates -->
+                <DockPanel x:Name="templatePane" Grid.Column="2" Classes.repair="{Binding IsRepairing}">
+                    <StackPanel DockPanel.Dock="Top" Spacing="8" Margin="0,0,0,8">
+                        <TextBlock x:Name="info" TextWrapping="Wrap" Text="{Binding Info}" />
+                        <CheckBox
+                            x:Name="logicBox"
+                            MinHeight="24"
+                            IsChecked="{Binding Templates.IsStandardLogic}"
+                            IsVisible="{Binding !IsRepairing}"
+                            Content="{x:Static p:Resources.StandardLogicDescription}"
+                            ToolTip.Tip="{x:Static p:Resources.StandardLogicHint}" />
+                        <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding !IsRepairing}">
+                            <Button x:Name="autoButton" Classes="command" Classes.accent="{Binding !Templates.HasQuestion}" ToolTip.Tip="{x:Static p:Resources.AutomaticallyDetectTemplates}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <c:Icon Data="{StaticResource mac_wand}" IconSize="14" />
+                                    <TextBlock Text="{x:Static p:Resources.AutoDetect}" />
+                                </StackPanel>
+                            </Button>
+                            <Button x:Name="snsButton" Classes="command" Content="СНС" ToolTip.Tip="{x:Static p:Resources.SnsTemplatesHint}" />
+                            <Button
+                                x:Name="lastButton"
+                                Classes="command"
+                                Content="{h:Loc Ru='Как в прошлый раз', En='Same as last time'}"
+                                ToolTip.Tip="{h:Loc Ru='Шаблоны последнего удачного импорта', En='Templates of the last successful import'}"
+                                IsVisible="{Binding HasLastTemplates}" />
+                        </WrapPanel>
+                    </StackPanel>
+
+                    <ScrollViewer x:Name="templateScroll">
+                        <StackPanel Margin="0,0,12,0" Spacing="10">
+                            <ItemsControl x:Name="templates" ItemsSource="{Binding Templates.Items}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Spacing="10" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="t:TemplateItem">
+                                        <t:TemplateEditor />
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <Expander Header="{h:Loc Ru='Как устроены шаблоны', En='How templates work'}">
+                                <TextBlock x:Name="notationHelp" TextWrapping="Wrap" />
+                            </Expander>
+                        </StackPanel>
+                    </ScrollViewer>
+                </DockPanel>
+
+                <!-- Current problem -->
+                <DockPanel Grid.Row="2" Grid.Column="2" IsVisible="{Binding IsRepairing}">
+                    <TextBlock DockPanel.Dock="Top" Classes="hint" Margin="0,0,0,4" Text="{h:Loc Ru='Состояние фрагмента', En='State of the fragment'}" />
+                    <ScrollViewer>
+                        <Border
+                            x:Name="statusPanel"
+                            Classes="notice"
+                            Classes.error="{Binding IsCurrentProblem}"
+                            Classes.success="{Binding IsCurrentRead}"
+                            VerticalAlignment="Top"
+                            IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                            <StackPanel Spacing="8">
+                                <SelectableTextBlock x:Name="status" TextWrapping="Wrap" Text="{Binding Status}" />
+                                <WrapPanel ItemSpacing="8" LineSpacing="8" IsVisible="{Binding CanSkip}">
+                                    <Button x:Name="skipButton" Classes="command" Content="{x:Static p:Resources.SkipFragment}" ToolTip.Tip="{Binding SkipHint}" />
+                                    <Button
+                                        x:Name="skipAllButton"
+                                        Classes="command"
+                                        Content="{h:Loc Ru='Пропустить все', En='Skip all'}"
+                                        ToolTip.Tip="{h:Loc Ru='Все нераспознанные фрагменты попадут в комментарии', En='All fragments which are not recognized will be moved to comments'}"
+                                        IsVisible="{Binding CanSkipAll}" />
+                                </WrapPanel>
+                                <Button
+                                    x:Name="returnButton"
+                                    Classes="command"
+                                    Content="{h:Loc Ru='Не пропускать', En='Do not skip'}"
+                                    IsVisible="{Binding CanReturnFragment}" />
+                            </StackPanel>
+                        </Border>
+                    </ScrollViewer>
+                </DockPanel>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</UserControl>

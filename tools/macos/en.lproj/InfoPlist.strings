@@ -1,0 +1,8 @@
+/* Texts shown by macOS. The file name and its folder are defined by the system. */
+"NSHumanReadableCopyright" = "SIQuester © Vladimir Khil. macOS version © 2026 contributors. MIT License";
+"NSDesktopFolderUsageDescription" = "SIQuester opens and saves packages and media files that you select.";
+"NSDocumentsFolderUsageDescription" = "SIQuester opens and saves packages and media files that you select.";
+"NSDownloadsFolderUsageDescription" = "SIQuester opens and saves packages and media files that you select.";
+"NSRemovableVolumesUsageDescription" = "SIQuester opens and saves packages and media files that you select.";
+"NSNetworkVolumesUsageDescription" = "SIQuester opens and saves packages and media files that you select.";
+"Пакет вопросов SIGame" = "SIGame question package";

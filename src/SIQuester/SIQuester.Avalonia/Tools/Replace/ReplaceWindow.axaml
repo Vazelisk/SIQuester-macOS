@@ -1,0 +1,96 @@
+<b:ToolWindow
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:b="using:SIQuester.Mac.Tools.Bulk"
+    xmlns:r="using:SIQuester.Mac.Tools.Replace"
+    xmlns:p="using:SIQuester.Properties"
+    x:Class="SIQuester.Mac.Tools.Replace.ReplaceWindow"
+    x:DataType="r:ReplaceViewModel"
+    Classes="toolWindow"
+    Title="{Binding Title}"
+    Width="680"
+    Height="680"
+    MinWidth="640"
+    MinHeight="440">
+    <Window.Styles>
+        <StyleInclude Source="/Tools/Bulk/ToolStyles.axaml" />
+    </Window.Styles>
+
+    <!-- See the comment about rows in ValidationWindow -->
+    <Grid RowDefinitions="Auto,Auto,*,Auto" Margin="14">
+        <!-- What to find -->
+        <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8">
+            <TextBlock Text="{h:Loc Ru='Найти', En='Find'}" VerticalAlignment="Center" />
+            <TextBox x:Name="query" AutomationProperties.Name="{h:Loc Ru='Найти', En='Find'}" Grid.Column="1" Text="{Binding Query}" />
+            <TextBlock Grid.Row="1" Text="{h:Loc Ru='Заменить на', En='Replace with'}" VerticalAlignment="Center" />
+            <TextBox x:Name="replacement" AutomationProperties.Name="{h:Loc Ru='Заменить на', En='Replace with'}" Grid.Row="1" Grid.Column="1" Text="{Binding Replacement}" />
+
+            <WrapPanel Grid.Row="2" Grid.Column="1" ItemSpacing="16">
+                <CheckBox Content="{h:Loc Ru='учитывать регистр', En='match case'}" IsChecked="{Binding MatchCase}" />
+                <CheckBox Content="{h:Loc Ru='слово целиком', En='whole words'}" IsChecked="{Binding WholeWords}" />
+                <CheckBox
+                    Content="{h:Loc Ru='регулярное выражение', En='regular expression'}"
+                    IsChecked="{Binding IsRegex}"
+                    ToolTip.Tip="{h:Loc Ru='В замене можно использовать группы: $1, $2', En='The replacement can contain groups: $1, $2'}" />
+            </WrapPanel>
+
+            <!-- Has the same height as a check box: the list of places can occupy two lines -->
+            <TextBlock Grid.Row="3" Text="{h:Loc Ru='Где искать', En='Search in'}" VerticalAlignment="Top" Margin="0,4,0,0" />
+            <WrapPanel Grid.Row="3" Grid.Column="1" ItemSpacing="16">
+                <CheckBox Content="{h:Loc Ru='названия', En='names'}" IsChecked="{Binding InNames}" />
+                <CheckBox Content="{h:Loc Ru='вопросы', En='questions'}" IsChecked="{Binding InQuestions}" />
+                <CheckBox Content="{h:Loc Ru='ответы', En='answers'}" IsChecked="{Binding InAnswers}" />
+                <CheckBox Content="{h:Loc Ru='комментарии', En='comments'}" IsChecked="{Binding InComments}" />
+                <CheckBox Content="{h:Loc Ru='авторы и источники', En='authors and sources'}" IsChecked="{Binding InSources}" />
+            </WrapPanel>
+        </Grid>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" Margin="0,10,0,6" MinHeight="24">
+            <Panel>
+                <TextBlock x:Name="foundText" Text="{Binding FoundText}" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <TextBlock x:Name="errorText" Classes="error" Text="{Binding ErrorText}" VerticalAlignment="Center" />
+            </Panel>
+            <Button x:Name="allButton" Grid.Column="1" Classes="link" Content="{h:Loc Ru='Отметить все', En='Select all'}" IsVisible="{Binding MatchCount}" />
+            <Button x:Name="noneButton" Grid.Column="2" Classes="link" Content="{h:Loc Ru='Снять отметки', En='Clear'}" IsVisible="{Binding MatchCount}" />
+        </Grid>
+
+        <!-- Found fragments -->
+        <Border Grid.Row="2" Classes="table">
+            <Panel>
+                <b:ToolListBox x:Name="list" Classes="table" ItemsSource="{Binding Rows}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="r:ReplaceRow">
+                            <Grid ColumnDefinitions="30,*,Auto" Margin="0,4" Background="Transparent">
+                                <CheckBox x:Name="mark" IsChecked="{Binding IsChecked}" Focusable="False" />
+                                <StackPanel Grid.Column="1" Spacing="1">
+                                    <!-- Runs are written without line breaks: spaces between them would be visible in the text -->
+                                    <TextBlock TextTrimming="CharacterEllipsis"><Run Text="{Binding Before, Mode=OneWay}" /><Run Text="{Binding Fragment, Mode=OneWay}" FontWeight="SemiBold" Background="{DynamicResource PartialBadgeBrush}" Foreground="{DynamicResource PartialBadgeForegroundBrush}" /><Run Text="{Binding Replacement, Mode=OneWay}" FontWeight="SemiBold" Background="{DynamicResource FilledBadgeBrush}" Foreground="{DynamicResource FilledBadgeForegroundBrush}" /><Run Text="{Binding After, Mode=OneWay}" /></TextBlock>
+                                    <TextBlock Classes="hint" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis">
+                                        <Run Text="{Binding Title, Mode=OneWay}" />
+                                        <Run Text="·" />
+                                        <Run Text="{Binding Place, Mode=OneWay}" />
+                                    </TextBlock>
+                                </StackPanel>
+                                <Button Grid.Column="2" Classes="link navigate" Content="{x:Static p:Resources.Goto}" Focusable="False" VerticalAlignment="Center" Margin="8,0,0,0" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </b:ToolListBox>
+                <TextBlock x:Name="emptyText" Classes="emptyTable" Text="{Binding EmptyText}" IsVisible="{Binding EmptyText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </Panel>
+        </Border>
+
+        <!-- Result and buttons -->
+        <Grid Grid.Row="3" ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="8" Margin="0,12,0,0">
+            <b:ToolResultView x:Name="result" />
+            <Button x:Name="closeButton" Grid.Column="1" Classes="dialog" Content="{x:Static p:Resources.Close}" />
+            <Button x:Name="replaceAllButton" Grid.Column="2" Classes="dialog" IsEnabled="{Binding MatchCount}">
+                <TextBlock Text="{Binding MatchCount, StringFormat={h:Loc Ru='Заменить все ({0})', En='Replace all ({0})'}}" />
+            </Button>
+            <Button x:Name="replaceButton" Grid.Column="3" Classes="dialog accent" IsEnabled="{Binding CheckedCount}">
+                <TextBlock Text="{Binding CheckedCount, StringFormat={h:Loc Ru='Заменить отмеченные ({0})', En='Replace selected ({0})'}}" />
+            </Button>
+        </Grid>
+    </Grid>
+</b:ToolWindow>

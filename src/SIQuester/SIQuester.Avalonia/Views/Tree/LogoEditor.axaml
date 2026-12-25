@@ -1,0 +1,42 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:p="using:SIQuester.Properties"
+    xmlns:vm="using:SIQuester.ViewModel"
+    x:Class="SIQuester.Mac.Views.Tree.LogoEditor"
+    x:DataType="vm:PackageViewModel">
+    <UserControl.Styles>
+        <Style Selector="Button.treeLogo">
+            <Setter Property="Padding" Value="3" />
+            <Setter Property="VerticalAlignment" Value="Top" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+            <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="Button.treeLogo:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.treeLogo:focus /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Button
+        x:Name="logo"
+        Classes="treeLogo"
+        h:EditScope.Item="{Binding}"
+        AutomationProperties.Name="{x:Static p:Resources.PackageLogo}">
+        <Panel>
+            <Image x:Name="defaultLogo" Source="/Assets/logo.png" Width="72" Height="72" Opacity="0.85" />
+            <c:MediaImage x:Name="logoImage" DecodeWidth="110" MaxWidth="110" MaxHeight="92" />
+            <StackPanel x:Name="logoError" IsVisible="False" Spacing="4" VerticalAlignment="Center">
+                <c:Icon Data="{StaticResource app_warning}" Foreground="{DynamicResource WarningBrush}" IconSize="26" />
+                <TextBlock Text="{h:Loc Ru='Нет изображения', En='No image'}" Classes="hint" TextAlignment="Center" MaxWidth="90" />
+            </StackPanel>
+        </Panel>
+    </Button>
+</UserControl>

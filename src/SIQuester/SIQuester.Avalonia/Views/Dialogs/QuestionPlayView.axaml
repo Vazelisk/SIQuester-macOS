@@ -1,0 +1,151 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:p="using:SIQuester.Properties"
+    xmlns:l="using:SIQuester.Mac.Views.Player"
+    xmlns:vm="using:SIQuester.ViewModel.Workspaces.Dialogs"
+    x:Class="SIQuester.Mac.Views.Dialogs.QuestionPlayView"
+    x:DataType="vm:QuestionPlayViewModel"
+    Focusable="True">
+    <UserControl.Resources>
+        <StreamGeometry x:Key="UpIcon">M 0,6 L 6,0 L 12,6</StreamGeometry>
+        <StreamGeometry x:Key="DownIcon">M 0,0 L 6,6 L 12,0</StreamGeometry>
+        <StreamGeometry x:Key="FirstIcon">M 0,0 L 3,0 L 3,16 L 0,16 Z M 16,0 L 16,16 L 4,8 Z</StreamGeometry>
+        <StreamGeometry x:Key="PreviousIcon">M 12,0 L 12,16 L 0,8 Z</StreamGeometry>
+        <StreamGeometry x:Key="NextIcon">M 0,0 L 0,16 L 12,8 Z</StreamGeometry>
+        <StreamGeometry x:Key="PlayIcon">M 0,0 L 14,8 L 0,16 Z</StreamGeometry>
+        <StreamGeometry x:Key="PauseIcon">M 0,0 L 5,0 L 5,16 L 0,16 Z M 9,0 L 14,0 L 14,16 L 9,16 Z</StreamGeometry>
+        <StreamGeometry x:Key="ReplayIcon">M 8,2 A 6,6 0 1 1 2.4,6 L 0.6,5.2 A 8,8 0 1 0 8,0 L 8,-3 L 3,1 L 8,5 Z</StreamGeometry>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <!-- Keys always control the playback, so nothing else takes the focus -->
+        <Style Selector="Button, RadioButton">
+            <Setter Property="Focusable" Value="False" />
+        </Style>
+        <Style Selector="Button.player">
+            <Setter Property="Height" Value="34" />
+            <Setter Property="MinWidth" Value="44" />
+            <Setter Property="Padding" Value="12,0" />
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="VerticalContentAlignment" Value="Center" />
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel x:Name="root" x:DataType="l:QuestionPlayer" Margin="4,0,4,4">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="12" Margin="12,0,0,0">
+                <RadioButton
+                    x:Name="gameBoardButton"
+                    GroupName="board"
+                    Content="{h:Loc Ru='Как в игре', En='As in the game'}"
+                    ToolTip.Tip="{h:Loc Ru='Игровой стол SIGame: видео, звук и HTML воспроизводятся прямо на нём', En='SIGame board: video, sound and HTML are played on it'}" />
+                <RadioButton
+                    x:Name="simpleBoardButton"
+                    GroupName="board"
+                    Content="{h:Loc Ru='Простой вид', En='Simple view'}"
+                    ToolTip.Tip="{h:Loc Ru='Работает без встроенного браузера. Видео и звук открываются в проигрывателе', En='Works without the built-in browser. Video and sound are opened in the player'}" />
+                <Button
+                    x:Name="browserButton"
+                    Content="{h:Loc Ru='Открыть в браузере', En='Open in browser'}"
+                    ToolTip.Tip="{h:Loc Ru='Показать игровой стол в отдельном окне браузера, например на втором экране. Управление остаётся здесь', En='Show the game board in a separate browser window, for example on the second screen. It is controlled from here'}" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Spacing="2" Margin="-4,0,12,0">
+                <Button x:Name="previousQuestionButton" Classes="tool" Padding="6" ToolTip.Tip="{h:Loc Ru='Предыдущий вопрос (↑)', En='Previous question (↑)'}">
+                    <c:Icon Data="{StaticResource UpIcon}" StrokeThickness="2" IconSize="13" />
+                </Button>
+                <TextBlock x:Name="questionNumber" VerticalAlignment="Center" />
+                <Button x:Name="nextQuestionButton" Classes="tool" Padding="6" ToolTip.Tip="{h:Loc Ru='Следующий вопрос (↓)', En='Next question (↓)'}">
+                    <c:Icon Data="{StaticResource DownIcon}" StrokeThickness="2" IconSize="13" />
+                </Button>
+            </StackPanel>
+
+            <TextBlock
+                Text="{Binding Description}"
+                Foreground="{DynamicResource SecondaryForegroundBrush}"
+                VerticalAlignment="Center"
+                TextTrimming="CharacterEllipsis"
+                ToolTip.Tip="{Binding Description}" />
+        </DockPanel>
+
+        <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0" Spacing="8">
+            <DockPanel x:Name="errorPanel" IsVisible="False">
+                <c:Icon Data="{StaticResource app_warning}" Foreground="{DynamicResource WarningBrush}" IconSize="18" Margin="0,0,6,0" />
+                <TextBlock x:Name="errorText" TextWrapping="Wrap" VerticalAlignment="Center" />
+            </DockPanel>
+
+            <l:StepTrack
+                x:Name="track"
+                Steps="{Binding Steps}"
+                StepIndex="{Binding StepIndex}"
+                StepProgress="{Binding StepProgress}"
+                Cursor="Hand"
+                TrackBrush="{DynamicResource ContentItemDurationBrush}"
+                ContentBrush="{DynamicResource AccentBrush}"
+                AnsweringBrush="{DynamicResource WarningBrush}"
+                AnswerBrush="{DynamicResource SuccessBrush}" />
+
+            <!-- In a narrow window the texts are placed above the buttons -->
+            <Grid x:Name="playerPanel" ColumnDefinitions="*,Auto,*" RowDefinitions="Auto,Auto" ColumnSpacing="12">
+                <TextBlock x:Name="stepTitle" Grid.Row="1" Text="{Binding Title}" ToolTip.Tip="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+
+                <StackPanel x:Name="playerButtons" Grid.Row="1" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" Spacing="6">
+                    <Button x:Name="startButton" Classes="player" ToolTip.Tip="{h:Loc Ru='С начала (R)', En='From the beginning (R)'}">
+                        <c:Icon Data="{StaticResource FirstIcon}" IconSize="14" />
+                    </Button>
+                    <Button x:Name="previousButton" Classes="player" ToolTip.Tip="{h:Loc Ru='Предыдущий кадр (←)', En='Previous frame (←)'}">
+                        <c:Icon Data="{StaticResource PreviousIcon}" IconSize="14" />
+                    </Button>
+                    <Button x:Name="playButton" Classes="player accent" MinWidth="64">
+                        <Panel>
+                            <c:Icon x:Name="playIcon" Data="{StaticResource PlayIcon}" IconSize="15" Foreground="White" />
+                            <c:Icon x:Name="pauseIcon" Data="{StaticResource PauseIcon}" IconSize="15" Foreground="White" />
+                            <c:Icon x:Name="replayIcon" Data="{StaticResource ReplayIcon}" IconSize="17" Foreground="White" />
+                        </Panel>
+                    </Button>
+                    <Button x:Name="nextButton" Classes="player" ToolTip.Tip="{h:Loc Ru='Дальше (Пробел или →)', En='Next (Space or →)'}">
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <TextBlock Text="{x:Static p:Resources.Next}" VerticalAlignment="Center" />
+                            <c:Icon Data="{StaticResource NextIcon}" IconSize="14" />
+                        </StackPanel>
+                    </Button>
+                    <Button
+                        x:Name="answerButton"
+                        Classes="player"
+                        IsEnabled="{Binding CanShowAnswer}"
+                        Content="{h:Loc Ru='Показать ответ', En='Show answer'}"
+                        ToolTip.Tip="{h:Loc Ru='Сразу перейти к правильному ответу (A)', En='Go to the right answer at once (A)'}" />
+                </StackPanel>
+
+                <Panel x:Name="stepTime" Grid.Row="1" Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding TimeText}" TextTrimming="CharacterEllipsis" />
+
+                    <!-- Replaces the time when the question is over -->
+                    <Button x:Name="continueButton" Classes="tool" Padding="0" Foreground="{DynamicResource WindowForegroundBrush}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <TextBlock Text="{h:Loc Ru='Следующий вопрос', En='Next question'}" />
+                            <c:Icon Data="{StaticResource DownIcon}" StrokeThickness="2" IconSize="11" />
+                        </StackPanel>
+                    </Button>
+                </Panel>
+            </Grid>
+        </StackPanel>
+
+        <!-- The colour of the game board does not depend on the theme -->
+        <Border Background="#0A0E30" CornerRadius="6" ClipToBounds="True">
+            <Panel>
+                <TextBlock
+                    Text="{h:Loc Ru='Загрузка…', En='Loading…'}"
+                    Foreground="White"
+                    FontSize="18"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center" />
+                <l:QuestionBoard x:Name="board" />
+            </Panel>
+        </Border>
+    </DockPanel>
+</UserControl>

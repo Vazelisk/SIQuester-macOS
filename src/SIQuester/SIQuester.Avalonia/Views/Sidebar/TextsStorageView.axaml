@@ -1,0 +1,102 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:p="using:SIQuester.Properties"
+    xmlns:sp="using:SIPackages"
+    xmlns:v="using:SIQuester.Mac.Views"
+    xmlns:s="using:SIQuester.Mac.Views.Sidebar"
+    x:Class="SIQuester.Mac.Views.Sidebar.TextsStorageView">
+    <UserControl.Styles>
+        <Style Selector="ListBox#list > ListBoxItem">
+            <Setter Property="Focusable" Value="False" />
+        </Style>
+        <Style Selector="Grid.card TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}" />
+        </Style>
+        <Style Selector="Grid.card TextBox">
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="Button.remove">
+            <Setter Property="Opacity" Value="0" />
+        </Style>
+        <Style Selector="ListBoxItem:pointerover Button.remove, ListBoxItem:selected Button.remove">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel Margin="6,2,6,6">
+        <Border DockPanel.Dock="Top" Background="{DynamicResource SidebarToolbarBrush}" CornerRadius="4" Margin="0,0,0,6" Padding="2">
+            <StackPanel Orientation="Horizontal" Spacing="2">
+                <v:DocumentToolButton x:Name="addButton" ToolTip.Tip="{x:Static p:Resources.Add}">
+                    <c:Icon Data="{StaticResource app_add}" IconSize="16" Foreground="{DynamicResource IconAddBrush}" />
+                </v:DocumentToolButton>
+                <v:DocumentToolButton x:Name="upButton" IsEnabled="False" ToolTip.Tip="{h:Loc Ru='Вверх', En='Up'}">
+                    <c:Icon Data="{StaticResource app_up}" IconSize="16" Foreground="{DynamicResource IconMoveBrush}" />
+                </v:DocumentToolButton>
+                <v:DocumentToolButton x:Name="downButton" IsEnabled="False" ToolTip.Tip="{h:Loc Ru='Вниз', En='Down'}">
+                    <c:Icon Data="{StaticResource app_down}" IconSize="16" Foreground="{DynamicResource IconMoveBrush}" />
+                </v:DocumentToolButton>
+            </StackPanel>
+        </Border>
+
+        <Panel>
+            <Border Background="{DynamicResource SidebarContentBrush}" CornerRadius="4" />
+            <TextBlock x:Name="emptyText" Classes="hint" TextAlignment="Center" Margin="24" HorizontalAlignment="Center" VerticalAlignment="Center" />
+
+            <!-- By default a list is a single tab stop, but here Tab must go to the next field of the card -->
+            <ListBox x:Name="list" Classes="cards" Focusable="False" KeyboardNavigation.TabNavigation="Continue">
+                <ListBox.DataTemplates>
+                    <DataTemplate x:DataType="sp:AuthorInfo">
+                        <Grid Classes="card" ColumnDefinitions="102,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="3">
+                            <TextBlock Text="{x:Static p:Resources.Surname}" />
+                            <s:CardTextBox Grid.Column="1" Value="{Binding Surname}" />
+                            <TextBlock Grid.Row="1" Text="{x:Static p:Resources.Name}" />
+                            <s:CardTextBox Grid.Row="1" Grid.Column="1" Value="{Binding Name}" />
+                            <TextBlock Grid.Row="2" Text="{x:Static p:Resources.SecondName}" />
+                            <s:CardTextBox Grid.Row="2" Grid.Column="1" Value="{Binding SecondName}" />
+                            <TextBlock Grid.Row="3" Text="{x:Static p:Resources.Country}" />
+                            <s:CardTextBox Grid.Row="3" Grid.Column="1" Value="{Binding Country}" />
+                            <TextBlock Grid.Row="4" Text="{x:Static p:Resources.City}" />
+                            <s:CardTextBox Grid.Row="4" Grid.Column="1" Value="{Binding City}" />
+                        </Grid>
+                    </DataTemplate>
+                    <DataTemplate x:DataType="sp:SourceInfo">
+                        <Grid Classes="card" ColumnDefinitions="102,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" RowSpacing="3">
+                            <TextBlock Text="{x:Static p:Resources.Author}" />
+                            <s:CardTextBox Grid.Column="1" Value="{Binding Author}" />
+                            <TextBlock Grid.Row="1" Text="{x:Static p:Resources.Title}" />
+                            <s:CardTextBox Grid.Row="1" Grid.Column="1" Value="{Binding Title}" />
+                            <TextBlock Grid.Row="2" Text="{x:Static p:Resources.Year}" />
+                            <c:NumberBox Grid.Row="2" Grid.Column="1" Value="{Binding Year}" />
+                            <TextBlock Grid.Row="3" Text="{x:Static p:Resources.PublisherCompany}" />
+                            <s:CardTextBox Grid.Row="3" Grid.Column="1" Value="{Binding Publish}" />
+                            <TextBlock Grid.Row="4" Text="{x:Static p:Resources.City}" />
+                            <s:CardTextBox Grid.Row="4" Grid.Column="1" Value="{Binding City}" />
+                        </Grid>
+                    </DataTemplate>
+                </ListBox.DataTemplates>
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="s:TextsCard">
+                        <DockPanel Background="Transparent">
+                            <DockPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
+                                <v:DocumentToolButton Classes="remove" DockPanel.Dock="Right" Click="OnRemoveClick" ToolTip.Tip="{x:Static p:Resources.Delete}">
+                                    <c:Icon Data="{StaticResource app_delete}" IconSize="12" StrokeThickness="2" Foreground="{DynamicResource IconRemoveBrush}" />
+                                </v:DocumentToolButton>
+                                <Panel VerticalAlignment="Center">
+                                    <Button Classes="usage" IsVisible="{Binding IsUsed}" Click="OnUsageClick" ToolTip.Tip="{x:Static p:Resources.NavigateToUsage}">
+                                        <TextBlock Text="{Binding UsageText}" TextTrimming="CharacterEllipsis" />
+                                    </Button>
+                                    <TextBlock Classes="hint" Text="{Binding UsageText}" IsVisible="{Binding !IsUsed}" />
+                                </Panel>
+                            </DockPanel>
+                            <ContentControl Content="{Binding Entry}" />
+                        </DockPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Panel>
+    </DockPanel>
+</UserControl>

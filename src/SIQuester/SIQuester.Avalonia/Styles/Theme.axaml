@@ -1,0 +1,174 @@
+<ResourceDictionary
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:st="using:SIQuester.Mac.Styles">
+    <!--
+        Colours are taken from the original SIQuester. Use them through DynamicResource only.
+        Texts need a contrast of at least 4.5:1 on every background where they are used, icons 3:1 (see ReadabilityTests).
+        AccentBrush is for lines and big icons, LinkBrush is for texts, AccentFillBrush is a background of white texts
+    -->
+    <ResourceDictionary.ThemeDictionaries>
+        <ResourceDictionary x:Key="Light">
+            <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#FBFBFF" />
+            <SolidColorBrush x:Key="WindowForegroundBrush" Color="#000000" />
+            <SolidColorBrush x:Key="SecondaryForegroundBrush" Color="#5C5C5C" />
+            <SolidColorBrush x:Key="AccentBrush" Color="#3292DF" />
+            <SolidColorBrush x:Key="AccentFillBrush" Color="#1F74BF" />
+            <SolidColorBrush x:Key="LinkBrush" Color="#155D9E" />
+            <SolidColorBrush x:Key="HeaderBackgroundBrush" Color="#3292DF" />
+            <SolidColorBrush x:Key="HeaderHoverBrush" Color="#40FFFFFF" />
+            <SolidColorBrush x:Key="ToolbarBackgroundBrush" Color="#FBFBFF" />
+            <SolidColorBrush x:Key="SeparatorBrush" Color="#ACACAC" />
+            <SolidColorBrush x:Key="HoverBrush" Color="#1E3292DF" />
+            <SolidColorBrush x:Key="PressedBrush" Color="#3C3292DF" />
+            <SolidColorBrush x:Key="TabBackgroundBrush" Color="#EEEEEE" />
+            <SolidColorBrush x:Key="TabSelectedBackgroundBrush" Color="#FBFBFF" />
+            <SolidColorBrush x:Key="SidebarBackgroundBrush" Color="#E6E6FA" />
+            <SolidColorBrush x:Key="SidebarContentBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="SidebarTabSelectedBrush" Color="#7B7BFC" />
+            <SolidColorBrush x:Key="SidebarToolbarBrush" Color="#C6C4D8" />
+            <SolidColorBrush x:Key="MediaCardBrush" Color="#DCDCDC" />
+            <SolidColorBrush x:Key="ActiveNodeBrush" Color="#D5D5FF" />
+            <SolidColorBrush x:Key="ContentItemBrush" Color="#F3F3F3" />
+            <SolidColorBrush x:Key="ContentItemDurationBrush" Color="#DADADA" />
+            <SolidColorBrush x:Key="ContentItemActiveBorderBrush" Color="#7B7BFC" />
+            <SolidColorBrush x:Key="RightAnswerBrush" Color="#F0FFF0" />
+            <SolidColorBrush x:Key="WrongAnswerBrush" Color="#FFE1E6" />
+            <SolidColorBrush x:Key="FlatCellBrush" Color="#D2DCFF" />
+            <SolidColorBrush x:Key="FlatCellSelectedBrush" Color="#2F56FF" />
+            <SolidColorBrush x:Key="FlatThemeCellBrush" Color="#A1C2DE" />
+            <SolidColorBrush x:Key="FlatCellForegroundBrush" Color="#000000" />
+            <SolidColorBrush x:Key="FlatCellSelectedForegroundBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="EditPanelBrush" Color="#EAEAED" />
+            <SolidColorBrush x:Key="InputBackgroundBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="InputBorderBrush" Color="#ABADB3" />
+            <SolidColorBrush x:Key="FilledBadgeBrush" Color="#DFF6DD" />
+            <SolidColorBrush x:Key="FilledBadgeForegroundBrush" Color="#107C10" />
+            <SolidColorBrush x:Key="PartialBadgeBrush" Color="#FFF4CE" />
+            <SolidColorBrush x:Key="PartialBadgeForegroundBrush" Color="#8A5A00" />
+            <SolidColorBrush x:Key="FinalRoundBrush" Color="#B22222" />
+            <SolidColorBrush x:Key="WarningBrush" Color="#B85E00" />
+            <SolidColorBrush x:Key="WarningTextBrush" Color="#8F4700" />
+            <SolidColorBrush x:Key="ErrorBrush" Color="#C42B1C" />
+            <SolidColorBrush x:Key="SuccessBrush" Color="#107C10" />
+            <SolidColorBrush x:Key="IconBrush" Color="#5A5A5A" />
+            <SolidColorBrush x:Key="IconSaveBrush" Color="#5000C3" />
+            <SolidColorBrush x:Key="IconAddBrush" Color="#008000" />
+            <SolidColorBrush x:Key="IconRemoveBrush" Color="#D43A3A" />
+            <SolidColorBrush x:Key="IconMoveBrush" Color="#263281" />
+            <SolidColorBrush x:Key="DropIndicatorBrush" Color="#2F56FF" />
+            <SolidColorBrush x:Key="OverlayBrush" Color="#80000000" />
+
+            <!-- Standard controls -->
+            <SolidColorBrush x:Key="AccentButtonBackground" Color="#1F74BF" />
+            <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#1A66A9" />
+            <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#155591" />
+            <SolidColorBrush x:Key="TextControlSelectionHighlightColor" Color="#B3D7FF" />
+
+            <!-- Fields use the softer borders of the original editor, disabled ones do not attract attention -->
+            <SolidColorBrush x:Key="TextControlBorderBrush" Color="#ABADB3" />
+            <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="#F0F0F3" />
+            <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="#D2D3D8" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#ABADB3" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUnchecked" Color="#8A8C92" />
+        </ResourceDictionary>
+
+        <ResourceDictionary x:Key="Dark">
+            <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#000000" />
+            <SolidColorBrush x:Key="WindowForegroundBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="SecondaryForegroundBrush" Color="#A8A8A8" />
+            <SolidColorBrush x:Key="AccentBrush" Color="#4FA3E8" />
+            <SolidColorBrush x:Key="AccentFillBrush" Color="#1F74BF" />
+            <SolidColorBrush x:Key="LinkBrush" Color="#6DB6F2" />
+            <SolidColorBrush x:Key="HeaderBackgroundBrush" Color="#0060AC" />
+            <SolidColorBrush x:Key="HeaderHoverBrush" Color="#40FFFFFF" />
+            <SolidColorBrush x:Key="ToolbarBackgroundBrush" Color="#000000" />
+            <SolidColorBrush x:Key="SeparatorBrush" Color="#5C5C5C" />
+            <SolidColorBrush x:Key="HoverBrush" Color="#33FFFFFF" />
+            <SolidColorBrush x:Key="PressedBrush" Color="#55FFFFFF" />
+            <SolidColorBrush x:Key="TabBackgroundBrush" Color="#2A2A2A" />
+            <SolidColorBrush x:Key="TabSelectedBackgroundBrush" Color="#000000" />
+            <SolidColorBrush x:Key="SidebarBackgroundBrush" Color="#1C1C28" />
+            <SolidColorBrush x:Key="SidebarContentBrush" Color="#101014" />
+            <SolidColorBrush x:Key="SidebarTabSelectedBrush" Color="#5656C8" />
+            <SolidColorBrush x:Key="SidebarToolbarBrush" Color="#33334A" />
+            <SolidColorBrush x:Key="MediaCardBrush" Color="#2B2B2B" />
+            <SolidColorBrush x:Key="ActiveNodeBrush" Color="#2C2C5A" />
+            <SolidColorBrush x:Key="ContentItemBrush" Color="#222222" />
+            <SolidColorBrush x:Key="ContentItemDurationBrush" Color="#383838" />
+            <SolidColorBrush x:Key="ContentItemActiveBorderBrush" Color="#8C8CFF" />
+            <SolidColorBrush x:Key="RightAnswerBrush" Color="#12300F" />
+            <SolidColorBrush x:Key="WrongAnswerBrush" Color="#3E1519" />
+            <SolidColorBrush x:Key="FlatCellBrush" Color="#2D2D2D" />
+            <SolidColorBrush x:Key="FlatCellSelectedBrush" Color="#2F56FF" />
+            <SolidColorBrush x:Key="FlatThemeCellBrush" Color="#24405A" />
+            <SolidColorBrush x:Key="FlatCellForegroundBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="FlatCellSelectedForegroundBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="EditPanelBrush" Color="#1A1A1D" />
+            <SolidColorBrush x:Key="InputBackgroundBrush" Color="#141414" />
+            <SolidColorBrush x:Key="InputBorderBrush" Color="#666666" />
+            <SolidColorBrush x:Key="FilledBadgeBrush" Color="#123A12" />
+            <SolidColorBrush x:Key="FilledBadgeForegroundBrush" Color="#7BD97B" />
+            <SolidColorBrush x:Key="PartialBadgeBrush" Color="#453610" />
+            <SolidColorBrush x:Key="PartialBadgeForegroundBrush" Color="#FFD36B" />
+            <SolidColorBrush x:Key="FinalRoundBrush" Color="#F0615F" />
+            <SolidColorBrush x:Key="WarningBrush" Color="#FFB454" />
+            <SolidColorBrush x:Key="WarningTextBrush" Color="#FFB454" />
+            <SolidColorBrush x:Key="ErrorBrush" Color="#FF7B72" />
+            <SolidColorBrush x:Key="SuccessBrush" Color="#7BD97B" />
+            <SolidColorBrush x:Key="IconBrush" Color="#C8C8C8" />
+            <SolidColorBrush x:Key="IconSaveBrush" Color="#A47BFF" />
+            <SolidColorBrush x:Key="IconAddBrush" Color="#5CC85C" />
+            <SolidColorBrush x:Key="IconRemoveBrush" Color="#FF6B6B" />
+            <SolidColorBrush x:Key="IconMoveBrush" Color="#9AA6FF" />
+            <SolidColorBrush x:Key="DropIndicatorBrush" Color="#8CA2FF" />
+            <SolidColorBrush x:Key="OverlayBrush" Color="#A0000000" />
+
+            <!-- Standard controls -->
+            <SolidColorBrush x:Key="AccentButtonBackground" Color="#1F74BF" />
+            <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#1A66A9" />
+            <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#155591" />
+            <SolidColorBrush x:Key="TextControlSelectionHighlightColor" Color="#3F638B" />
+            <SolidColorBrush x:Key="TextControlBorderBrush" Color="#666666" />
+            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#141414" />
+            <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="#0C0C0C" />
+            <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="#3C3C3C" />
+            <SolidColorBrush x:Key="ComboBoxBorderBrush" Color="#666666" />
+            <SolidColorBrush x:Key="CheckBoxCheckBackgroundStrokeUnchecked" Color="#8E8E8E" />
+        </ResourceDictionary>
+
+        <!-- Softer dark theme: backgrounds are lighter, so some texts are lighter too. Everything else is inherited from Dark -->
+        <ResourceDictionary x:Key="{x:Static st:ThemeManager.DarkGray}">
+            <SolidColorBrush x:Key="WindowBackgroundBrush" Color="#2B2B2B" />
+            <SolidColorBrush x:Key="WindowForegroundBrush" Color="#F0F0F0" />
+            <SolidColorBrush x:Key="SecondaryForegroundBrush" Color="#C6C6C6" />
+            <SolidColorBrush x:Key="LinkBrush" Color="#8CC7F7" />
+            <SolidColorBrush x:Key="HoverBrush" Color="#24FFFFFF" />
+            <SolidColorBrush x:Key="PressedBrush" Color="#33FFFFFF" />
+            <SolidColorBrush x:Key="FinalRoundBrush" Color="#FF9A98" />
+            <SolidColorBrush x:Key="ErrorBrush" Color="#FF968F" />
+            <SolidColorBrush x:Key="IconMoveBrush" Color="#AEB8FF" />
+            <SolidColorBrush x:Key="TextControlBackgroundFocused" Color="#242424" />
+            <SolidColorBrush x:Key="TextControlBackgroundDisabled" Color="#2F2F2F" />
+            <SolidColorBrush x:Key="TextControlBorderBrushDisabled" Color="#4A4A4A" />
+            <SolidColorBrush x:Key="ExpanderHeaderBackground" Color="#242424" />
+            <SolidColorBrush x:Key="ExpanderContentBackground" Color="#2F2F2F" />
+            <SolidColorBrush x:Key="ToolbarBackgroundBrush" Color="#2B2B2B" />
+            <SolidColorBrush x:Key="TabBackgroundBrush" Color="#3A3A3A" />
+            <SolidColorBrush x:Key="TabSelectedBackgroundBrush" Color="#2B2B2B" />
+            <SolidColorBrush x:Key="SidebarBackgroundBrush" Color="#34343F" />
+            <SolidColorBrush x:Key="SidebarContentBrush" Color="#2B2B30" />
+            <SolidColorBrush x:Key="SidebarToolbarBrush" Color="#45455C" />
+            <SolidColorBrush x:Key="MediaCardBrush" Color="#404040" />
+            <SolidColorBrush x:Key="ActiveNodeBrush" Color="#42426E" />
+            <SolidColorBrush x:Key="ContentItemBrush" Color="#3A3A3A" />
+            <SolidColorBrush x:Key="ContentItemDurationBrush" Color="#4C4C4C" />
+            <SolidColorBrush x:Key="RightAnswerBrush" Color="#25421F" />
+            <SolidColorBrush x:Key="WrongAnswerBrush" Color="#50262B" />
+            <SolidColorBrush x:Key="FlatCellBrush" Color="#454545" />
+            <SolidColorBrush x:Key="FlatThemeCellBrush" Color="#38546E" />
+            <SolidColorBrush x:Key="EditPanelBrush" Color="#353538" />
+            <SolidColorBrush x:Key="InputBackgroundBrush" Color="#242424" />
+        </ResourceDictionary>
+    </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>

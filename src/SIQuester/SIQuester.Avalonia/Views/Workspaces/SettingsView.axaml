@@ -1,0 +1,254 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:s="using:SIQuester.Mac.Views.Workspaces.Settings"
+    xmlns:w="using:SIQuester.Mac.Views.Workspaces"
+    xmlns:p="using:SIQuester.Properties"
+    xmlns:vp="using:SIQuester.ViewModel.Properties"
+    x:Class="SIQuester.Mac.Views.Workspaces.SettingsView">
+    <UserControl.Styles>
+        <StyleInclude Source="/Views/Workspaces/PageStyles.axaml" />
+        <Style Selector="StackPanel.options">
+            <Setter Property="Spacing" Value="7" />
+        </Style>
+        <Style Selector="StackPanel.options > CheckBox, StackPanel.options DockPanel > CheckBox">
+            <Setter Property="MinHeight" Value="24" />
+            <Setter Property="Padding" Value="8,0,0,0" />
+        </Style>
+        <Style Selector="TextBox.number">
+            <Setter Property="Width" Value="70" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer x:Name="root" x:DataType="s:SettingsPageModel" DataContext="{x:Null}">
+        <Panel Classes="page">
+            <StackPanel MaxWidth="720" HorizontalAlignment="Left">
+                <TextBlock Classes="pageTitle" Margin="0,0,0,2" Text="{x:Static vp:Resources.Options}" />
+                <TextBlock Classes="hint" Text="{h:Loc Ru='Изменения применяются сразу и сохраняются автоматически', En='Changes are applied at once and saved automatically'}" />
+
+                <TextBlock Classes="section" Text="{x:Static p:Resources.AppLanguage}" />
+                <c:OptionPicker
+                    x:Name="languageBox"
+                    Width="260"
+                    HorizontalAlignment="Left"
+                    AutomationProperties.Name="{x:Static p:Resources.AppLanguage}"
+                    Options="{Binding Languages}"
+                    Value="{Binding Settings.Language}" />
+                <Border Classes="notice" Margin="0,8,0,0" HorizontalAlignment="Left" IsVisible="{Binding IsRestartRequired}">
+                    <TextBlock
+                        TextWrapping="Wrap"
+                        Text="{h:Loc Ru='Новый язык появится после перезапуска программы', En='The new language will be used after the application is restarted'}" />
+                </Border>
+
+                <TextBlock Classes="section" Text="{x:Static p:Resources.BasicSettings}" />
+                <StackPanel Classes="options">
+                    <StackPanel Orientation="Horizontal" Spacing="12" Margin="0,0,0,5">
+                        <TextBlock Classes="field" Text="{x:Static p:Resources.Theme}" />
+                        <c:OptionPicker
+                            x:Name="themeBox"
+                            Width="180"
+                            AutomationProperties.Name="{x:Static p:Resources.Theme}"
+                            Options="{Binding Themes}"
+                            Value="{Binding Settings.Theme, Converter={x:Static w:PageConverters.EnumName}}" />
+                    </StackPanel>
+
+                    <CheckBox IsChecked="{Binding Settings.AutomaticTextImport}" Content="{x:Static p:Resources.AutoDetectTemplateWhenImportingText}" />
+                    <CheckBox
+                        IsChecked="{Binding Settings.ChangePriceOnMove}"
+                        Content="{x:Static p:Resources.UpdatePricesOnDragAndDrop}"
+                        ToolTip.Tip="{x:Static p:Resources.UpdatePricesOnDragAndDropHint}" />
+                    <CheckBox IsChecked="{Binding Settings.CreateQuestionsWithTheme}" Content="{x:Static p:Resources.Create5QuestionsWithTheme}" />
+                    <CheckBox IsChecked="{Binding Settings.ShowToolTips}" Content="{x:Static p:Resources.ShowToolTipsInFlatView}" />
+                    <StackPanel>
+                        <CheckBox
+                            x:Name="autoSaveBox"
+                            IsChecked="{Binding Settings.AutoSave}"
+                            MinHeight="24"
+                            Padding="8,0,0,0"
+                            Content="{h:Loc Ru='Автосохранение', En='Auto-save'}" />
+                        <TextBlock Classes="hint" Margin="28,0,0,0" Text="{Binding AutoSaveHint}" />
+                    </StackPanel>
+                    <CheckBox IsChecked="{Binding Settings.AlightAnswersRight}" Content="{x:Static p:Resources.AlignAnswersRight}" />
+                    <StackPanel IsVisible="{Binding IsSpellingAvailable}">
+                        <CheckBox
+                            x:Name="spellingBox"
+                            IsChecked="{Binding Settings.SpellChecking}"
+                            MinHeight="24"
+                            Padding="8,0,0,0"
+                            Content="{h:Loc Ru='Проверка правописания', En='Spell checking'}" />
+                        <TextBlock
+                            Classes="hint"
+                            Margin="28,0,0,0"
+                            Text="{h:Loc Ru='Незнакомые слова подчёркиваются в поле, которое вы редактируете. Правильные варианты находятся в меню правой кнопки мыши', En='Unknown words are underlined in the field which is being edited. Corrections are in the menu of the right mouse button'}" />
+                    </StackPanel>
+                    <CheckBox IsChecked="{Binding Settings.RemoveLinks}" Content="{x:Static p:Resources.RemoveUnusedMedia}" />
+                    <CheckBox IsChecked="{Binding Settings.CheckFileSize}" Content="{x:Static p:Resources.CheckFileSize}" />
+                    <CheckBox IsChecked="{Binding Settings.SetRightAnswerFromFileName}" Content="{x:Static p:Resources.SetRightAnswerFromFileName}" />
+                    <CheckBox IsChecked="{Binding Settings.AskToSetTagsOnSave}" Content="{x:Static p:Resources.AskToSetTagsOnSave}" />
+                    <WrapPanel ItemSpacing="10">
+                        <CheckBox
+                            x:Name="imageDurationBox"
+                            MinHeight="24"
+                            Padding="8,0,0,0"
+                            IsChecked="{Binding Settings.UseImageDuration}"
+                            Content="{x:Static p:Resources.UseImageDuration}" />
+                        <StackPanel Orientation="Horizontal" Spacing="7">
+                            <c:NumberBox
+                                x:Name="imageSecondsBox"
+                                Classes="number"
+                                AutomationProperties.Name="{x:Static p:Resources.UseImageDuration}"
+                                Value="{Binding Settings.ImageDurationSeconds}"
+                                Minimum="1"
+                                Maximum="120"
+                                IsEnabled="{Binding Settings.UseImageDuration}" />
+                            <TextBlock Classes="field" Text="{x:Static p:Resources.Seconds}" />
+                        </StackPanel>
+                    </WrapPanel>
+                    <WrapPanel ItemSpacing="12" Margin="0,5,0,0">
+                        <TextBlock Classes="field" Text="{x:Static p:Resources.SelectOptionCount}" />
+                        <c:NumberBox
+                            x:Name="optionCountBox"
+                            Classes="number"
+                            AutomationProperties.Name="{x:Static p:Resources.SelectOptionCount}"
+                            Value="{Binding Settings.SelectOptionCount}"
+                            Minimum="2"
+                            Maximum="{x:Static s:SettingsPageModel.MaximumOptionCount}" />
+                    </WrapPanel>
+                </StackPanel>
+
+                <TextBlock Classes="section" Text="{x:Static p:Resources.AutoSetQuestionPrices}" />
+                <TextBlock
+                    Classes="hint"
+                    Margin="0,0,0,8"
+                    Text="{h:Loc Ru='Варианты меню «Задать стоимости». Справа показаны стоимости пяти вопросов темы', En='Items of the &quot;Set costs&quot; menu. Costs of five questions are shown on the right'}" />
+                <ItemsControl x:Name="costSetters" ItemsSource="{Binding CostSetters}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="s:CostSetterRow">
+                            <WrapPanel ItemSpacing="8" Margin="0,0,0,6">
+                                <TextBlock Classes="field" Text="{x:Static p:Resources.BaseValue}" />
+                                <c:NumberBox
+                                    Classes="number"
+                                    AutomationProperties.Name="{x:Static p:Resources.BaseValue}"
+                                    Value="{Binding BaseValue}"
+                                    Maximum="{x:Static s:SettingsPageModel.MaximumPrice}" />
+                                <TextBlock Classes="field" Margin="4,0,0,0" Text="{x:Static p:Resources.Increase}" />
+                                <c:NumberBox
+                                    Classes="number"
+                                    AutomationProperties.Name="{x:Static p:Resources.Increase}"
+                                    Value="{Binding Increment}"
+                                    Maximum="{x:Static s:SettingsPageModel.MaximumPrice}" />
+                                <Button
+                                    Classes="tool removeCostSetter"
+                                    Click="RemoveCostSetter_Click"
+                                    AutomationProperties.Name="{x:Static p:Resources.Delete}"
+                                    ToolTip.Tip="{x:Static p:Resources.Delete}">
+                                    <c:Icon Data="{StaticResource mac_close}" StrokeThickness="2" IconSize="12" />
+                                </Button>
+                                <TextBlock Classes="field" Foreground="{DynamicResource SecondaryForegroundBrush}" Text="{Binding Example}" />
+                            </WrapPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button x:Name="addCostSetterButton" Classes="command" HorizontalAlignment="Left">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <c:Icon Data="{StaticResource app_add}" Foreground="{DynamicResource IconAddBrush}" IconSize="12" />
+                        <TextBlock Text="{x:Static p:Resources.Add}" />
+                    </StackPanel>
+                </Button>
+
+                <WrapPanel ItemSpacing="12" Margin="0,16,0,0">
+                    <TextBlock Classes="field" Text="{x:Static p:Resources.BaseQuestionPrice}" />
+                    <c:NumberBox
+                        x:Name="questionBaseBox"
+                        Classes="number"
+                        AutomationProperties.Name="{x:Static p:Resources.BaseQuestionPrice}"
+                        Value="{Binding Settings.QuestionBase}"
+                        Step="100"
+                        Maximum="{x:Static s:SettingsPageModel.MaximumPrice}" />
+                </WrapPanel>
+
+                <TextBlock Classes="section" Text="{x:Static p:Resources.DocumentFont}" />
+                <WrapPanel ItemSpacing="12" LineSpacing="8">
+                    <c:OptionPicker
+                        x:Name="fontBox"
+                        Width="260"
+                        AutomationProperties.Name="{x:Static p:Resources.DocumentFont}"
+                        Options="{Binding Fonts}"
+                        Value="{Binding Settings.FontFamily}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <TextBlock Classes="field" Text="{x:Static p:Resources.Size}" />
+                        <c:NumberBox
+                            x:Name="fontSizeBox"
+                            Classes="number"
+                            AutomationProperties.Name="{x:Static p:Resources.Size}"
+                            Value="{Binding Settings.FontSize}"
+                            Minimum="{x:Static s:SettingsPageModel.MinimumFontSize}"
+                            Maximum="{x:Static s:SettingsPageModel.MaximumFontSize}" />
+                    </StackPanel>
+                </WrapPanel>
+                <Border Classes="frame" Margin="0,10,0,0" Padding="12,8">
+                    <TextBlock
+                        x:Name="fontExample"
+                        TextWrapping="Wrap"
+                        FontFamily="{DynamicResource DocumentFontFamily}"
+                        FontSize="{DynamicResource DocumentFontSize}"
+                        Text="{h:Loc Ru='Съешь же ещё этих мягких французских булок, да выпей чаю. № 1234567890', En='The quick brown fox jumps over the lazy dog. 1234567890'}" />
+                </Border>
+
+                <TextBlock Classes="section" Text="{x:Static p:Resources.FlatLayoutModeHeader}" />
+                <c:OptionPicker
+                    x:Name="flatLayoutBox"
+                    Width="180"
+                    HorizontalAlignment="Left"
+                    AutomationProperties.Name="{x:Static p:Resources.FlatLayoutModeHeader}"
+                    Options="{Binding FlatLayoutModes}"
+                    Value="{Binding Settings.FlatLayoutMode, Converter={x:Static w:PageConverters.EnumName}}" />
+
+                <TextBlock Classes="section" Text="{x:Static p:Resources.GPTModel}" />
+                <StackPanel Classes="options">
+                    <CheckBox x:Name="gptBox" IsChecked="{Binding Settings.UseGPT}" Content="{x:Static p:Resources.UseGPT}" />
+                    <TextBlock
+                        Classes="hint"
+                        Margin="28,0,0,0"
+                        Text="{h:Loc Ru='Необязательная возможность: всё остальное работает без неё и без интернета. При генерации тексты темы отправляются в OpenAI, нужен ваш собственный ключ API', En='An optional feature: everything else works without it and without the internet. Texts of the theme are sent to OpenAI for generation, your own API key is required'}" />
+                </StackPanel>
+                <StackPanel x:Name="gptPanel" Margin="28,12,0,0" Spacing="5" IsVisible="{Binding Settings.UseGPT}">
+                    <TextBlock Text="{x:Static p:Resources.GPTModel}" />
+                    <c:OptionPicker
+                        x:Name="gptModelBox"
+                        Width="260"
+                        HorizontalAlignment="Left"
+                        AutomationProperties.Name="{x:Static p:Resources.GPTModel}"
+                        Options="{Binding Models}"
+                        Value="{Binding Settings.GPTModel}" />
+
+                    <TextBlock Margin="0,8,0,0" Text="{x:Static p:Resources.GPTApiKey}" />
+                    <TextBox
+                        x:Name="gptKeyBox"
+                        Classes="revealPasswordButton"
+                        PasswordChar="•"
+                        AutomationProperties.Name="{x:Static p:Resources.GPTApiKey}"
+                        Text="{Binding Settings.GPTApiKey, Converter={x:Static w:PageConverters.TrimmedText}}" />
+                    <TextBlock Classes="hint" Text="{h:Loc Ru='Ключ хранится только на этом компьютере, в отдельном файле', En='The key is stored only on this computer, in a separate file'}" />
+
+                    <TextBlock Margin="0,8,0,0" Text="{x:Static p:Resources.GPTPrompt}" />
+                    <TextBox
+                        x:Name="gptPromptBox"
+                        Height="200"
+                        Padding="8,6,16,6"
+                        IsReadOnly="True"
+                        AcceptsReturn="True"
+                        TextWrapping="Wrap"
+                        AutomationProperties.Name="{x:Static p:Resources.GPTPrompt}"
+                        Text="{Binding Source.GPTPrompt, Mode=OneWay}" />
+                    <TextBlock Margin="0,8,0,0" TextWrapping="Wrap" Text="{x:Static p:Resources.GPTHint}" />
+                </StackPanel>
+
+                <Button x:Name="resetButton" Classes="command" Margin="0,30,0,0" Content="{x:Static p:Resources.ByDefault}" />
+            </StackPanel>
+        </Panel>
+    </ScrollViewer>
+</UserControl>

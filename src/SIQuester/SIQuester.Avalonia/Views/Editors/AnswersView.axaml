@@ -1,0 +1,9 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:SIQuester.ViewModel"
+    x:Class="SIQuester.Mac.Views.Editors.AnswersView"
+    x:DataType="vm:QuestionViewModel">
+    <!-- The editor depends on the answer type and is created in code -->
+    <StackPanel x:Name="root" Background="Transparent" Spacing="2" />
+</UserControl>

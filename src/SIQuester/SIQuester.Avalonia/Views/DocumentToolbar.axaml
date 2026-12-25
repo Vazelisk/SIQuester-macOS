@@ -1,0 +1,237 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:p="using:SIQuester.Properties"
+    xmlns:vm="using:SIQuester.ViewModel"
+    xmlns:v="using:SIQuester.Mac.Views"
+    x:Class="SIQuester.Mac.Views.DocumentToolbar"
+    x:DataType="vm:QDocument">
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="SidePanelIconBrush" Color="#806830" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="SidePanelIconBrush" Color="#E3C577" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+    <UserControl.Styles>
+        <Style Selector="StackPanel.group">
+            <Setter Property="Orientation" Value="Horizontal" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="StackPanel.group Button, StackPanel.group ToggleButton.tool">
+            <Setter Property="Margin" Value="1,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.counter">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource IconBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.counter.filled">
+            <Setter Property="Foreground" Value="{DynamicResource LinkBrush}" />
+        </Style>
+        <Style Selector="TextBlock.counter.complete">
+            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+        </Style>
+
+        <!-- Buttons inside the search field are shown only when they can be used -->
+        <Style Selector="Button.search">
+            <Setter Property="Padding" Value="4" />
+        </Style>
+        <Style Selector="Button.search:disabled">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="TextBox#searchBox">
+            <Setter Property="Width" Value="230" />
+        </Style>
+        <Style Selector="TextBox#searchBox.failed /template/ Border#PART_BorderElement, TextBox#searchBox.failed:focus /template/ Border#PART_BorderElement, TextBox#searchBox.failed:pointerover /template/ Border#PART_BorderElement">
+            <Setter Property="Background" Value="{DynamicResource WrongAnswerBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}" />
+        </Style>
+
+        <!-- Narrow window -->
+        <Style Selector="v|DocumentToolbar.narrow TextBox#searchBox">
+            <Setter Property="Width" Value="160" />
+        </Style>
+        <Style Selector="v|DocumentToolbar.narrow TextBlock.counterLabel">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border Background="{DynamicResource ToolbarBackgroundBrush}" Padding="4,2">
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="4" Margin="8,0,0,0">
+                <StackPanel Orientation="Horizontal" Background="Transparent" Margin="0,0,4,0" ToolTip.Tip="{x:Static p:Resources.DocumentFilledQuestionCount}">
+                    <TextBlock Classes="counter counterLabel" Text="{x:Static p:Resources.DocumentFilledLabel}" Margin="0,0,4,0" />
+                    <TextBlock x:Name="filledCount" Classes="counter filled" Classes.complete="{Binding AllQuestionsFilled}" Text="{Binding FilledQuestionCount}" />
+                    <TextBlock Classes="counter" Text=" / " />
+                    <TextBlock x:Name="questionCount" Classes="counter complete" Text="{Binding QuestionCount}" ToolTip.Tip="{x:Static p:Resources.DocumentQuestionCount}" />
+                </StackPanel>
+
+                <v:DocumentToolButton x:Name="helpButton" Width="26" ToolTip.Tip="{x:Static p:Resources.ShowHelp}">
+                    <TextBlock Text="?" FontWeight="Bold" FontSize="14" Foreground="{DynamicResource IconBrush}" />
+                </v:DocumentToolButton>
+
+                <TextBox
+                    x:Name="searchBox"
+                    Classes.failed="{Binding SearchFailed}"
+                    Text="{Binding SearchText, Delay=250}"
+                    PlaceholderText="{x:Static p:Resources.Search}"
+                    AutomationProperties.Name="{x:Static p:Resources.Search}"
+                    ToolTip.Tip="{v:DocumentHint Text={x:Static p:Resources.Search}, Keys='⌘F'}"
+                    VerticalAlignment="Center"
+                    VerticalContentAlignment="Center">
+                    <TextBox.InnerLeftContent>
+                        <c:Icon Data="{StaticResource app_search}" IconSize="14" Margin="6,0,0,0" Foreground="{DynamicResource IconBrush}" />
+                    </TextBox.InnerLeftContent>
+                    <TextBox.InnerRightContent>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,2,0">
+                            <v:DocumentToolButton x:Name="previousResultButton" Classes="search" Command="{Binding PreviousSearchResult}" ToolTip.Tip="{v:DocumentHint Text={x:Static p:Resources.PreviousSearchResult}, Keys='⇧↩'}">
+                                <Path Data="M0,5L8,0L8,10Z" Fill="{DynamicResource IconBrush}" />
+                            </v:DocumentToolButton>
+                            <v:DocumentToolButton x:Name="nextResultButton" Classes="search" Command="{Binding NextSearchResult}" ToolTip.Tip="{v:DocumentHint Text={x:Static p:Resources.NextSearchResult}, Keys='↩'}">
+                                <Path Data="M8,5L0,0L0,10Z" Fill="{DynamicResource IconBrush}" />
+                            </v:DocumentToolButton>
+                            <v:DocumentToolButton x:Name="clearSearchButton" Classes="search" Command="{Binding ClearSearchText}" ToolTip.Tip="{v:DocumentHint Text={x:Static p:Resources.CancelSearch}, Keys='esc'}">
+                                <c:Icon Data="{StaticResource mac_close}" IconSize="10" StrokeThickness="1.6" />
+                            </v:DocumentToolButton>
+                        </StackPanel>
+                    </TextBox.InnerRightContent>
+                </TextBox>
+
+                <v:DocumentToolButton x:Name="editModeButton" ToolTip.Tip="{x:Static p:Resources.EditMode}">
+                    <c:Icon Data="{StaticResource app_edit}" />
+                </v:DocumentToolButton>
+            </StackPanel>
+
+            <v:DocumentToolbarPanel x:Name="panel" MinHeight="28">
+                <StackPanel Classes="group" v:DocumentToolbarPanel.Importance="100">
+                    <ToggleButton x:Name="sidePanelButton" Classes="tool" Focusable="False" IsChecked="{Binding IsSideOpened}" AutomationProperties.Name="{x:Static p:Resources.SidePanel}" ToolTip.Tip="{x:Static p:Resources.SidePanel}">
+                        <c:Icon Data="{StaticResource app_sidebar}" Foreground="{DynamicResource SidePanelIconBrush}" />
+                    </ToggleButton>
+                </StackPanel>
+
+                <StackPanel x:Name="saveGroup" Classes="group" v:DocumentToolbarPanel.Importance="80">
+                    <Border Classes="toolSeparator" />
+                    <v:DocumentToolButton x:Name="saveButton" Command="{Binding Save}" ToolTip.Tip="{v:DocumentHint Text={x:Static p:Resources.Save}, Keys='⌘S'}">
+                        <c:Icon Data="{StaticResource app_save}" Foreground="{DynamicResource IconSaveBrush}" />
+                    </v:DocumentToolButton>
+                    <v:DocumentToolButton x:Name="exportButton" Command="{Binding ExportDinabank}" ToolTip.Tip="{x:Static p:Resources.ExportAndPrint}">
+                        <c:Icon Data="{StaticResource app_export}" />
+                    </v:DocumentToolButton>
+                    <v:DocumentToolButton x:Name="previewButton" Command="{Binding ExportPreview}" ToolTip.Tip="{h:Loc Ru='Изображение пакета', En='Package image'}">
+                        <c:Icon Data="{StaticResource app_image}" />
+                    </v:DocumentToolButton>
+                    <v:DocumentToolButton x:Name="saveMenuButton" ToolTip.Tip="{x:Static p:Resources.SaveAndExport}">
+                        <Path Data="M0,0L8,0L4,4z" Fill="{DynamicResource IconBrush}" VerticalAlignment="Center" Margin="0,7" />
+                    </v:DocumentToolButton>
+                </StackPanel>
+
+                <StackPanel x:Name="historyGroup" Classes="group" v:DocumentToolbarPanel.Importance="90">
+                    <Border Classes="toolSeparator" />
+                    <v:DocumentToolButton x:Name="undoButton" ToolTip.Tip="{v:DocumentHint Text={x:Static p:Resources.Undo}, Keys='⌘Z'}">
+                        <c:Icon Data="{StaticResource app_undo}" />
+                    </v:DocumentToolButton>
+                    <v:DocumentToolButton x:Name="redoButton" ToolTip.Tip="{v:DocumentHint Text={x:Static p:Resources.Redo}, Keys='⇧⌘Z'}">
+                        <c:Icon Data="{StaticResource app_redo}" />
+                    </v:DocumentToolButton>
+                </StackPanel>
+
+                <StackPanel x:Name="actionsGroup" Classes="group" v:DocumentToolbarPanel.Importance="70">
+                    <Border Classes="toolSeparator" />
+                    <v:DocumentToolButton x:Name="actionsButton" ToolTip.Tip="{x:Static p:Resources.Actions}">
+                        <c:Icon Data="{StaticResource mac_menu}" />
+                    </v:DocumentToolButton>
+                </StackPanel>
+
+                <StackPanel x:Name="viewGroup" Classes="group" v:DocumentToolbarPanel.Importance="60">
+                    <Border Classes="toolSeparator" />
+                    <ComboBox
+                        x:Name="viewBox"
+                        Focusable="False"
+                        MinWidth="92"
+                        VerticalAlignment="Center"
+                        Margin="2,0"
+                        AutomationProperties.Name="{x:Static p:Resources.View}"
+                        ToolTip.Tip="{v:DocumentHint Text={x:Static p:Resources.View}, Keys='⌘1, ⌘2'}">
+                        <ComboBoxItem Content="{x:Static p:Resources.ViewModeTree}" />
+                        <ComboBoxItem Content="{x:Static p:Resources.ViewModeFlat}" />
+                    </ComboBox>
+                </StackPanel>
+
+                <StackPanel x:Name="treeGroup" Classes="group" v:DocumentToolbarPanel.Importance="50">
+                    <Border Classes="toolSeparator" />
+                    <v:DocumentToolButton x:Name="collapseButton" Command="{Binding ExpandAll}" CommandParameter="False" ToolTip.Tip="{h:Loc Ru='Свернуть всё', En='Collapse all'}">
+                        <c:Icon Data="{StaticResource app_collapsed}" Foreground="{DynamicResource IconAddBrush}" />
+                    </v:DocumentToolButton>
+                    <v:DocumentToolButton x:Name="expandButton" Command="{Binding ExpandAll}" CommandParameter="True" ToolTip.Tip="{h:Loc Ru='Развернуть всё', En='Expand all'}">
+                        <c:Icon Data="{StaticResource app_expanded}" Foreground="{DynamicResource IconAddBrush}" />
+                    </v:DocumentToolButton>
+                    <Border Classes="toolSeparator" />
+                    <ToggleButton
+                        x:Name="statisticsButton"
+                        Classes="tool"
+                        Focusable="False"
+                        IsChecked="{Binding ShowQuestionStatistics}"
+                        AutomationProperties.Name="{x:Static p:Resources.ShowQuestionStatistics}"
+                        ToolTip.Tip="{x:Static p:Resources.ShowQuestionStatistics}">
+                        <c:Icon Data="{StaticResource app_stat}" Foreground="{DynamicResource IconMoveBrush}" />
+                    </ToggleButton>
+                </StackPanel>
+
+                <StackPanel x:Name="scaleGroup" Classes="group" v:DocumentToolbarPanel.Importance="50">
+                    <Border Classes="toolSeparator" />
+                    <!-- The standard slider is higher than the toolbar because of its empty margins -->
+                    <Panel Height="28" ToolTip.Tip="{x:Static p:Resources.Scale}">
+                        <Slider
+                            x:Name="scaleSlider"
+                            Focusable="False"
+                            Minimum="1"
+                            Maximum="3"
+                            TickFrequency="1"
+                            IsSnapToTickEnabled="True"
+                            LargeChange="1"
+                            AutomationProperties.Name="{x:Static p:Resources.Scale}"
+                            Width="100"
+                            Margin="4,-15"
+                            VerticalAlignment="Center" />
+                    </Panel>
+                </StackPanel>
+
+                <StackPanel x:Name="toolsGroup" Classes="group" v:DocumentToolbarPanel.Importance="40">
+                    <Border Classes="toolSeparator" />
+                    <v:DocumentToolButton x:Name="bulkEditButton" ToolTip.Tip="{v:DocumentHint Text={h:Loc Ru='Массовое редактирование', En='Bulk edit'}, Keys='⌘E'}">
+                        <c:Icon Data="{StaticResource mac_batch}" />
+                    </v:DocumentToolButton>
+                    <v:DocumentToolButton x:Name="replaceButton" ToolTip.Tip="{v:DocumentHint Text={h:Loc Ru='Найти и заменить', En='Find and replace'}, Keys='⌥⌘F'}">
+                        <c:Icon Data="{StaticResource app_swap}" />
+                    </v:DocumentToolButton>
+                    <v:DocumentToolButton x:Name="validationButton" ToolTip.Tip="{v:DocumentHint Text={h:Loc Ru='Проверить пакет', En='Check package'}, Keys='⌘K'}">
+                        <c:Icon Data="{StaticResource app_shield_alert}" />
+                    </v:DocumentToolButton>
+                    <v:DocumentToolButton x:Name="optimizerButton" ToolTip.Tip="{h:Loc Ru='Уменьшить размер медиа', En='Reduce media size'}">
+                        <c:Icon Data="{StaticResource mac_reduce}" />
+                    </v:DocumentToolButton>
+                </StackPanel>
+
+                <StackPanel Classes="group">
+                    <Border Classes="toolSeparator" />
+                    <v:DocumentToolButton x:Name="moreButton" ToolTip.Tip="{h:Loc Ru='Другие команды', En='More commands'}">
+                        <StackPanel Orientation="Horizontal" Spacing="4">
+                            <TextBlock Text="{h:Loc Ru='Ещё', En='More'}" Foreground="{DynamicResource WindowForegroundBrush}" />
+                            <Path Data="M0,0L8,0L4,4z" Fill="{DynamicResource IconBrush}" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </v:DocumentToolButton>
+                </StackPanel>
+            </v:DocumentToolbarPanel>
+        </DockPanel>
+    </Border>
+</UserControl>

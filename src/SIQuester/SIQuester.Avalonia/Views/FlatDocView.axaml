@@ -1,0 +1,53 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:f="using:SIQuester.Mac.Views.Flat"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:vm="using:SIQuester.ViewModel"
+    xmlns:vp="using:SIQuester.ViewModel.Properties"
+    x:Class="SIQuester.Mac.Views.FlatDocView"
+    x:DataType="vm:QDocument">
+    <UserControl.Styles>
+        <StyleInclude Source="/Views/Flat/FlatStyles.axaml" />
+    </UserControl.Styles>
+
+    <Grid x:Name="root">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*" />
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="0" />
+        </Grid.ColumnDefinitions>
+
+        <DockPanel>
+            <f:RoundStrip x:Name="roundStrip" DockPanel.Dock="Top" IsVisible="False" />
+
+            <Panel x:Name="tilesArea" ClipToBounds="True">
+                <!-- The whole area has a single tab stop. The selected tile shows where the keyboard focus is -->
+                <Border x:Name="tiles" Classes="flatTiles" Background="Transparent" Focusable="True" FocusAdorner="{x:Null}">
+                    <ScrollViewer x:Name="scroller">
+                        <ItemsControl x:Name="rowsHost">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <VirtualizingStackPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                        </ItemsControl>
+                    </ScrollViewer>
+                </Border>
+
+                <StackPanel x:Name="emptyMessage" IsVisible="False" HorizontalAlignment="Center" VerticalAlignment="Center" Spacing="10">
+                    <TextBlock Text="{h:Loc Ru='В пакете пока нет раундов', En='There are no rounds in the package yet'}" FontSize="15" Foreground="{DynamicResource SecondaryForegroundBrush}" />
+                    <Button x:Name="addRoundButton" Focusable="False" HorizontalAlignment="Center" Content="{x:Static vp:Resources.AddRound}" />
+                </StackPanel>
+
+                <Canvas x:Name="overlay" ClipToBounds="True" />
+            </Panel>
+        </DockPanel>
+
+        <GridSplitter x:Name="splitter" Grid.Column="1" Width="5" Focusable="False" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" Background="{DynamicResource SeparatorBrush}" IsVisible="False" />
+
+        <Border x:Name="panelHost" Grid.Column="2" Background="{DynamicResource EditPanelBrush}" IsVisible="False">
+            <f:NodeEditPanel x:Name="editPanel" />
+        </Border>
+    </Grid>
+</UserControl>

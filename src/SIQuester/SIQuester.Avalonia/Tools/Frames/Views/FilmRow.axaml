@@ -1,0 +1,60 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:f="using:SIQuester.Mac.Tools.Frames"
+    xmlns:sp="using:SIQuester.Mac.Views.Spelling"
+    xmlns:v="using:SIQuester.Mac.Tools.Frames.Views"
+    x:Class="SIQuester.Mac.Tools.Frames.Views.FilmRow"
+    x:ClassModifier="internal"
+    x:DataType="f:FilmViewModel">
+    <Grid ColumnDefinitions="26,3.2*,1.2*,Auto" ColumnSpacing="8" Margin="0,6" Background="Transparent">
+        <StackPanel Spacing="6" Margin="0,4,0,0">
+            <c:Icon Classes="done" Data="{StaticResource mac_check}" IconSize="16" IsVisible="{Binding IsAdded}" />
+            <c:Icon Data="{StaticResource app_warning}" IconSize="16" Foreground="{DynamicResource WarningBrush}" IsVisible="{Binding HasError}" />
+            <Button x:Name="openButton" Classes="tool" Focusable="False" Padding="4" ToolTip.Tip="{h:Loc Ru='Открыть фильм подробно (↩)', En='Open the film in detail (↩)'}">
+                <c:Icon Data="{StaticResource app_edit}" IconSize="13" />
+            </Button>
+            <Button x:Name="removeButton" Classes="tool" Focusable="False" Padding="4" ToolTip.Tip="{h:Loc Ru='Убрать фильм из списка (⌘⌫)', En='Remove the film from the list (⌘⌫)'}">
+                <c:Icon Data="{StaticResource mac_close}" StrokeThickness="1.6" IconSize="10" />
+            </Button>
+        </StackPanel>
+
+        <Panel Grid.Column="1">
+            <v:FrameStrip x:Name="strip" ItemsSource="{Binding Frames}">
+                <v:FrameStrip.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <v:TilePanel MinTileWidth="74" MaxTileWidth="150" IsSingleRow="True" />
+                    </ItemsPanelTemplate>
+                </v:FrameStrip.ItemsPanel>
+                <v:FrameStrip.ItemTemplate>
+                    <DataTemplate x:DataType="f:FrameViewModel">
+                        <v:FrameTile />
+                    </DataTemplate>
+                </v:FrameStrip.ItemTemplate>
+            </v:FrameStrip>
+            <TextBlock
+                Classes="hint"
+                Text="{Binding StateText}"
+                IsVisible="{Binding !Frames.Count}"
+                VerticalAlignment="Center"
+                Margin="4,0" />
+        </Panel>
+
+        <StackPanel Grid.Column="2" Spacing="4">
+            <TextBox
+                x:Name="answers"
+                AutomationProperties.Name="{h:Loc Ru='Ответ', En='Answer'}"
+                Classes.noAnswer="{Binding HasNoAnswer}"
+                Text="{Binding AnswersText}"
+                sp:SpellCheck.Kind="Title"
+                PlaceholderText="{h:Loc Ru='Название / Title', En='Title / Another title'}"
+                ToolTip.Tip="{h:Loc Ru='Ответы через « / »: Рио / RIO', En='Answers separated by &quot; / &quot;: The Fountain / Fountain'}" />
+            <TextBlock Text="{Binding FileName}" FontSize="11" Foreground="{DynamicResource SecondaryForegroundBrush}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Path}" />
+            <TextBlock Text="{Binding StateText}" FontSize="11" Foreground="{DynamicResource SecondaryForegroundBrush}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding StateText}" IsVisible="{Binding Frames.Count}" />
+        </StackPanel>
+
+        <v:PosterView Grid.Column="3" Width="50" Height="70" VerticalAlignment="Top" />
+    </Grid>
+</UserControl>

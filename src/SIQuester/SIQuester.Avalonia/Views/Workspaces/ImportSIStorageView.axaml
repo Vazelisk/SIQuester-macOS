@@ -1,0 +1,127 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:o="using:SIQuester.Mac.Views.Workspaces.Online"
+    xmlns:sm="using:SIStorage.Service.Contract.Models"
+    xmlns:p="using:SIQuester.Properties"
+    xmlns:vp="using:SIQuester.ViewModel.Properties"
+    x:Class="SIQuester.Mac.Views.Workspaces.ImportSIStorageView">
+    <UserControl.Styles>
+        <StyleInclude Source="/Views/Workspaces/PageStyles.axaml" />
+        <Style Selector="StackPanel.filter">
+            <Setter Property="Orientation" Value="Horizontal" />
+            <Setter Property="Spacing" Value="8" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid x:Name="root" Classes="page" x:DataType="o:LibraryModel" DataContext="{x:Null}" RowDefinitions="Auto,Auto,Auto,*">
+        <StackPanel>
+            <TextBlock Classes="pageTitle" Margin="0,0,0,2" Text="{x:Static vp:Resources.SIStorage}" />
+            <TextBlock
+                Classes="hint"
+                Text="{h:Loc Ru='Пакеты, опубликованные на сайте автора SIGame. Для этой страницы нужен интернет', En='Packages published on the site of the SIGame author. This page requires the internet'}" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Margin="0,14,0,0" Spacing="8">
+            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                <TextBlock Classes="field" Text="{x:Static p:Resources.Filter}" />
+                <TextBox
+                    x:Name="filterBox"
+                    Grid.Column="1"
+                    Text="{Binding Filter, Delay=400}"
+                    PlaceholderText="{h:Loc Ru='Название пакета, автор…', En='Package name, author…'}" />
+                <Button x:Name="importButton" Grid.Column="2" Classes="command accent" Content="{x:Static p:Resources.Import}" IsEnabled="{Binding CanImport}" />
+            </Grid>
+            <WrapPanel ItemSpacing="20" LineSpacing="8">
+                <StackPanel Classes="filter">
+                    <TextBlock Classes="field" Text="{h:Loc Ru='Тег', En='Tag'}" />
+                    <ComboBox
+                        x:Name="tagBox"
+                        Width="180"
+                        AutomationProperties.Name="{h:Loc Ru='Тег', En='Tag'}"
+                        ItemsSource="{Binding Storage.Tags}"
+                        SelectedItem="{Binding Tag}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="sm:Tag">
+                                <TextBlock Text="{Binding Converter={x:Static o:LibraryModel.ValueName}}" TextTrimming="CharacterEllipsis" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+                <StackPanel Classes="filter">
+                    <TextBlock Classes="field" Text="{h:Loc Ru='Язык', En='Language'}" />
+                    <ComboBox
+                        x:Name="languageBox"
+                        Width="130"
+                        AutomationProperties.Name="{h:Loc Ru='Язык', En='Language'}"
+                        ItemsSource="{Binding Storage.Languages}"
+                        SelectedItem="{Binding Language}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="sm:Language">
+                                <TextBlock Text="{Binding Converter={x:Static o:LibraryModel.ValueName}}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                </StackPanel>
+                <StackPanel Classes="filter">
+                    <TextBlock Classes="field" Text="{h:Loc Ru='Порядок', En='Order'}" />
+                    <c:OptionPicker
+                        x:Name="sortBox"
+                        Width="160"
+                        AutomationProperties.Name="{h:Loc Ru='Порядок', En='Order'}"
+                        Options="{Binding SortModes}"
+                        Value="{Binding SortMode}" />
+                </StackPanel>
+                <TextBlock x:Name="count" Classes="field" Foreground="{DynamicResource SecondaryForegroundBrush}" Text="{Binding CountInfo}" />
+            </WrapPanel>
+        </StackPanel>
+
+        <Panel Grid.Row="2" MinHeight="12" Margin="0,6,0,2">
+            <ProgressBar VerticalAlignment="Center" Height="4" MinHeight="4" IsIndeterminate="True" IsVisible="{Binding IsLoading}" />
+            <Border Classes="notice error" Margin="0,4" IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <DockPanel>
+                    <Button x:Name="retryButton" DockPanel.Dock="Right" Classes="command" Margin="12,0,0,0" Content="{h:Loc Ru='Повторить', En='Try again'}" />
+                    <SelectableTextBlock x:Name="error" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding ErrorMessage}" />
+                </DockPanel>
+            </Border>
+        </Panel>
+
+        <Grid Grid.Row="3" ColumnDefinitions="200,*" ColumnSpacing="12" IsVisible="{Binding Storage.Publishers.Length}">
+            <Border Classes="frame">
+                <ListBox
+                    x:Name="publishers"
+                    Classes="pageList"
+                    AutomationProperties.Name="{h:Loc Ru='Издатель', En='Publisher'}"
+                    ItemsSource="{Binding Storage.Publishers}"
+                    SelectedItem="{Binding Publisher}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="sm:Publisher">
+                            <TextBlock Text="{Binding Converter={x:Static o:LibraryModel.ValueName}}" TextWrapping="Wrap" />
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
+            <Border Grid.Column="1" Classes="frame">
+                <ListBox
+                    x:Name="packages"
+                    Classes="pageList"
+                    AutomationProperties.Name="{x:Static vp:Resources.SIStorage}"
+                    ItemsSource="{Binding Packages}"
+                    SelectedItem="{Binding Selected}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="o:LibraryPackage">
+                            <StackPanel Spacing="2">
+                                <TextBlock FontSize="16" Text="{Binding Name}" TextWrapping="Wrap" />
+                                <TextBlock TextWrapping="Wrap" IsVisible="{Binding HasAuthors}"><Run Foreground="{DynamicResource SecondaryForegroundBrush}" Text="{x:Static p:Resources.Authors}" /><Run Foreground="{DynamicResource SecondaryForegroundBrush}" Text=": " /><Run Text="{Binding Authors, Mode=OneTime}" /></TextBlock>
+                                <TextBlock TextWrapping="Wrap" IsVisible="{Binding HasTags}"><Run Foreground="{DynamicResource SecondaryForegroundBrush}" Text="{x:Static p:Resources.Tags}" /><Run Foreground="{DynamicResource SecondaryForegroundBrush}" Text=": " /><Run Text="{Binding Tags, Mode=OneTime}" /></TextBlock>
+                                <TextBlock Classes="hint" Text="{Binding Details}" />
+                            </StackPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
+        </Grid>
+    </Grid>
+</UserControl>

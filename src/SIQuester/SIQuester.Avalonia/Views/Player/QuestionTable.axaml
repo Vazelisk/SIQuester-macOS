@@ -1,0 +1,173 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:p="using:SIQuester.Properties"
+    xmlns:l="using:SIQuester.Mac.Views.Player"
+    x:Class="SIQuester.Mac.Views.Player.QuestionTable"
+    x:DataType="l:QuestionTableState"
+    Foreground="White"
+    FontWeight="SemiBold">
+    <!-- Colours of the game table: they do not depend on the theme of the editor -->
+    <UserControl.Resources>
+        <SolidColorBrush x:Key="TableBrush" Color="#0A0E30" />
+        <SolidColorBrush x:Key="ReplicBrush" Color="#1634CF" />
+        <SolidColorBrush x:Key="CaptionBrush" Color="#4D000000" />
+        <SolidColorBrush x:Key="LineBrush" Color="#1AFFFFFF" />
+        <SolidColorBrush x:Key="OptionBrush" Color="#1AFFFFFF" />
+        <SolidColorBrush x:Key="OptionBorderBrush" Color="#33FFFFFF" />
+        <LinearGradientBrush x:Key="ActiveOptionBrush" StartPoint="50%,0%" EndPoint="50%,100%">
+            <GradientStop Offset="0" Color="#C73B1C" />
+            <GradientStop Offset="1" Color="#E26F1D" />
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="RightOptionBrush" StartPoint="50%,0%" EndPoint="50%,100%">
+            <GradientStop Offset="0" Color="#27CB5C" />
+            <GradientStop Offset="1" Color="#0F8735" />
+        </LinearGradientBrush>
+        <LinearGradientBrush x:Key="WrongOptionBrush" StartPoint="50%,0%" EndPoint="50%,100%">
+            <GradientStop Offset="0" Color="#CE2013" />
+            <GradientStop Offset="1" Color="#770E06" />
+        </LinearGradientBrush>
+    </UserControl.Resources>
+
+    <UserControl.Styles>
+        <Style Selector="l|FittedText">
+            <Setter Property="Effect">
+                <DropShadowEffect OffsetX="2" OffsetY="2" BlurRadius="4" Color="Black" Opacity="0.7" />
+            </Setter>
+        </Style>
+        <Style Selector="Border.option">
+            <Setter Property="Background" Value="{StaticResource OptionBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource OptionBorderBrush}" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Margin" Value="2" />
+            <Setter Property="Padding" Value="4" />
+        </Style>
+        <Style Selector="Border.option.active">
+            <Setter Property="Background" Value="{StaticResource ActiveOptionBrush}" />
+        </Style>
+        <Style Selector="Border.option.right">
+            <Setter Property="Background" Value="{StaticResource RightOptionBrush}" />
+        </Style>
+        <Style Selector="Border.option.wrong">
+            <Setter Property="Background" Value="{StaticResource WrongOptionBrush}" />
+        </Style>
+        <Style Selector="Button.media">
+            <Setter Property="Background" Value="#33FFFFFF" />
+            <Setter Property="Foreground" Value="White" />
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Padding" Value="16,8" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Focusable" Value="False" />
+        </Style>
+        <Style Selector="Button.media:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.media:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="#55FFFFFF" />
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid ColumnDefinitions="*,4*" Background="{StaticResource TableBrush}">
+        <Border x:Name="replicPanel" Background="{StaticResource ReplicBrush}" Padding="8">
+            <l:FittedText Text="{Binding Replic}" MaxFontSize="32" FontWeight="Normal" />
+        </Border>
+
+        <Grid Grid.Column="1" RowDefinitions="45,*">
+            <Border Background="{StaticResource CaptionBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,0,1">
+                <DockPanel Margin="12,0">
+                    <Button
+                        Classes="media"
+                        DockPanel.Dock="Right"
+                        Padding="10,4"
+                        IsVisible="{Binding Audio, Converter={x:Static ObjectConverters.IsNotNull}}"
+                        Click="OnPlayAudio">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <c:Icon Data="{StaticResource app_audio}" IconSize="15" />
+                            <TextBlock x:Name="audioName" MaxWidth="180" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                    </Button>
+                    <TextBlock
+                        Text="{Binding Caption}"
+                        FontSize="22"
+                        HorizontalAlignment="Center"
+                        VerticalAlignment="Center"
+                        TextTrimming="CharacterEllipsis" />
+                </DockPanel>
+            </Border>
+
+            <Panel Grid.Row="1">
+                <Grid x:Name="board" ColumnDefinitions="3*,0" Margin="14">
+                    <Grid x:Name="contentGrid" />
+
+                    <StackPanel
+                        VerticalAlignment="Center"
+                        HorizontalAlignment="Center"
+                        Spacing="18"
+                        IsVisible="{Binding IsSoundOnly}">
+                        <c:Icon Data="{StaticResource app_audio}" IconSize="110" />
+                        <Button Classes="media" HorizontalAlignment="Center" Content="{h:Loc Ru='Воспроизвести', En='Play'}" Click="OnPlayAudio" />
+                    </StackPanel>
+
+                    <ItemsControl
+                        Grid.Column="1"
+                        Margin="7,0,0,0"
+                        ItemsSource="{Binding Options}"
+                        IsVisible="{Binding Options.Count}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <UniformGrid Columns="1" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="l:TableOption">
+                                <Border
+                                    Classes="option"
+                                    Classes.active="{Binding IsActive}"
+                                    Classes.right="{Binding IsRight}"
+                                    Classes.wrong="{Binding IsWrong}">
+                                    <Grid ColumnDefinitions="Auto,*">
+                                        <TextBlock Text="{Binding Label}" FontSize="16" Margin="4,0,8,0" VerticalAlignment="Center" />
+                                        <l:FittedText Grid.Column="1" Text="{Binding Content.Value}" MaxFontSize="36" IsVisible="{Binding !IsImage}" />
+                                        <c:MediaImage Grid.Column="1" Path="{Binding ImagePath}" DecodeWidth="400" IsVisible="{Binding IsImage}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
+
+                <!-- Announcement of a special question -->
+                <StackPanel
+                    VerticalAlignment="Center"
+                    Margin="60,20"
+                    Spacing="16"
+                    IsVisible="{Binding TypeName, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <TextBlock Text="{x:Static p:Resources.Question}" FontSize="30" FontWeight="Normal" HorizontalAlignment="Center" />
+                    <TextBlock
+                        Text="{Binding TypeName}"
+                        FontSize="54"
+                        HorizontalAlignment="Center"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap" />
+                    <TextBlock
+                        Text="{Binding TypeHint}"
+                        FontSize="18"
+                        FontWeight="Normal"
+                        Opacity="0.8"
+                        HorizontalAlignment="Center"
+                        TextAlignment="Center"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+
+                <!-- Players can press the button -->
+                <Border
+                    BorderBrush="White"
+                    BorderThickness="10"
+                    CornerRadius="4"
+                    IsHitTestVisible="False"
+                    IsVisible="{Binding CanPress}" />
+            </Panel>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,62 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:f="using:SIQuester.Mac.Tools.Frames"
+    x:Class="SIQuester.Mac.Tools.Frames.Views.FrameOptionsView"
+    x:ClassModifier="internal"
+    x:DataType="f:FrameOptionsViewModel"
+    Width="360">
+    <UserControl.Styles>
+        <Style Selector="Grid.row">
+            <Setter Property="MinHeight" Value="30" />
+        </Style>
+        <Style Selector="Grid.row TextBlock">
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Grid.row TextBox">
+            <Setter Property="Width" Value="64" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Styles>
+    <StackPanel Spacing="4" Margin="4">
+        <TextBlock Classes="h2" Text="{h:Loc Ru='Вопрос', En='Question'}" Margin="0,0,0,4" />
+        <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Text="{h:Loc Ru='Секунд на кадр', En='Seconds per frame'}" />
+            <c:NumberBox x:Name="seconds" AutomationProperties.Name="{h:Loc Ru='Секунд на кадр', En='Seconds per frame'}" Grid.Column="1" Value="{Binding Seconds}" Maximum="{x:Static f:FrameLimits.MaxSeconds}" ToolTip.Tip="{h:Loc Ru='0 — время задаёт игра', En='0: the game sets the time'}" />
+        </Grid>
+        <CheckBox
+            x:Name="showTitle"
+            IsChecked="{Binding ShowTitle}"
+            Content="{h:Loc Ru='В ответе показывать постер с названием', En='Show the title together with the poster'}" />
+
+        <TextBlock Classes="h2" Text="{h:Loc Ru='Кадры', En='Frames'}" Margin="0,10,0,4" />
+        <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Text="{h:Loc Ru='Пропускать в начале фильма, %', En='Skip at the beginning of a film, %'}" />
+            <c:NumberBox x:Name="skipStart" AutomationProperties.Name="{h:Loc Ru='Пропускать в начале фильма, %', En='Skip at the beginning of a film, %'}" Grid.Column="1" Value="{Binding SkipStart}" Maximum="{x:Static f:FrameLimits.MaxSkip}" />
+        </Grid>
+        <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Text="{h:Loc Ru='Пропускать в конце (титры), %', En='Skip at the end (credits), %'}" />
+            <c:NumberBox x:Name="skipEnd" AutomationProperties.Name="{h:Loc Ru='Пропускать в конце, %', En='Skip at the end, %'}" Grid.Column="1" Value="{Binding SkipEnd}" Maximum="{x:Static f:FrameLimits.MaxSkip}" />
+        </Grid>
+        <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Text="{h:Loc Ru='Наибольшая сторона, пикселей', En='Longer side, pixels'}" />
+            <c:NumberBox x:Name="maxSize" AutomationProperties.Name="{h:Loc Ru='Наибольшая сторона, пикселей', En='Longer side, pixels'}" Grid.Column="1" Value="{Binding MaxSize}" Minimum="{x:Static f:FrameLimits.MinSize}" Maximum="{x:Static f:FrameLimits.MaxSize}" Step="160" />
+        </Grid>
+        <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Text="{h:Loc Ru='Качество JPEG', En='JPEG quality'}" />
+            <c:NumberBox x:Name="quality" AutomationProperties.Name="{h:Loc Ru='Качество JPEG', En='JPEG quality'}" Grid.Column="1" Value="{Binding Quality}" Minimum="{x:Static f:FrameLimits.MinQuality}" Maximum="100" Step="5" ToolTip.Tip="{h:Loc Ru='От 40 до 100. 85 — почти без видимых потерь', En='From 40 to 100. 85 gives almost no visible losses'}" />
+        </Grid>
+        <CheckBox x:Name="cutBars" IsChecked="{Binding CutBars}" Content="{h:Loc Ru='Обрезать чёрные полосы', En='Cut black bars'}" />
+        <TextBlock Classes="hint" Text="{h:Loc Ru='Действует для кадров, которые будут взяты после этого', En='It is used for frames which are taken after that'}" />
+
+        <TextBlock Classes="h2" Text="MKV, AVI…" Margin="0,10,0,4" />
+        <TextBlock Classes="hint" Text="{h:Loc Ru='MP4 и MOV открывает система, остальные форматы — бесплатная программа ffmpeg', En='MP4 and MOV are opened by the system, other formats by a free program ffmpeg'}" />
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8">
+            <TextBlock Text="ffmpeg:" VerticalAlignment="Center" />
+            <TextBlock x:Name="ffmpegPath" Grid.Column="1" Text="{Binding FfmpegText}" TextTrimming="PrefixCharacterEllipsis" ToolTip.Tip="{Binding FfmpegText}" VerticalAlignment="Center" />
+            <Button x:Name="ffmpegButton" Grid.Column="2" Classes="command" Content="{h:Loc Ru='Указать…', En='Locate…'}" />
+        </Grid>
+    </StackPanel>
+</UserControl>

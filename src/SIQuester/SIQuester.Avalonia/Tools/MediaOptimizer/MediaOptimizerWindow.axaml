@@ -1,0 +1,199 @@
+<b:ToolWindow
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:b="using:SIQuester.Mac.Tools.Bulk"
+    xmlns:m="using:SIQuester.Mac.Tools.MediaOptimizer"
+    xmlns:p="using:SIQuester.Properties"
+    x:Class="SIQuester.Mac.Tools.MediaOptimizer.MediaOptimizerWindow"
+    x:DataType="m:MediaOptimizerViewModel"
+    Classes="toolWindow"
+    Title="{h:Loc Ru='Уменьшить размер медиа', En='Reduce media size'}"
+    Width="980"
+    Height="740"
+    MinWidth="780"
+    MinHeight="520">
+    <Window.Styles>
+        <StyleInclude Source="/Tools/Bulk/ToolStyles.axaml" />
+
+        <Style Selector="TabControl">
+            <Setter Property="Padding" Value="0" />
+        </Style>
+        <Style Selector="TabItem">
+            <Setter Property="FontSize" Value="13" />
+            <Setter Property="FontWeight" Value="Normal" />
+            <Setter Property="MinHeight" Value="32" />
+            <Setter Property="Padding" Value="10,0" />
+        </Style>
+        <Style Selector="TabItem:selected">
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="Border.preview">
+            <Setter Property="Width" Value="48" />
+            <Setter Property="Height" Value="32" />
+            <Setter Property="Margin" Value="0,2,10,2" />
+            <Setter Property="Background" Value="{DynamicResource ContentItemBrush}" />
+            <Setter Property="ClipToBounds" Value="True" />
+        </Style>
+    </Window.Styles>
+
+    <!-- See the comment about rows in ValidationWindow -->
+    <Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Margin="14">
+        <!-- Size of the package -->
+        <Border Background="{DynamicResource EditPanelBrush}" CornerRadius="6" Padding="14,10">
+            <StackPanel Spacing="6">
+                <Grid ColumnDefinitions="Auto,Auto,*">
+                    <TextBlock Text="{Binding SizeText}" FontSize="18" FontWeight="SemiBold" />
+                    <TextBlock Grid.Column="1" Text="{Binding GainText}" FontSize="18" Foreground="{DynamicResource SuccessBrush}" Margin="10,0,0,0" />
+                    <TextBlock Grid.Column="2" Text="{Binding LimitText}" Foreground="{DynamicResource SecondaryForegroundBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" />
+                </Grid>
+                <Panel Height="6">
+                    <ProgressBar Value="{Binding OldPercent}" Height="6" MinHeight="6" Opacity="0.35" />
+                    <ProgressBar Value="{Binding NewPercent}" Height="6" MinHeight="6" Classes.exceeded="{Binding IsLimitExceeded}" Background="Transparent" />
+                </Panel>
+            </StackPanel>
+        </Border>
+
+        <!-- Options -->
+        <WrapPanel Grid.Row="1" Margin="0,12,0,6" ItemSpacing="20" LineSpacing="6">
+            <StackPanel Classes="line">
+                <TextBlock Text="{h:Loc Ru='Наибольшая сторона', En='Longer side'}" />
+                <c:NumberBox x:Name="maxSize" AutomationProperties.Name="{h:Loc Ru='Наибольшая сторона', En='Longer side'}" Value="{Binding MaxSize}" Minimum="200" Maximum="8000" Step="100" />
+                <TextBlock Text="{h:Loc Ru='пикс.', En='px'}" />
+            </StackPanel>
+            <StackPanel Classes="line">
+                <TextBlock Text="{h:Loc Ru='Качество JPEG', En='JPEG quality'}" />
+                <c:NumberBox x:Name="quality" AutomationProperties.Name="{h:Loc Ru='Качество JPEG', En='JPEG quality'}" Value="{Binding Quality}" Minimum="40" Maximum="100" Step="5" />
+                <TextBlock Text="{h:Loc Ru='85 — почти без потерь', En='85 has almost no losses'}" Classes="hint" />
+            </StackPanel>
+            <CheckBox Content="{h:Loc Ru='PNG и WebP без прозрачности — в JPEG', En='Opaque PNG and WebP to JPEG'}" IsChecked="{Binding ConvertToJpeg}" />
+        </WrapPanel>
+
+        <!-- Progress -->
+        <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" MinHeight="26">
+            <TextBlock x:Name="progressText" Text="{Binding ProgressText}" VerticalAlignment="Center" Margin="0,0,12,0" />
+            <ProgressBar Grid.Column="1" Value="{Binding ProcessedCount}" Maximum="{Binding TotalCount}" Height="4" MinHeight="4" IsVisible="{Binding IsBusy}" />
+            <StackPanel Grid.Column="2" Orientation="Horizontal">
+                <Button x:Name="stopButton" Classes="link" Content="{h:Loc Ru='Остановить', En='Stop'}" IsVisible="{Binding IsBusy}" />
+                <Button x:Name="continueButton" Classes="link" Content="{Binding ContinueText}" IsVisible="{Binding CanContinue}" />
+            </StackPanel>
+        </Grid>
+
+        <!-- Files -->
+        <TabControl x:Name="tabs" Grid.Row="3">
+            <TabItem Header="{Binding ImagesTitle}">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Spacing="4" Margin="0,6">
+                        <Button x:Name="allImagesButton" Classes="link" Content="{h:Loc Ru='Отметить все', En='Select all'}" />
+                        <Button x:Name="noImagesButton" Classes="link" Content="{h:Loc Ru='Снять отметки', En='Clear'}" />
+                        <ComboBox x:Name="sortMode" AutomationProperties.Name="{h:Loc Ru='Порядок', En='Order'}" SelectedIndex="{Binding SortMode}" MinWidth="170" Margin="8,0,0,0">
+                            <ComboBoxItem Content="{h:Loc Ru='Сначала большие', En='The largest first'}" />
+                            <ComboBoxItem Content="{h:Loc Ru='По выигрышу', En='By gain'}" />
+                            <ComboBoxItem Content="{h:Loc Ru='По имени', En='By name'}" />
+                        </ComboBox>
+                    </StackPanel>
+                    <Border Classes="table">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Top" Classes="tableHeader">
+                                <Grid ColumnDefinitions="30,58,3*,1*,1.3*,1*,1.3*,1.2*">
+                                    <TextBlock Grid.Column="2" Text="{h:Loc Ru='Файл', En='File'}" />
+                                    <TextBlock Grid.Column="3" Text="{h:Loc Ru='Сейчас', En='Now'}" />
+                                    <TextBlock Grid.Column="5" Text="{h:Loc Ru='Станет', En='After'}" />
+                                    <TextBlock Grid.Column="7" Text="{h:Loc Ru='Выигрыш', En='Gain'}" />
+                                </Grid>
+                            </Border>
+                            <Panel>
+                                <b:ToolListBox x:Name="images" Classes="table" ItemsSource="{Binding Images}">
+                                    <ListBox.ItemTemplate>
+                                        <DataTemplate x:DataType="m:ImageRow">
+                                            <Grid ColumnDefinitions="30,58,3*,1*,1.3*,1*,1.3*,1.2*" Background="Transparent">
+                                                <CheckBox IsChecked="{Binding IsChecked}" IsEnabled="{Binding IsReduced}" Focusable="False" />
+                                                <Border Grid.Column="1" Classes="preview">
+                                                    <c:MediaImage Path="{Binding PicturePath}" DecodeWidth="64" />
+                                                </Border>
+                                                <TextBlock Grid.Column="2" Classes="cell" Text="{Binding Name}" ToolTip.Tip="{Binding Name}" />
+                                                <TextBlock Grid.Column="3" Classes="cell" Text="{Binding SizeText}" />
+                                                <TextBlock Grid.Column="4" Classes="cell" Text="{Binding DimensionsText}" Foreground="{DynamicResource SecondaryForegroundBrush}" />
+                                                <TextBlock Grid.Column="5" Classes="cell" Text="{Binding NewSizeText}" FontWeight="SemiBold" />
+                                                <TextBlock Grid.Column="6" Classes="cell" Text="{Binding NewDimensionsText}" Foreground="{DynamicResource SecondaryForegroundBrush}" />
+                                                <TextBlock Grid.Column="7" Classes="cell" Text="{Binding StatusText}" IsVisible="{Binding IsReduced}" Foreground="{DynamicResource SuccessBrush}" />
+                                                <TextBlock Grid.Column="5" Grid.ColumnSpan="3" Classes="cell" Text="{Binding StatusText}" IsVisible="{Binding !IsReduced}" Foreground="{DynamicResource SecondaryForegroundBrush}" />
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ListBox.ItemTemplate>
+                                </b:ToolListBox>
+                                <TextBlock Classes="emptyTable" Text="{h:Loc Ru='В пакете нет изображений', En='There are no images in the package'}" IsVisible="{Binding !Images.Count}" />
+                            </Panel>
+                        </DockPanel>
+                    </Border>
+                </DockPanel>
+            </TabItem>
+
+            <TabItem Header="{Binding DuplicatesTitle}">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Classes="hint" Margin="0,8" Text="{h:Loc Ru='Содержимое этих файлов полностью совпадает. Останется один файл, ссылки в вопросах обновятся сами.', En='The content of these files is exactly the same. A single file will be left, references in questions are updated automatically.'}" />
+                    <Border Classes="table">
+                        <Panel>
+                            <b:ToolListBox x:Name="duplicates" Classes="table" ItemsSource="{Binding Duplicates}">
+                                <ListBox.DataTemplates>
+                                    <DataTemplate x:DataType="m:ExtraFileRow">
+                                        <Grid ColumnDefinitions="30,58,3*,1*,1.2*,2.4*" Background="Transparent">
+                                            <CheckBox IsChecked="{Binding IsChecked}" IsEnabled="{Binding CanRemove}" Focusable="False" />
+                                            <Border Grid.Column="1" Classes="preview">
+                                                <c:MediaImage Path="{Binding PicturePath}" DecodeWidth="64" />
+                                            </Border>
+                                            <TextBlock Grid.Column="2" Classes="cell" Text="{Binding Name}" ToolTip.Tip="{Binding Name}" />
+                                            <TextBlock Grid.Column="3" Classes="cell" Text="{Binding SizeText}" />
+                                            <TextBlock Grid.Column="4" Classes="cell" Text="{Binding TypeText}" Foreground="{DynamicResource SecondaryForegroundBrush}" />
+                                            <TextBlock Grid.Column="5" Classes="cell" Text="{Binding DetailsText}" ToolTip.Tip="{Binding DetailsText}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.DataTemplates>
+                            </b:ToolListBox>
+                            <TextBlock Classes="emptyTable" Text="{h:Loc Ru='Одинаковых файлов нет', En='There are no identical files'}" IsVisible="{Binding !Duplicates.Count}" />
+                        </Panel>
+                    </Border>
+                </DockPanel>
+            </TabItem>
+
+            <TabItem Header="{Binding UnusedTitle}">
+                <DockPanel>
+                    <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto,Auto" Margin="0,6">
+                        <TextBlock Classes="hint" VerticalAlignment="Center" Text="{h:Loc Ru='Эти файлы не нужны ни одному вопросу. Отметьте те, которые можно удалить.', En='These files are not used by any question. Select those which can be removed.'}" />
+                        <Button x:Name="allUnusedButton" Grid.Column="1" Classes="link" Content="{h:Loc Ru='Отметить все', En='Select all'}" />
+                        <Button x:Name="noUnusedButton" Grid.Column="2" Classes="link" Content="{h:Loc Ru='Снять отметки', En='Clear'}" />
+                    </Grid>
+                    <Border Classes="table">
+                        <Panel>
+                            <b:ToolListBox x:Name="unused" Classes="table" ItemsSource="{Binding Unused}">
+                                <ListBox.DataTemplates>
+                                    <DataTemplate x:DataType="m:ExtraFileRow">
+                                        <Grid ColumnDefinitions="30,58,3*,1*,1.2*,2.4*" Background="Transparent">
+                                            <CheckBox IsChecked="{Binding IsChecked}" IsEnabled="{Binding CanRemove}" Focusable="False" />
+                                            <Border Grid.Column="1" Classes="preview">
+                                                <c:MediaImage Path="{Binding PicturePath}" DecodeWidth="64" />
+                                            </Border>
+                                            <TextBlock Grid.Column="2" Classes="cell" Text="{Binding Name}" ToolTip.Tip="{Binding Name}" />
+                                            <TextBlock Grid.Column="3" Classes="cell" Text="{Binding SizeText}" />
+                                            <TextBlock Grid.Column="4" Classes="cell" Text="{Binding TypeText}" Foreground="{DynamicResource SecondaryForegroundBrush}" />
+                                            <TextBlock Grid.Column="5" Classes="cell" Text="{Binding DetailsText}" ToolTip.Tip="{Binding DetailsText}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListBox.DataTemplates>
+                            </b:ToolListBox>
+                            <TextBlock Classes="emptyTable" Text="{h:Loc Ru='Все файлы используются', En='All files are used'}" IsVisible="{Binding !Unused.Count}" />
+                        </Panel>
+                    </Border>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+
+        <!-- Result and buttons -->
+        <Grid Grid.Row="4" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="0,12,0,0">
+            <b:ToolResultView x:Name="result" />
+            <Button x:Name="closeButton" Grid.Column="1" Classes="dialog" Content="{x:Static p:Resources.Close}" />
+            <Button x:Name="applyButton" Grid.Column="2" Classes="dialog accent" Content="{h:Loc Ru='Применить', En='Apply'}" IsDefault="True" IsEnabled="{Binding CanApply}" />
+        </Grid>
+    </Grid>
+</b:ToolWindow>

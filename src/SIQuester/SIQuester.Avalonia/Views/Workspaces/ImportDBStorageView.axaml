@@ -1,0 +1,59 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:o="using:SIQuester.Mac.Views.Workspaces.Online"
+    xmlns:m="using:SIQuester.ViewModel.Model"
+    xmlns:p="using:SIQuester.Properties"
+    xmlns:vp="using:SIQuester.ViewModel.Properties"
+    x:Class="SIQuester.Mac.Views.Workspaces.ImportDBStorageView">
+    <UserControl.Styles>
+        <StyleInclude Source="/Views/Workspaces/PageStyles.axaml" />
+        <Style Selector="TreeView > TreeViewItem, TreeViewItem TreeViewItem" x:DataType="m:DBNode">
+            <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid x:Name="root" Classes="page" x:DataType="o:TourDatabaseModel" DataContext="{x:Null}" RowDefinitions="Auto,Auto,Auto,*">
+        <StackPanel>
+            <TextBlock Classes="pageTitle" Margin="0,0,0,2" Text="{x:Static vp:Resources.DBStorage}" />
+            <TextBlock
+                Classes="hint"
+                Text="{h:Loc Ru='Турниры из открытой базы db.chgk.info. Для этой страницы нужен интернет', En='Tournaments of the open database db.chgk.info. This page requires the internet'}" />
+        </StackPanel>
+
+        <Grid Grid.Row="1" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" Margin="0,14,0,0">
+            <TextBlock Classes="field" Text="{x:Static p:Resources.Filter}" />
+            <TextBox
+                x:Name="filterBox"
+                Grid.Column="1"
+                Text="{Binding Filter}"
+                PlaceholderText="{h:Loc Ru='Часть названия турнира', En='Part of a tournament name'}" />
+            <Button x:Name="importButton" Grid.Column="2" Classes="command accent" Content="{x:Static p:Resources.Import}" IsEnabled="{Binding CanImport}" />
+        </Grid>
+
+        <Panel Grid.Row="2" MinHeight="12" Margin="0,6,0,2">
+            <ProgressBar VerticalAlignment="Center" Height="4" MinHeight="4" IsIndeterminate="True" IsVisible="{Binding IsLoading}" />
+            <Border Classes="notice error" Margin="0,4" IsVisible="{Binding ErrorMessage, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <DockPanel>
+                    <Button x:Name="retryButton" DockPanel.Dock="Right" Classes="command" Margin="12,0,0,0" Content="{h:Loc Ru='Повторить', En='Try again'}" IsVisible="{Binding !IsLoaded}" />
+                    <SelectableTextBlock x:Name="error" VerticalAlignment="Center" TextWrapping="Wrap" Text="{Binding ErrorMessage}" />
+                </DockPanel>
+            </Border>
+        </Panel>
+
+        <Border Grid.Row="3" Classes="frame" IsVisible="{Binding IsLoaded}">
+            <TreeView
+                x:Name="tree"
+                AutomationProperties.Name="{x:Static vp:Resources.DBStorage}"
+                ItemsSource="{Binding Tours}"
+                SelectedItem="{Binding Selected}">
+                <TreeView.ItemTemplate>
+                    <TreeDataTemplate DataType="m:DBNode" ItemsSource="{Binding Children}">
+                        <TextBlock Text="{Binding Name, TargetNullValue={h:Loc Ru='Загрузка…', En='Loading…'}}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                    </TreeDataTemplate>
+                </TreeView.ItemTemplate>
+            </TreeView>
+        </Border>
+    </Grid>
+</UserControl>

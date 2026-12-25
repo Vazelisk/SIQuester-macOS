@@ -1,0 +1,30 @@
+<Application
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:v="using:SIQuester.Mac.Views"
+    x:Class="SIQuester.Mac.App"
+    Name="SIQuester"
+    RequestedThemeVariant="Light">
+    <Application.DataTemplates>
+        <v:ViewLocator />
+    </Application.DataTemplates>
+
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="/Styles/Icons.axaml" />
+                <ResourceInclude Source="/Styles/Theme.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Application.Resources>
+
+    <Application.Styles>
+        <FluentTheme DensityStyle="Compact">
+            <FluentTheme.Palettes>
+                <ColorPaletteResources x:Key="Light" Accent="#3190E0" RegionColor="#FFFFFF" />
+                <ColorPaletteResources x:Key="Dark" Accent="#3F8FD8" RegionColor="#1E1E1E" />
+            </FluentTheme.Palettes>
+        </FluentTheme>
+        <StyleInclude Source="/Styles/Controls.axaml" />
+    </Application.Styles>
+</Application>

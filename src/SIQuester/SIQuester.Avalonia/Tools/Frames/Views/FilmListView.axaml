@@ -1,0 +1,104 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:b="using:SIQuester.Mac.Tools.Bulk"
+    xmlns:f="using:SIQuester.Mac.Tools.Frames"
+    xmlns:v="using:SIQuester.Mac.Tools.Frames.Views"
+    x:Class="SIQuester.Mac.Tools.Frames.Views.FilmListView"
+    x:ClassModifier="internal"
+    x:DataType="f:FrameGrabberViewModel">
+    <Panel>
+        <DockPanel Margin="12,8,0,0">
+            <WrapPanel DockPanel.Dock="Top" ItemSpacing="6" LineSpacing="4" Margin="0,0,12,6">
+                <Button
+                    x:Name="selectAllButton"
+                    Classes="command"
+                    Content="{h:Loc Ru='Выбрать кадры заново', En='Select frames again'}"
+                    ToolTip.Tip="{h:Loc Ru='Для всех фильмов, которые ещё не добавлены', En='For all films which have not been added yet'}" />
+                <c:NumberBox AutomationProperties.Name="{h:Loc Ru='Число кадров', En='Number of frames'}" Value="{Binding Options.Count}" Minimum="1" Maximum="{x:Static f:FrameLimits.MaxCount}" Width="48" VerticalAlignment="Center" ToolTip.Tip="{h:Loc Ru='Сколько кадров выбирать', En='Number of frames to select'}" />
+                <ComboBox AutomationProperties.Name="{h:Loc Ru='Как выбирать кадры', En='How frames are selected'}" SelectedIndex="{Binding Options.Distribution}" VerticalAlignment="Center">
+                    <ComboBoxItem Content="{h:Loc Ru='равномерно', En='evenly'}" />
+                    <ComboBoxItem Content="{h:Loc Ru='случайно', En='randomly'}" />
+                </ComboBox>
+                <Button
+                    x:Name="titlesButton"
+                    Classes="command"
+                    Content="{h:Loc Ru='Вставить список названий', En='Paste list of titles'}"
+                    ToolTip.Tip="{h:Loc Ru='Скопируйте названия из таблицы или текста: по строке на фильм. Они сопоставятся с именами файлов или встанут по порядку', En='Copy titles from a table or a text: a line for every film. They are compared with file names or set by order'}" />
+                <Button
+                    x:Name="retryButton"
+                    Classes="link"
+                    IsVisible="{Binding Summary.RetryText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                    IsEnabled="{Binding !Queue.IsWorking}"
+                    Content="{Binding Summary.RetryText}" />
+                <TextBlock
+                    Classes="hint"
+                    VerticalAlignment="Center"
+                    Margin="6,0,0,0"
+                    Text="{h:Loc Ru='Пробел — крупно, R — другой кадр, ⌫ — убрать', En='Space: enlarge, R: another frame, ⌫: remove'}" />
+            </WrapPanel>
+
+            <Border
+                DockPanel.Dock="Top"
+                Background="{DynamicResource EditPanelBrush}"
+                CornerRadius="6"
+                Padding="14,10"
+                Margin="0,0,12,6"
+                IsVisible="{Binding Summary.NeedsEngine}">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="{Binding Summary.EngineText}" TextWrapping="Wrap" TextAlignment="Center" />
+                    <v:EngineHelp />
+                </StackPanel>
+            </Border>
+
+            <b:ToolListBox x:Name="films" Classes="films" ItemsSource="{Binding Films}" SelectedItem="{Binding CurrentFilm}" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                <b:ToolListBox.Styles>
+                    <Style Selector="ListBox.films">
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="Padding" Value="0" />
+                    </Style>
+                    <Style Selector="ListBox.films > ListBoxItem">
+                        <Setter Property="Padding" Value="8,0,14,0" />
+                        <Setter Property="CornerRadius" Value="0" />
+                        <Setter Property="BorderBrush" Value="{DynamicResource SeparatorBrush}" />
+                        <Setter Property="BorderThickness" Value="0,0,0,1" />
+                        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    </Style>
+                    <Style Selector="ListBox.films > ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                        <Setter Property="Background" Value="Transparent" />
+                        <Setter Property="Foreground" Value="{DynamicResource WindowForegroundBrush}" />
+                    </Style>
+                    <Style Selector="ListBox.films > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBox.films > ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter, ListBox.films > ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+                        <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+                        <Setter Property="Foreground" Value="{DynamicResource WindowForegroundBrush}" />
+                    </Style>
+                </b:ToolListBox.Styles>
+                <b:ToolListBox.ItemTemplate>
+                    <DataTemplate x:DataType="f:FilmViewModel">
+                        <v:FilmRow />
+                    </DataTemplate>
+                </b:ToolListBox.ItemTemplate>
+            </b:ToolListBox>
+        </DockPanel>
+
+        <!-- Selected frame in a big size -->
+        <Border x:Name="enlarged" IsVisible="False" Background="{DynamicResource FrameScreenBrush}" Padding="24,16">
+            <DockPanel>
+                <TextBlock
+                    x:Name="enlargedText"
+                    DockPanel.Dock="Bottom"
+                    Foreground="{DynamicResource FrameScreenForegroundBrush}"
+                    HorizontalAlignment="Center"
+                    TextAlignment="Center"
+                    TextWrapping="Wrap"
+                    Margin="0,10,0,0" />
+                <Panel>
+                    <c:MediaImage x:Name="enlargedPicture" DecodeWidth="1280" StretchDirection="Both" />
+                    <ProgressBar Classes="tileProgress" Width="120" IsIndeterminate="True" IsVisible="{Binding CurrentFilm.SelectedFrame.IsWaiting, FallbackValue=False}" />
+                </Panel>
+            </DockPanel>
+        </Border>
+    </Panel>
+</UserControl>

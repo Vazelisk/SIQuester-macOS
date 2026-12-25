@@ -1,0 +1,21 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:SIQuester.ViewModel"
+    x:Class="SIQuester.Mac.Views.TreeDocView"
+    x:DataType="vm:QDocument"
+    Background="{DynamicResource WindowBackgroundBrush}"
+    Foreground="{DynamicResource WindowForegroundBrush}"
+    FontFamily="{DynamicResource DocumentFontFamily}"
+    FontSize="{DynamicResource DocumentFontSize}">
+    <UserControl.Styles>
+        <StyleInclude Source="/Views/Tree/TreeStyles.axaml" />
+    </UserControl.Styles>
+
+    <!-- Rows are created by TreeRowsPanel. It scrolls to the focused editor itself -->
+    <ScrollViewer
+        x:Name="scroll"
+        HorizontalScrollBarVisibility="Disabled"
+        VerticalScrollBarVisibility="Auto"
+        BringIntoViewOnFocusChange="False" />
+</UserControl>

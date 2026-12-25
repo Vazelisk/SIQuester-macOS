@@ -1,0 +1,287 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:s="using:SIQuester.Mac.Services"
+    xmlns:sp="using:SIQuester.Mac.Views.Spelling"
+    xmlns:v="using:SIQuester.Mac.Views"
+    xmlns:wz="using:SIQuester.Mac.Tools.Wizards"
+    xmlns:w="using:SIQuester.Mac.Tools.Wizards.Views"
+    x:Class="SIQuester.Mac.Tools.Wizards.Views.MediaFolderWizardView"
+    x:ClassModifier="internal"
+    x:DataType="w:MediaFolderWizardViewModel">
+    <UserControl.Styles>
+        <StyleInclude Source="/Tools/Wizards/Views/WizardStyles.axaml" />
+
+        <!-- Commands for the selected file replace the advice -->
+        <Style Selector="WrapPanel#corrections > :is(Control).file, WrapPanel#corrections.hasFile > TextBlock.advice">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="WrapPanel#corrections.hasFile > :is(Control).file">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border x:Name="dropArea" Classes="dropArea">
+        <Grid x:Name="layout" RowDefinitions="*,Auto" ColumnDefinitions="380,Auto,*">
+            <ScrollViewer x:Name="options" IsEnabled="{Binding !IsBusy}">
+                <StackPanel>
+                    <Border Classes="section">
+                        <StackPanel>
+                            <TextBlock Classes="sectionTitle" Text="{h:Loc Ru='1. Файлы', En='1. Files'}" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button x:Name="selectFolder" Command="{Binding SelectFolder}" Content="{h:Loc Ru='Выбрать папку…', En='Select folder…'}" />
+                                <Button x:Name="selectFiles" Command="{Binding SelectFiles}" Content="{h:Loc Ru='Файлы…', En='Files…'}" />
+                            </StackPanel>
+                            <TextBlock
+                                IsVisible="{Binding SourceName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                Text="{Binding SourceName}"
+                                TextTrimming="PathSegmentEllipsis"
+                                ToolTip.Tip="{Binding SourceName}" />
+                            <TextBlock
+                                IsVisible="{Binding SourceInfo, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                Classes="hint"
+                                Text="{Binding SourceInfo}" />
+
+                            <w:FieldRow IsStacked="True" Caption="{h:Loc Ru='Один вопрос — это', En='One question is'}">
+                                <c:OptionPicker x:Name="grouping" Options="{Binding Grouping.Modes}" Value="{Binding Grouping.Mode}" />
+                            </w:FieldRow>
+                            <w:FieldRow Caption="{h:Loc Ru='Файлов в вопросе', En='Files in a question'}" IsVisible="{Binding Grouping.IsFixedCount}">
+                                <c:NumberBox x:Name="filesPerQuestion" Classes="number" Minimum="1" Maximum="30" Value="{Binding Grouping.FilesPerQuestion}" />
+                            </w:FieldRow>
+                            <TextBlock
+                                x:Name="groupingInfo"
+                                IsVisible="{Binding Grouping.Info, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                Classes="hint"
+                                Text="{Binding Grouping.Info}" />
+                            <CheckBox IsChecked="{Binding Grouping.ReverseFrames}" Content="{h:Loc Ru='Показывать в обратном порядке', En='Show in the reverse order'}" />
+
+                            <StackPanel IsVisible="{Binding Grouping.HasExcludedFiles}" Spacing="4">
+                                <DockPanel>
+                                    <Button
+                                        x:Name="restoreAll"
+                                        DockPanel.Dock="Right"
+                                        Classes="link"
+                                        Command="{Binding Grouping.Restore}"
+                                        Content="{h:Loc Ru='Вернуть все', En='Restore all'}" />
+                                    <TextBlock Text="{Binding Grouping.ExcludedFiles.Count, StringFormat={h:Loc Ru='Исключено файлов: {0}', En='Excluded files: {0}'}}" />
+                                </DockPanel>
+                                <ScrollViewer MaxHeight="96">
+                                    <ItemsControl x:Name="excludedFiles" ItemsSource="{Binding Grouping.ExcludedFiles}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate x:DataType="wz:MediaFile">
+                                                <DockPanel>
+                                                    <Button
+                                                        DockPanel.Dock="Right"
+                                                        Classes="tool"
+                                                        Command="{Binding $parent[w:MediaFolderWizardView].((w:MediaFolderWizardViewModel)DataContext).Grouping.Restore}"
+                                                        CommandParameter="{Binding}"
+                                                        ToolTip.Tip="{h:Loc Ru='Вернуть файл', En='Restore the file'}">
+                                                        <c:Icon Data="{StaticResource app_undo}" IconSize="14" />
+                                                    </Button>
+                                                    <TextBlock Classes="hint" Text="{Binding Name}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" VerticalAlignment="Center" />
+                                                </DockPanel>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </ScrollViewer>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="section">
+                        <StackPanel>
+                            <TextBlock Classes="sectionTitle" Text="{h:Loc Ru='2. Ответы', En='2. Answers'}" />
+                            <WrapPanel ItemSpacing="16">
+                                <RadioButton x:Name="useList" GroupName="answers" IsChecked="{Binding Answers.UseList}" Content="{h:Loc Ru='Из списка', En='From a list'}" />
+                                <RadioButton x:Name="useNames" GroupName="answers" IsChecked="{Binding Answers.UseNames}" Content="{h:Loc Ru='Из имён файлов и папок', En='From names of files and folders'}" />
+                            </WrapPanel>
+
+                            <StackPanel IsVisible="{Binding Answers.UseList}" Spacing="8">
+                                <TextBox
+                                    x:Name="answers"
+                                    Text="{Binding Answers.Text}"
+                                    sp:SpellCheck.Kind="Title"
+                                    AcceptsReturn="True"
+                                    AcceptsTab="True"
+                                    Height="168"
+                                    ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                                    ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                    PlaceholderText="{h:Loc Ru='Одна строка — один вопрос.&#10;Верные ответы — через / или ;&#10;&#10;РИО / RIO&#10;Фонтан / The Fountain', En='One line is one question.&#10;Separate right answers by / or ;&#10;&#10;RIO&#10;The Fountain'}" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button
+                                        x:Name="pasteAnswers"
+                                        Command="{Binding PasteAnswers}"
+                                        Content="{h:Loc Ru='Вставить', En='Paste'}"
+                                        ToolTip.Tip="{h:Loc Ru='Заменить список скопированным текстом или ячейками таблицы', En='Replace the list with copied text or cells of a table'}" />
+                                    <Button
+                                        x:Name="loadAnswers"
+                                        Command="{Binding LoadAnswers}"
+                                        Content="{h:Loc Ru='Из файла…', En='From file…'}"
+                                        ToolTip.Tip="{h:Loc Ru='Текст или таблица CSV, TSV. Столбцы «Тема», «Раунд», «Комментарий» тоже будут использованы', En='A text or a CSV, TSV table. Columns &quot;Theme&quot;, &quot;Round&quot;, &quot;Comment&quot; are used too'}" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <Border Classes="notice" Padding="10,7" IsVisible="{Binding Answers.HasMismatch}">
+                                <TextBlock Text="{Binding Answers.Info}" TextWrapping="Wrap" />
+                            </Border>
+                            <WrapPanel IsVisible="{Binding !Answers.HasMismatch}" ItemSpacing="8">
+                                <TextBlock Text="{Binding Answers.Info}" Classes.complete="{Binding Answers.IsComplete}" TextWrapping="Wrap" />
+                                <Button
+                                    x:Name="editNames"
+                                    Classes="link"
+                                    IsVisible="{Binding Answers.UseNames}"
+                                    IsEnabled="{Binding HasFiles}"
+                                    Command="{Binding Answers.EditNames}"
+                                    Content="{h:Loc Ru='Исправить в списке', En='Correct in a list'}" />
+                            </WrapPanel>
+
+                            <ItemsControl x:Name="answerColumns" IsVisible="{Binding Answers.HasColumns}" ItemsSource="{Binding Answers.Columns}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="w:ColumnViewModel">
+                                        <w:FieldRow Classes="column" CaptionWidth="2*" Caption="{Binding Title}" Margin="0,0,0,4" ToolTip.Tip="{Binding Sample}">
+                                            <c:OptionPicker Options="{Binding Kinds}" Value="{Binding Kind}" />
+                                        </w:FieldRow>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <w:FieldRow IsStacked="True" Caption="{h:Loc Ru='Как сопоставить ответы с файлами', En='How to match answers and files'}" IsVisible="{Binding Answers.CanSelectMatching}">
+                                <c:OptionPicker x:Name="matching" Options="{Binding Answers.Matchings}" Value="{Binding Answers.Matching}" />
+                            </w:FieldRow>
+                            <StackPanel IsVisible="{Binding Answers.HasAnswersWithoutFiles}" Spacing="4">
+                                <CheckBox x:Name="createWithoutFiles" IsChecked="{Binding Answers.CreateWithoutFiles}">
+                                    <TextBlock Text="{h:Loc Ru='Создать и вопросы без файлов, с текстом:', En='Create questions without files too, with the text:'}" TextWrapping="Wrap" />
+                                </CheckBox>
+                                <TextBox IsEnabled="{Binding Answers.CreateWithoutFiles}" Text="{Binding Answers.MissingFilesText}" sp:SpellCheck.Kind="Text" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="section">
+                        <StackPanel>
+                            <TextBlock Classes="sectionTitle" Text="{h:Loc Ru='3. Раунды, темы и цены', En='3. Rounds, themes and prices'}" />
+                            <w:StructureView DataContext="{Binding Structure}" Source="{h:Loc Ru='папок и списка ответов', En='folders and the list of answers'}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="section">
+                        <StackPanel>
+                            <TextBlock Classes="sectionTitle" Text="{h:Loc Ru='4. Показ вопроса', En='4. Showing a question'}" />
+                            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                                <c:NumberBox
+                                    x:Name="seconds"
+                                    Width="64"
+                                    Maximum="600"
+                                    Value="{Binding Display.Seconds}"
+                                    ToolTip.Tip="{h:Loc Ru='0 — время из настроек игры', En='0 means the time set in the game'}" />
+                                <c:OptionPicker Grid.Column="1" Options="{Binding Display.DurationModes}" Value="{Binding Display.DurationMode}" HorizontalAlignment="Stretch" />
+                            </Grid>
+                            <w:FieldRow Caption="{h:Loc Ru='Текст вопроса', En='Question text'}">
+                                <TextBox x:Name="questionText" Text="{Binding Display.QuestionText}" sp:SpellCheck.Kind="Text" PlaceholderText="{h:Loc Ru='Например: Назовите фильм', En='For example: Name the movie'}" />
+                            </w:FieldRow>
+                            <w:FieldRow IsStacked="True" Caption="{h:Loc Ru='Как показать текст', En='How to show the text'}" IsVisible="{Binding Display.HasQuestionText}">
+                                <c:OptionPicker Options="{Binding Display.QuestionTextModes}" Value="{Binding Display.QuestionTextMode}" />
+                            </w:FieldRow>
+                            <w:FieldRow Caption="{h:Loc Ru='Фоновая музыка', En='Background music'}">
+                                <DockPanel>
+                                    <Button
+                                        x:Name="removeSound"
+                                        DockPanel.Dock="Right"
+                                        Classes="tool"
+                                        IsVisible="{Binding Display.HasSound}"
+                                        Command="{Binding RemoveSound}"
+                                        ToolTip.Tip="{h:Loc Ru='Убрать музыку', En='Remove music'}">
+                                        <c:Icon Data="{StaticResource mac_close}" StrokeThickness="2" IconSize="12" />
+                                    </Button>
+                                    <Button x:Name="selectSound" Command="{Binding SelectSound}" DockPanel.Dock="Left" Content="{h:Loc Ru='Выбрать…', En='Select…'}" />
+                                    <TextBlock Text="{Binding Display.Sound.Name}" VerticalAlignment="Center" Margin="8,0,0,0" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Display.Sound.Name}" />
+                                </DockPanel>
+                            </w:FieldRow>
+                            <w:FieldRow IsStacked="True" Caption="{h:Loc Ru='Вместе с ответом показать', En='Show with the answer'}">
+                                <c:OptionPicker x:Name="answerPicture" Options="{Binding Display.AnswerPictures}" Value="{Binding Display.AnswerPicture}" />
+                            </w:FieldRow>
+                            <w:FieldRow Caption="{h:Loc Ru='Секунд на ответ', En='Seconds to answer'}">
+                                <c:NumberBox
+                                    x:Name="answerSeconds"
+                                    Classes="number"
+                                    Maximum="120"
+                                    Value="{Binding Display.AnswerSeconds}"
+                                    ToolTip.Tip="{h:Loc Ru='0 — время из настроек игры', En='0 means the time set in the game'}" />
+                            </w:FieldRow>
+                            <w:FieldRow IsStacked="True" Caption="{h:Loc Ru='Тип вопросов', En='Question type'}">
+                                <c:OptionPicker x:Name="questionType" Options="{x:Static s:OptionLists.QuestionTypes}" Value="{Binding Display.QuestionType}" />
+                            </w:FieldRow>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="section">
+                        <StackPanel>
+                            <TextBlock Classes="sectionTitle" Text="{h:Loc Ru='5. Пакет', En='5. Package'}" />
+                            <w:PackageInfoView />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <GridSplitter x:Name="splitter" Grid.Column="1" Width="5" Background="Transparent" ResizeDirection="Columns" />
+            <Border Grid.Column="1" Width="1" HorizontalAlignment="Center" Background="{DynamicResource SeparatorBrush}" IsHitTestVisible="False" />
+
+            <Panel Grid.Column="2">
+                <DockPanel IsVisible="{Binding !Preview.IsEmpty}">
+                    <Border DockPanel.Dock="Bottom" BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="0,1,0,0" Padding="16,6" MinHeight="44">
+                        <WrapPanel x:Name="corrections" ItemSpacing="8" LineSpacing="4" VerticalAlignment="Center" Classes.hasFile="{Binding Preview.SelectedFrame, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <TextBlock
+                                Classes="hint advice"
+                                VerticalAlignment="Center"
+                                Text="{h:Loc Ru='Картинка не в том вопросе? Перетащите её или щёлкните по ней', En='Is a picture in a wrong question? Drag it or click it'}" />
+                            <TextBlock Classes="file" Text="{Binding Preview.SelectedFrame.Name}" VerticalAlignment="Center" MaxWidth="180" TextTrimming="CharacterEllipsis" />
+                            <Button x:Name="moveBack" Classes="file" Command="{Binding MoveBack}" ToolTip.Tip="{Binding MoveBackHint}" Content="{h:Loc Ru='← В предыдущий', En='← To the previous'}" />
+                            <Button x:Name="moveForward" Classes="file" Command="{Binding MoveForward}" ToolTip.Tip="{Binding MoveForwardHint}" Content="{h:Loc Ru='В следующий →', En='To the next →'}" />
+                            <Button x:Name="exclude" Classes="file" Command="{Binding ExcludeFile}" ToolTip.Tip="{v:DocumentHint Text={h:Loc Ru='Не добавлять файл в пакет', En='Do not add the file to the package'}, Keys='⌫'}" Content="{h:Loc Ru='Исключить', En='Exclude'}" />
+                            <Button
+                                x:Name="resetMoves"
+                                Classes="link"
+                                VerticalAlignment="Center"
+                                IsVisible="{Binding Grouping.HasMoves}"
+                                Command="{Binding Grouping.ResetMoves}"
+                                Content="{h:Loc Ru='Отменить переносы', En='Undo moves'}" />
+                        </WrapPanel>
+                    </Border>
+                    <w:PackagePreviewView x:Name="preview" DataContext="{Binding Preview}" />
+                </DockPanel>
+
+                <StackPanel IsVisible="{Binding HasNoQuestions}" MaxWidth="420" Margin="24" Spacing="10" VerticalAlignment="Center">
+                    <TextBlock Classes="h2" Text="{h:Loc Ru='Вопросов не получилось', En='There are no questions'}" TextAlignment="Center" />
+                    <TextBlock Classes="hint" TextAlignment="Center" Text="{h:Loc Ru='Файлы найдены, но выбранным способом их не разделить. Выберите слева другой вариант в списке «Один вопрос — это».', En='Files are found but cannot be divided this way. Select another option in the list &quot;One question is&quot; on the left.'}" />
+                </StackPanel>
+
+                <ScrollViewer IsVisible="{Binding !HasFiles}">
+                    <StackPanel MaxWidth="460" Margin="24" Spacing="14" VerticalAlignment="Center">
+                        <c:Icon Data="{StaticResource mac_film}" IconSize="44" Foreground="{DynamicResource AccentBrush}" />
+                        <TextBlock Classes="h1" Text="{h:Loc Ru='Перетащите сюда папку с картинками, звуком или видео', En='Drop a folder with pictures, sound or video here'}" TextWrapping="Wrap" TextAlignment="Center" />
+                        <TextBlock Classes="hint" TextAlignment="Center" Text="{h:Loc Ru='Файлы сами разделятся на вопросы, останется вставить список ответов. Подойдёт любой из этих вариантов:', En='Files are divided into questions automatically, you only need to paste a list of answers. Any of these layouts is suitable:'}" />
+                        <StackPanel Spacing="6" HorizontalAlignment="Center">
+                            <TextBlock TextWrapping="Wrap" Text="{h:Loc Ru='• film01_1.jpg, film01_2.jpg … film88_6.jpg', En='• film01_1.jpg, film01_2.jpg … film88_6.jpg'}" />
+                            <TextBlock TextWrapping="Wrap" Text="{h:Loc Ru='• папка на каждый вопрос: Титаник / 1.jpg, 2.jpg', En='• a folder for every question: Titanic / 1.jpg, 2.jpg'}" />
+                            <TextBlock TextWrapping="Wrap" Text="{h:Loc Ru='• папка на каждую тему: Комедии / Маска / 1.jpg', En='• a folder for every theme: Comedies / The Mask / 1.jpg'}" />
+                            <TextBlock TextWrapping="Wrap" Text="{h:Loc Ru='• один файл на вопрос: Франция.png, Италия.png', En='• one file for a question: France.png, Italy.png'}" />
+                            <TextBlock TextWrapping="Wrap" Text="{h:Loc Ru='• постеры к ответам: film01_poster.jpg или папка «Постеры»', En='• posters for answers: film01_poster.jpg or a folder &quot;Posters&quot;'}" />
+                        </StackPanel>
+                        <Button x:Name="selectFolderCenter" Classes="command accent" HorizontalAlignment="Center" Command="{Binding SelectFolder}" Content="{h:Loc Ru='Выбрать папку…', En='Select folder…'}" />
+                        <Button
+                            x:Name="restoreLast"
+                            Classes="link"
+                            HorizontalAlignment="Center"
+                            IsVisible="{Binding CanRestoreLast}"
+                            Command="{Binding RestoreLast}"
+                            Content="{h:Loc Ru='Вернуть файлы и ответы из прошлого раза', En='Restore files and answers from the last time'}" />
+                    </StackPanel>
+                </ScrollViewer>
+            </Panel>
+
+            <w:WizardFooter Grid.Row="1" Grid.ColumnSpan="3" />
+        </Grid>
+    </Border>
+</UserControl>

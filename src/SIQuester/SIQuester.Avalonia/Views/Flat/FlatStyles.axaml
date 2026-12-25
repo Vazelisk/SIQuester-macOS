@@ -1,0 +1,374 @@
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:st="using:SIQuester.Mac.Styles">
+    <Styles.Resources>
+        <ResourceDictionary>
+            <!--
+                Colours which exist only in the tiles view. Question types have the hues of the original editor.
+                In the light theme they are darker: the original ones can hardly be read on light blue tiles
+            -->
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="FlatCellHoverBrush" Color="#AFC0FF" />
+                    <SolidColorBrush x:Key="FlatRoundPanelBrush" Color="#EDF1FF" />
+                    <SolidColorBrush x:Key="FlatThumbnailBrush" Color="#18000000" />
+                    <SolidColorBrush x:Key="FlatStakeBrush" Color="#C02600" />
+                    <SolidColorBrush x:Key="FlatSecretBrush" Color="#9A00D6" />
+                    <SolidColorBrush x:Key="FlatNoRiskBrush" Color="#007000" />
+                    <SolidColorBrush x:Key="FlatForAllBrush" Color="#985400" />
+                    <SolidColorBrush x:Key="FlatStakeAllBrush" Color="#006B70" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="FlatCellHoverBrush" Color="#454D70" />
+                    <SolidColorBrush x:Key="FlatRoundPanelBrush" Color="#18181B" />
+                    <SolidColorBrush x:Key="FlatThumbnailBrush" Color="#20FFFFFF" />
+                    <SolidColorBrush x:Key="FlatStakeBrush" Color="#FF6A3D" />
+                    <SolidColorBrush x:Key="FlatSecretBrush" Color="#DA85FF" />
+                    <SolidColorBrush x:Key="FlatNoRiskBrush" Color="#3CD63C" />
+                    <SolidColorBrush x:Key="FlatForAllBrush" Color="#FFA500" />
+                    <SolidColorBrush x:Key="FlatStakeAllBrush" Color="#48D1CC" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="{x:Static st:ThemeManager.DarkGray}">
+                    <SolidColorBrush x:Key="FlatCellHoverBrush" Color="#5A648C" />
+                    <SolidColorBrush x:Key="FlatRoundPanelBrush" Color="#363638" />
+                    <SolidColorBrush x:Key="FlatStakeBrush" Color="#FF9575" />
+                    <SolidColorBrush x:Key="FlatSecretBrush" Color="#E2A0FF" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Styles.Resources>
+
+    <!-- Common look of cells -->
+    <Style Selector="Border.flatCell">
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BackgroundSizing" Value="OuterBorderEdge" />
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource FlatCellForegroundBrush}" />
+    </Style>
+    <Style Selector="Border.flatCell.dragged">
+        <Setter Property="Opacity" Value="0.25" />
+    </Style>
+    <Style Selector="Border.flatMask">
+        <Setter Property="Background" Value="{DynamicResource WindowBackgroundBrush}" />
+    </Style>
+
+    <!-- Titles without a background: package, round, theme in the card list -->
+    <Style Selector="Border.flatCell.PackageTitle, Border.flatCell.RoundTitle, Border.flatCell.ThemeTitle">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="1,0" />
+    </Style>
+    <Style Selector="Border.flatCell.inPackage, Border.flatCell.inRoundTitle">
+        <Setter Property="Margin" Value="-3,0,0,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.flatCell TextBlock.title">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="FontSize" Value="14" />
+    </Style>
+    <Style Selector="Border.flatCell.unnamed TextBlock.title">
+        <Setter Property="FontStyle" Value="Italic" />
+        <Setter Property="Opacity" Value="0.6" />
+    </Style>
+    <Style Selector="Border.flatCell.PackageTitle TextBlock.title">
+        <Setter Property="FontSize" Value="24" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="Border.flatCell.PackageTitle, Border.flatCell.RoundTitle">
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource WindowForegroundBrush}" />
+    </Style>
+    <Style Selector="Border.flatCell.RoundTitle TextBlock.title">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="Border.flatCell.RoundTitle.final TextBlock.title">
+        <Setter Property="Foreground" Value="{DynamicResource FinalRoundBrush}" />
+    </Style>
+
+    <!-- Theme titles -->
+    <Style Selector="Border.flatCell.ThemeTitle.inThemeRow, Border.flatCell.ThemeTitle.inThemeTitles">
+        <Setter Property="Background" Value="{DynamicResource FlatCellBrush}" />
+        <Setter Property="Padding" Value="4,0" />
+    </Style>
+    <Style Selector="Border.flatCell.ThemeTitle.inThemeTitles TextBlock.title">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.flatCell.ThemeTitle.inCardRow">
+        <Setter Property="Background" Value="{DynamicResource FlatThemeCellBrush}" />
+        <Setter Property="Padding" Value="6" />
+    </Style>
+    <Style Selector="Border.flatCell.ThemeTitle.inCardRow TextBlock.title">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="Border.flatCell.ThemeTitle.inCardTitles">
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource WindowForegroundBrush}" />
+        <Setter Property="Margin" Value="-3,0,0,0" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="Border.flatCell.ThemeTitle.inCardTitles TextBlock.title">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+
+    <!-- Round cards of the smallest scale -->
+    <Style Selector="Border.flatCell.RoundPanel">
+        <Setter Property="Background" Value="{DynamicResource FlatRoundPanelBrush}" />
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Border.flatCell.RoundTitle.inRoundPanelTitle">
+        <Setter Property="Margin" Value="0,3" />
+        <Setter Property="VerticalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Border.flatCell.RoundTitle.inRoundPanelTitle TextBlock.title">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.flatCell.ThemeTile">
+        <Setter Property="Background" Value="{DynamicResource FlatCellBrush}" />
+        <Setter Property="Margin" Value="0,3" />
+        <Setter Property="Padding" Value="4,0" />
+    </Style>
+    <Style Selector="Border.flatCell.ThemeTile TextBlock.title">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="24,0" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="Border.flatCell.ThemeTile TextBlock.count">
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Opacity" Value="0.6" />
+    </Style>
+    <Style Selector="Border.flatCell.ThemeTile.inside">
+        <Setter Property="BorderBrush" Value="{DynamicResource FlatCellSelectedBrush}" />
+    </Style>
+
+    <!-- Question tiles -->
+    <Style Selector="Border.flatCell.QuestionTile">
+        <Setter Property="Background" Value="{DynamicResource FlatCellBrush}" />
+    </Style>
+    <Style Selector="Border.flatCell.QuestionTile TextBlock.price">
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <!-- Marks of unfinished parts -->
+    <Style Selector="StackPanel.marks">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="Spacing" Value="1" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Margin" Value="0,-1,-1,0" />
+    </Style>
+    <Style Selector="Ellipse.mark">
+        <Setter Property="Width" Value="6" />
+        <Setter Property="Height" Value="6" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Fill" Value="{DynamicResource WarningBrush}" />
+    </Style>
+    <Style Selector="Ellipse.mark.noContent">
+        <Setter Property="Fill" Value="{DynamicResource WindowBackgroundBrush}" />
+        <Setter Property="Stroke" Value="{DynamicResource WarningBrush}" />
+        <Setter Property="StrokeThickness" Value="1.5" />
+    </Style>
+    <Style Selector="Ellipse.mark.missingFile">
+        <Setter Property="Fill" Value="{DynamicResource ErrorBrush}" />
+    </Style>
+
+    <!-- Colours of question types -->
+    <Style Selector="Border.stake TextBlock.price, Border.stake TextBlock.typeName, TextBox.tileEditor.stake, TextBox.tileEditor.stake:focus">
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource FlatStakeBrush}" />
+    </Style>
+    <Style Selector="Border.secret TextBlock.price, Border.secret TextBlock.typeName, TextBox.tileEditor.secret, TextBox.tileEditor.secret:focus">
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource FlatSecretBrush}" />
+    </Style>
+    <Style Selector="Border.noRisk TextBlock.price, Border.noRisk TextBlock.typeName, TextBox.tileEditor.noRisk, TextBox.tileEditor.noRisk:focus">
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource FlatNoRiskBrush}" />
+    </Style>
+    <Style Selector="Border.forAll TextBlock.price, Border.forAll TextBlock.typeName, TextBox.tileEditor.forAll, TextBox.tileEditor.forAll:focus">
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource FlatForAllBrush}" />
+    </Style>
+    <Style Selector="Border.stakeAll TextBlock.price, Border.stakeAll TextBlock.typeName, TextBox.tileEditor.stakeAll, TextBox.tileEditor.stakeAll:focus">
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource FlatStakeAllBrush}" />
+    </Style>
+
+    <!-- Hover and selection -->
+    <Style Selector="Border.flatCell.PackageTitle:pointerover, Border.flatCell.RoundTitle:pointerover, Border.flatCell.ThemeTitle:pointerover, Border.flatCell.ThemeTile:pointerover, Border.flatCell.QuestionTile:pointerover, Border.flatCell.QuestionCard:pointerover">
+        <Setter Property="Background" Value="{DynamicResource FlatCellHoverBrush}" />
+    </Style>
+    <Style Selector="Border.flatCell.selected, Border.flatCell.selected:pointerover">
+        <Setter Property="Background" Value="{DynamicResource FlatCellSelectedBrush}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource FlatCellSelectedForegroundBrush}" />
+    </Style>
+    <!-- The price is found by its exact place: the tooltip of the tile has a price too, and its background is light -->
+    <Style Selector="Border.flatCell.selected TextBlock.title, Border.flatCell.selected.QuestionTile > Panel > TextBlock.price">
+        <Setter Property="Foreground" Value="{DynamicResource FlatCellSelectedForegroundBrush}" />
+    </Style>
+    <!-- Titles without tiles are marked softer: a big blue block would attract too much attention -->
+    <Style Selector="Border.flatCell.selected.PackageTitle, Border.flatCell.selected.PackageTitle:pointerover, Border.flatCell.selected.RoundTitle, Border.flatCell.selected.RoundTitle:pointerover, Border.flatCell.selected.ThemeTitle.inCardTitles, Border.flatCell.selected.ThemeTitle.inCardTitles:pointerover">
+        <Setter Property="Background" Value="{DynamicResource ActiveNodeBrush}" />
+    </Style>
+    <Style Selector="Border.flatCell.selected.PackageTitle TextBlock.title, Border.flatCell.selected.RoundTitle TextBlock.title, Border.flatCell.selected.ThemeTitle.inCardTitles TextBlock.title">
+        <Setter Property="Foreground" Value="{DynamicResource WindowForegroundBrush}" />
+    </Style>
+    <Style Selector="Border.flatCell.selected.RoundTitle.final TextBlock.title">
+        <Setter Property="Foreground" Value="{DynamicResource FinalRoundBrush}" />
+    </Style>
+    <Style Selector="Border.flatCell.selected.QuestionCard, Border.flatCell.selected.QuestionCard:pointerover">
+        <Setter Property="Background" Value="{DynamicResource FlatCellBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource FlatCellSelectedBrush}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource FlatCellForegroundBrush}" />
+    </Style>
+    <Style Selector="Border.flatTiles:focus Border.flatCell.selected">
+        <Setter Property="BorderBrush" Value="{DynamicResource WindowForegroundBrush}" />
+    </Style>
+
+    <!-- Question cards -->
+    <Style Selector="Border.flatCell.QuestionCard">
+        <Setter Property="Background" Value="{DynamicResource FlatCellBrush}" />
+        <Setter Property="Padding" Value="6,4,6,6" />
+    </Style>
+    <Style Selector="StackPanel.cardContent">
+        <Setter Property="Spacing" Value="4" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+    <Style Selector="StackPanel.cardContent TextBlock">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="StackPanel.cardContent TextBlock.price">
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
+    </Style>
+    <Style Selector="StackPanel.cardContent TextBlock.typeName">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="MaxWidth" Value="150" />
+        <Setter Property="Margin" Value="8,0,0,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextWrapping" Value="NoWrap" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="StackPanel.cardContent TextBlock.text">
+        <Setter Property="MaxLines" Value="14" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="StackPanel.cardContent TextBlock.caption">
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+    <Style Selector="StackPanel.cardContent TextBlock.caption.inline">
+        <Setter Property="Margin" Value="0,0,8,0" />
+        <Setter Property="MaxWidth" Value="130" />
+    </Style>
+    <Style Selector="StackPanel.cardContent TextBlock.file">
+        <Setter Property="FontStyle" Value="Italic" />
+        <Setter Property="MaxLines" Value="2" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="StackPanel.cardContent TextBlock.missing">
+        <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
+        <Setter Property="FontStyle" Value="Italic" />
+        <Setter Property="MaxLines" Value="2" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="StackPanel.cardContent TextBlock.duration">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="Opacity" Value="0.7" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+    </Style>
+    <Style Selector="StackPanel.cardContent TextBlock.issue">
+        <Setter Property="Foreground" Value="{DynamicResource PartialBadgeForegroundBrush}" />
+        <Setter Property="MaxLines" Value="3" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="Border.thumbnail">
+        <Setter Property="Background" Value="{DynamicResource FlatThumbnailBrush}" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="Border.thumbnail.missing">
+        <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+    <Style Selector="Border.thumbnail TextBlock.more">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.answer">
+        <Setter Property="Background" Value="{DynamicResource RightAnswerBrush}" />
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="Padding" Value="5,2" />
+    </Style>
+    <Style Selector="Border.answer TextBlock.answer">
+        <Setter Property="FontStyle" Value="Italic" />
+        <Setter Property="MaxLines" Value="4" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="Foreground" Value="{DynamicResource WindowForegroundBrush}" />
+    </Style>
+    <Style Selector="Border.option">
+        <Setter Property="CornerRadius" Value="2" />
+        <Setter Property="Padding" Value="5,1" />
+    </Style>
+    <Style Selector="Border.option.right">
+        <Setter Property="Background" Value="{DynamicResource RightAnswerBrush}" />
+    </Style>
+    <Style Selector="Border.option TextBlock.optionLabel">
+        <Setter Property="FontWeight" Value="Bold" />
+    </Style>
+
+    <!-- Buttons which add items -->
+    <Style Selector="Button.tool.add">
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="MinHeight" Value="21" />
+    </Style>
+    <Style Selector="c|Icon.add">
+        <Setter Property="Data" Value="{StaticResource app_add}" />
+        <Setter Property="Foreground" Value="{DynamicResource IconAddBrush}" />
+        <Setter Property="IconSize" Value="13" />
+    </Style>
+    <Style Selector="Border.flatCell.inPackage c|Icon.add, Border.flatCell.inRoundTitle c|Icon.add">
+        <Setter Property="IconSize" Value="17" />
+    </Style>
+
+    <!-- Dragging of files and media -->
+    <Style Selector="Border.dropArea">
+        <Setter Property="Background" Value="{DynamicResource DropIndicatorBrush}" />
+        <Setter Property="Opacity" Value="0.25" />
+        <Setter Property="CornerRadius" Value="3" />
+    </Style>
+    <Style Selector="Border.dropHint">
+        <Setter Property="Background" Value="{DynamicResource DropIndicatorBrush}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource WindowBackgroundBrush}" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Padding" Value="8,3" />
+        <Setter Property="MaxWidth" Value="420" />
+    </Style>
+
+    <!-- Field over a tile -->
+    <Style Selector="TextBox.tileEditor">
+        <!-- Prices are coloured by question types: these colours cannot be read on the usual blue selection -->
+        <Setter Property="SelectionBrush" Value="{DynamicResource FlatCellSelectedBrush}" />
+        <Setter Property="SelectionForegroundBrush" Value="{DynamicResource FlatCellSelectedForegroundBrush}" />
+        <Setter Property="Padding" Value="4,0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="CornerRadius" Value="3" />
+    </Style>
+
+    <!-- Question tooltips are wider than usual ones: they contain thumbnails -->
+    <Style Selector="ToolTip">
+        <Setter Property="MaxWidth" Value="420" />
+    </Style>
+</Styles>

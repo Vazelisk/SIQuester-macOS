@@ -1,0 +1,36 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:s="using:SIQuester.Mac.Services"
+    xmlns:p="using:SIQuester.Properties"
+    xmlns:vm="using:SIQuester.ViewModel"
+    xmlns:t="using:SIQuester.Mac.Views.Tree"
+    xmlns:sp="using:SIQuester.Mac.Views.Spelling"
+    x:Class="SIQuester.Mac.Views.Tree.RoundEditor"
+    x:DataType="vm:RoundViewModel">
+    <StackPanel>
+        <t:TitlePanel Spacing="8">
+            <TextBox
+                x:Name="nameBox"
+                Classes="inline treeField"
+                AutomationProperties.Name="{h:Loc Ru='Название раунда', En='Round name'}"
+                sp:SpellCheck.Kind="Title"
+                Text="{Binding Model.Name, UpdateSourceTrigger=LostFocus, TargetNullValue=''}"
+                PlaceholderText="{x:Static p:Resources.Empty}"
+                FontSize="{Binding $parent[UserControl].FontSize, Converter={x:Static t:TreeConverters.Scale}, ConverterParameter=1.333}" />
+            <c:OptionPicker
+                x:Name="typePicker"
+                Classes="treeField"
+                AutomationProperties.Name="{h:Loc Ru='Тип раунда', En='Round type'}"
+                Options="{x:Static s:OptionLists.RoundTypes}"
+                OwnValueTitle="{h:Loc Ru='Собственный тип раунда: его поймёт только программа, для которой он придуман', En='Own round type: only the application it was created for knows it'}"
+                Value="{Binding Model.Type, Mode=TwoWay}"
+                ToolTip.Tip="{Binding Model.Type, Converter={x:Static t:TreeConverters.RoundTypeHint}}"
+                VerticalAlignment="Center" />
+        </t:TitlePanel>
+
+        <t:InfoHost />
+    </StackPanel>
+</UserControl>

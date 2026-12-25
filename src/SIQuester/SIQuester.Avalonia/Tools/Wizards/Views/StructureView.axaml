@@ -1,0 +1,75 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:w="using:SIQuester.Mac.Tools.Wizards.Views"
+    x:Class="SIQuester.Mac.Tools.Wizards.Views.StructureView"
+    x:ClassModifier="internal"
+    x:DataType="w:StructureViewModel">
+    <StackPanel Spacing="8">
+        <CheckBox x:Name="useSourceRounds" IsVisible="{Binding HasSourceRounds}" IsChecked="{Binding UseSourceRounds}" />
+        <CheckBox x:Name="useSourceThemes" IsVisible="{Binding HasSourceThemes}" IsChecked="{Binding UseSourceThemes}" />
+
+        <w:FieldRow Caption="{h:Loc Ru='Вопросов в теме', En='Questions in a theme'}" IsVisible="{Binding AreThemesCreated}">
+            <c:NumberBox x:Name="questionsPerTheme" Classes="number" Minimum="1" Maximum="50" Value="{Binding QuestionsPerTheme}" />
+        </w:FieldRow>
+        <w:FieldRow Caption="{h:Loc Ru='Раундов', En='Rounds'}" IsVisible="{Binding AreRoundsCreated}">
+            <c:NumberBox x:Name="roundCount" Classes="number" Minimum="1" Maximum="50" Value="{Binding RoundCount}" />
+        </w:FieldRow>
+        <w:FieldRow Caption="{h:Loc Ru='Тем в раундах', En='Themes in rounds'}" IsVisible="{Binding AreRoundsCreated}">
+            <TextBox
+                x:Name="themesPerRound"
+                Text="{Binding ThemesPerRound, UpdateSourceTrigger=LostFocus}"
+                ToolTip.Tip="{h:Loc Ru='Через запятую для каждого раунда: 6, 6, 5, 5', En='For every round, separated by commas: 6, 6, 5, 5'}" />
+        </w:FieldRow>
+        <Button
+            Classes="link"
+            IsVisible="{Binding HasOwnNumbers}"
+            Command="{Binding Reset}"
+            Content="{h:Loc Ru='Подобрать автоматически', En='Select automatically'}" />
+
+        <w:FieldRow Caption="{h:Loc Ru='Названия тем', En='Names of themes'}" IsVisible="{Binding AreThemesCreated}">
+            <TextBox Text="{Binding ThemeTemplate}" ToolTip.Tip="{x:Static w:StructureViewModel.TemplateHint}" />
+        </w:FieldRow>
+        <w:FieldRow Caption="{h:Loc Ru='Названия раундов', En='Names of rounds'}" IsVisible="{Binding AreRoundsCreated}">
+            <TextBox Text="{Binding RoundTemplate}" ToolTip.Tip="{x:Static w:StructureViewModel.TemplateHint}" />
+        </w:FieldRow>
+        <w:FieldRow Caption="{h:Loc Ru='Вопросов в финале', En='Questions in the final'}" IsVisible="{Binding AreRoundsCreated}">
+            <c:NumberBox
+                x:Name="finalCount"
+                Classes="number"
+                Maximum="50"
+                Value="{Binding FinalQuestionCount}"
+                ToolTip.Tip="{h:Loc Ru='Последние вопросы станут темами финального раунда. 0 — без финала', En='The last questions become themes of the final round. 0 means no final'}" />
+        </w:FieldRow>
+
+        <Grid ColumnDefinitions="148,*" MinHeight="28">
+            <CheckBox
+                x:Name="isShuffled"
+                IsChecked="{Binding IsShuffled}"
+                Content="{h:Loc Ru='Перемешать', En='Shuffle'}" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsShuffled}">
+                <c:NumberBox
+                    Width="56"
+                    Minimum="1"
+                    Maximum="99999"
+                    Value="{Binding ShuffleSeed}"
+                    ToolTip.Tip="{h:Loc Ru='Номер порядка: с тем же номером порядок будет таким же', En='Number of the order: the same number gives the same order'}" />
+                <Button x:Name="shuffleAgain" Command="{Binding ShuffleAgain}" Content="{h:Loc Ru='Ещё раз', En='Again'}" />
+            </StackPanel>
+        </Grid>
+
+        <w:FieldRow Caption="{h:Loc Ru='Первая цена и шаг', En='First price and step'}">
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <c:NumberBox x:Name="basePrice" Classes="number" Maximum="1000000" Step="100" Value="{Binding BasePrice}" />
+                <c:NumberBox x:Name="priceStep" Classes="number" Maximum="1000000" Step="100" Value="{Binding PriceStep}" />
+            </StackPanel>
+        </w:FieldRow>
+        <CheckBox
+            x:Name="multiplyByRound"
+            IsChecked="{Binding MultiplyByRound}"
+            Content="{h:Loc Ru='Умножать цены на номер раунда', En='Multiply prices by the round number'}" />
+        <TextBlock Classes="hint" Text="{Binding PriceSample}" />
+    </StackPanel>
+</UserControl>

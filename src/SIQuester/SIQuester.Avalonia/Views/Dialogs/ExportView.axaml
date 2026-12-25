@@ -1,0 +1,86 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:e="using:SIQuester.Mac.Services.Export"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:p="using:SIQuester.Properties"
+    xmlns:vm="using:SIQuester.ViewModel"
+    x:Class="SIQuester.Mac.Views.Dialogs.ExportView"
+    x:DataType="vm:ExportViewModel">
+    <UserControl.Resources>
+        <StreamGeometry x:Key="UpIcon">M 0,6 L 6,0 L 12,6</StreamGeometry>
+        <StreamGeometry x:Key="DownIcon">M 0,0 L 6,6 L 12,0</StreamGeometry>
+    </UserControl.Resources>
+
+    <DockPanel Margin="4,0,4,4">
+        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="8" Margin="12,0,0,0" VerticalAlignment="Top">
+                <Button
+                    x:Name="saveButton"
+                    Classes="accent"
+                    IsDefault="True"
+                    MinWidth="100"
+                    HorizontalContentAlignment="Center"
+                    Content="{h:Loc Ru='Сохранить…', En='Save…'}"
+                    ToolTip.Tip="{h:Loc Ru='Текст, HTML, DOCX, RTF или PDF', En='Text, HTML, DOCX, RTF or PDF'}" />
+                <Button
+                    x:Name="printButton"
+                    MinWidth="100"
+                    HorizontalContentAlignment="Center"
+                    Content="{h:Loc Ru='Печать…', En='Print…'}"
+                    ToolTip.Tip="{h:Loc Ru='Открыть документ в программе просмотра PDF: там его можно напечатать', En='Open the document in the PDF viewer: it can be printed there'}" />
+            </StackPanel>
+
+            <WrapPanel ItemSpacing="16" LineSpacing="6">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="{x:Static p:Resources.Format}" VerticalAlignment="Center" />
+                    <ComboBox x:Name="formatBox" Width="160" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <CheckBox
+                    x:Name="detailsBox"
+                    Content="{h:Loc Ru='Подробно', En='Details'}"
+                    ToolTip.Tip="{h:Loc Ru='Добавить имена файлов, типы вопросов, варианты ответов, неправильные ответы и комментарии ведущему', En='Add file names, question types, answer options, wrong answers and showman comments'}" />
+
+                <StackPanel Orientation="Horizontal" Spacing="2">
+                    <TextBox x:Name="searchBox" Width="190" Margin="0,0,2,0" VerticalAlignment="Center" PlaceholderText="{h:Loc Ru='Поиск в тексте', En='Search in the text'}" />
+                    <Button x:Name="previousMatchButton" Classes="tool" ToolTip.Tip="{h:Loc Ru='Предыдущее совпадение (⇧↩)', En='Previous match (⇧↩)'}">
+                        <c:Icon Data="{StaticResource UpIcon}" StrokeThickness="2" IconSize="13" />
+                    </Button>
+                    <Button x:Name="nextMatchButton" Classes="tool" ToolTip.Tip="{h:Loc Ru='Следующее совпадение (↩)', En='Next match (↩)'}">
+                        <c:Icon Data="{StaticResource DownIcon}" StrokeThickness="2" IconSize="13" />
+                    </Button>
+                    <TextBlock x:Name="matchText" Margin="4,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource SecondaryForegroundBrush}" />
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Spacing="2">
+                    <Button x:Name="smallerButton" Classes="tool" Content="A−" FontSize="13" ToolTip.Tip="{h:Loc Ru='Уменьшить текст', En='Smaller text'}" />
+                    <Button x:Name="largerButton" Classes="tool" Content="A+" FontSize="16" ToolTip.Tip="{h:Loc Ru='Увеличить текст', En='Larger text'}" />
+                </StackPanel>
+            </WrapPanel>
+        </DockPanel>
+
+        <Panel DockPanel.Dock="Bottom" Margin="0,8,0,0">
+            <TextBlock x:Name="filesText" Classes="hint" />
+            <StackPanel x:Name="progressPanel" Orientation="Horizontal" Spacing="12" IsVisible="False">
+                <TextBlock Classes="hint" Text="{h:Loc Ru='Сохранение…', En='Saving…'}" />
+                <ProgressBar Width="180" Height="6" MinHeight="6" IsIndeterminate="True" VerticalAlignment="Center" />
+            </StackPanel>
+        </Panel>
+
+        <Border BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="1" CornerRadius="4" Background="{DynamicResource InputBackgroundBrush}" ClipToBounds="True">
+            <ScrollViewer x:Name="scroll">
+                <SelectableTextBlock
+                    x:Name="documentText"
+                    Margin="28,20"
+                    MaxWidth="900"
+                    HorizontalAlignment="Stretch"
+                    FontFamily="Times New Roman,fonts:Inter#Inter"
+                    FontSize="16"
+                    TextWrapping="Wrap"
+                    Text="{Binding ((e:PackageTextDocument)Document).Text}" />
+            </ScrollViewer>
+        </Border>
+    </DockPanel>
+</UserControl>

@@ -1,0 +1,143 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:w="using:SIQuester.Mac.Tools.Wizards.Views"
+    x:Class="SIQuester.Mac.Tools.Wizards.Views.TableImportView"
+    x:ClassModifier="internal"
+    x:DataType="w:TableImportViewModel">
+    <UserControl.Styles>
+        <StyleInclude Source="/Tools/Wizards/Views/WizardStyles.axaml" />
+    </UserControl.Styles>
+
+    <Border x:Name="dropArea" Classes="dropArea">
+        <Grid x:Name="layout" RowDefinitions="*,Auto" ColumnDefinitions="380,Auto,*">
+            <ScrollViewer x:Name="options" IsEnabled="{Binding !IsBusy}">
+                <StackPanel>
+                    <Border Classes="section">
+                        <StackPanel>
+                            <TextBlock Classes="sectionTitle" Text="{h:Loc Ru='1. Таблица', En='1. Table'}" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button x:Name="selectFile" Command="{Binding SelectFile}" Content="{h:Loc Ru='Открыть CSV…', En='Open CSV…'}" />
+                                <Button
+                                    x:Name="paste"
+                                    Command="{Binding PasteTable}"
+                                    Content="{h:Loc Ru='Вставить', En='Paste'}"
+                                    ToolTip.Tip="{h:Loc Ru='Ячейки, скопированные в Numbers, Excel или Google Таблицах', En='Cells copied in Numbers, Excel or Google Sheets'}" />
+                            </StackPanel>
+                            <TextBlock
+                                IsVisible="{Binding SourceName, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                Text="{Binding SourceName}"
+                                TextTrimming="PathSegmentEllipsis"
+                                ToolTip.Tip="{Binding SourceName}" />
+                            <TextBlock
+                                IsVisible="{Binding SourceInfo, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                Classes="hint"
+                                Text="{Binding SourceInfo}" />
+                            <StackPanel Spacing="8" IsVisible="{Binding HasTable}">
+                                <w:FieldRow CaptionWidth="2*" Caption="{h:Loc Ru='Кодировка', En='Encoding'}" IsVisible="{Binding IsFile}">
+                                    <c:OptionPicker x:Name="encoding" Options="{Binding Encodings}" Value="{Binding Encoding}" />
+                                </w:FieldRow>
+                                <w:FieldRow CaptionWidth="2*" Caption="{h:Loc Ru='Разделитель', En='Delimiter'}">
+                                    <c:OptionPicker x:Name="delimiter" Options="{Binding Delimiters}" Value="{Binding Delimiter}" />
+                                </w:FieldRow>
+                                <CheckBox x:Name="hasHeader" IsChecked="{Binding HasHeader}" Content="{h:Loc Ru='Есть строка с заголовками', En='There is a row with headers'}" />
+                            </StackPanel>
+                            <Button
+                                x:Name="saveTemplate"
+                                Classes="link"
+                                Command="{Binding SaveTemplate}"
+                                Content="{h:Loc Ru='Сохранить пример таблицы…', En='Save an example of a table…'}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="section" IsVisible="{Binding HasTable}">
+                        <StackPanel>
+                            <TextBlock Classes="sectionTitle" Text="{h:Loc Ru='2. Столбцы', En='2. Columns'}" />
+                            <ItemsControl x:Name="columns" ItemsSource="{Binding Columns}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="w:ColumnViewModel">
+                                        <w:FieldRow Classes="column" CaptionWidth="2*" Caption="{Binding Title}" Margin="0,0,0,4" IsVisible="{Binding !IsEmpty}" ToolTip.Tip="{Binding Sample}">
+                                            <c:OptionPicker Options="{Binding Kinds}" Value="{Binding Kind}" />
+                                        </w:FieldRow>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="section" IsVisible="{Binding HasTable}">
+                        <StackPanel>
+                            <TextBlock Classes="sectionTitle" Text="{h:Loc Ru='3. Картинки, звук, видео', En='3. Pictures, sound, video'}" />
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <Button x:Name="selectMediaFolder" Command="{Binding SelectMediaFolder}" Content="{h:Loc Ru='Выбрать папку…', En='Select folder…'}" />
+                                <Button IsVisible="{Binding Media.HasFolder}" Command="{Binding RemoveMediaFolder}" Content="{h:Loc Ru='Убрать', En='Remove'}" />
+                            </StackPanel>
+                            <TextBlock IsVisible="{Binding Media.HasFolder}" Text="{Binding Media.Folder}" TextTrimming="PathSegmentEllipsis" ToolTip.Tip="{Binding Media.Folder}" />
+                            <TextBlock Classes="hint" Text="{Binding Media.Info}" />
+                            <w:FieldRow Caption="{h:Loc Ru='Секунд на картинку', En='Seconds per picture'}">
+                                <c:NumberBox
+                                    x:Name="imageSeconds"
+                                    Classes="number"
+                                    Maximum="600"
+                                    Value="{Binding Media.ImageSeconds}"
+                                    ToolTip.Tip="{h:Loc Ru='Для картинок без длительности в таблице. 0 — время из настроек игры', En='For pictures without a duration in the table. 0 means the time set in the game'}" />
+                            </w:FieldRow>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="section" IsVisible="{Binding HasTable}">
+                        <StackPanel>
+                            <TextBlock Classes="sectionTitle" Text="{h:Loc Ru='4. Раунды, темы и цены', En='4. Rounds, themes and prices'}" />
+                            <w:StructureView DataContext="{Binding Structure}" Source="{h:Loc Ru='таблицы', En='the table'}" />
+                        </StackPanel>
+                    </Border>
+
+                    <Border Classes="section" IsVisible="{Binding HasTable}">
+                        <StackPanel>
+                            <TextBlock Classes="sectionTitle" Text="{h:Loc Ru='5. Пакет', En='5. Package'}" />
+                            <w:PackageInfoView />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+
+            <GridSplitter x:Name="splitter" Grid.Column="1" Width="5" Background="Transparent" ResizeDirection="Columns" />
+            <Border Grid.Column="1" Width="1" HorizontalAlignment="Center" Background="{DynamicResource SeparatorBrush}" IsHitTestVisible="False" />
+
+            <Panel Grid.Column="2">
+                <w:PackagePreviewView x:Name="preview" DataContext="{Binding Preview}" IsVisible="{Binding !IsEmpty}" />
+
+                <StackPanel IsVisible="{Binding HasNoQuestions}" MaxWidth="420" Margin="24" Spacing="10" VerticalAlignment="Center">
+                    <TextBlock Classes="h2" Text="{h:Loc Ru='Вопросы не найдены', En='Questions are not found'}" TextAlignment="Center" />
+                    <TextBlock Classes="hint" TextAlignment="Center" Text="{h:Loc Ru='Укажите слева, в каких столбцах вопросы и ответы. Если вместо букв видны странные знаки, выберите другую кодировку.', En='Select on the left which columns contain questions and answers. If you see strange characters, select another encoding.'}" />
+                </StackPanel>
+
+                <ScrollViewer IsVisible="{Binding !HasTable}">
+                    <StackPanel MaxWidth="460" Margin="24" Spacing="14" VerticalAlignment="Center">
+                        <c:Icon Data="{StaticResource mac_table}" IconSize="44" Foreground="{DynamicResource AccentBrush}" />
+                        <TextBlock Classes="h1" Text="{h:Loc Ru='Скопируйте таблицу и вставьте её сюда', En='Copy a table and paste it here'}" TextWrapping="Wrap" TextAlignment="Center" />
+                        <TextBlock Classes="hint" TextAlignment="Center" Text="{h:Loc Ru='Подойдут Numbers, Excel и Google Таблицы. Одна строка — один вопрос, столбцы распознаются по названиям: Раунд, Тема, Цена, Тип, Вопрос, Ответ, Варианты, Картинка, Длительность, Комментарий, Источник…', En='Numbers, Excel and Google Sheets are suitable. One row is one question, columns are recognized by names: Round, Theme, Price, Type, Question, Answer, Options, Image, Duration, Comment, Source…'}" />
+                        <TextBox
+                            x:Name="pasteBox"
+                            Text="{Binding PastedText}"
+                            AcceptsReturn="True"
+                            AcceptsTab="True"
+                            TextWrapping="Wrap"
+                            Height="64"
+                            HorizontalContentAlignment="Center"
+                            VerticalContentAlignment="Center"
+                            PlaceholderText="{h:Loc Ru='Вставьте ячейки в это поле или перетащите файл CSV', En='Paste cells into this field or drop a CSV file'}" />
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="8">
+                            <Button Classes="command accent" Command="{Binding PasteTable}" Content="{h:Loc Ru='Вставить из буфера', En='Paste from the clipboard'}" />
+                            <Button Classes="command" Command="{Binding SelectFile}" Content="{h:Loc Ru='Открыть CSV…', En='Open CSV…'}" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Panel>
+
+            <w:WizardFooter Grid.Row="1" Grid.ColumnSpan="3" />
+        </Grid>
+    </Border>
+</UserControl>

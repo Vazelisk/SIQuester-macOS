@@ -1,0 +1,248 @@
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:t="using:SIQuester.Mac.Views.Tree">
+
+    <!-- Rows -->
+    <Style Selector="t|TreeRowView">
+        <Setter Property="GuideBrush" Value="{DynamicResource MediaCardBrush}" />
+        <Setter Property="OutlineBrush" Value="{DynamicResource AccentBrush}" />
+    </Style>
+    <Style Selector="t|TreeRowView:pointerover">
+        <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+    </Style>
+    <Style Selector="t|TreeRowView.active">
+        <Setter Property="Background" Value="{DynamicResource ActiveNodeBrush}" />
+    </Style>
+    <Style Selector="t|TreeExpander, t|TreeGrip">
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource SecondaryForegroundBrush}" />
+    </Style>
+    <Style Selector="t|TreeGrip">
+        <Setter Property="Opacity" Value="0.45" />
+    </Style>
+    <Style Selector="t|TreeExpander:pointerover, t|TreeGrip:pointerover">
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="c|Icon.treeAdd">
+        <Setter Property="Foreground" Value="{DynamicResource IconAddBrush}" />
+    </Style>
+
+    <!-- Fields -->
+    <Style Selector="TextBox.treeField">
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <!-- Hints must be readable on the background of the active row too -->
+    <Style Selector="TextBox.treeField, AutoCompleteBox.treeField TextBox">
+        <Setter Property="PlaceholderForeground" Value="{DynamicResource SecondaryForegroundBrush}" />
+    </Style>
+    <Style Selector="TextBox.treeField /template/ TextBlock#PART_Placeholder, AutoCompleteBox.treeField /template/ TextBox /template/ TextBlock">
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="Grid.treeLine">
+        <Setter Property="MinHeight" Value="29" />
+    </Style>
+    <Style Selector="Grid.treeLine > TextBlock.label">
+        <Setter Property="Margin" Value="4,0,8,0" />
+    </Style>
+    <Style Selector="TextBlock.treeValue">
+        <Setter Property="Margin" Value="4,2" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.treeValue.empty">
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}" />
+    </Style>
+    <Style Selector="Button.treeButton">
+        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="Margin" Value="6,0,0,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
+    </Style>
+    <Style Selector="AutoCompleteBox.treeField">
+        <Setter Property="FontFamily" Value="{DynamicResource DocumentFontFamily}" />
+        <Setter Property="FontSize" Value="{DynamicResource DocumentFontSize}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Padding" Value="3,1" />
+        <Setter Property="MinHeight" Value="24" />
+        <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
+    </Style>
+    <Style Selector="ComboBox.treeField">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="MinHeight" Value="24" />
+        <Setter Property="Padding" Value="8,1,0,1" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
+    </Style>
+
+    <!-- Small arrows near a number. Shown when the number is being changed -->
+    <Style Selector="StackPanel.treeSpinner RepeatButton">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="5,3" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Focusable" Value="False" />
+        <Setter Property="Opacity" Value="0" />
+    </Style>
+    <Style Selector="StackPanel.treeSpinner:pointerover RepeatButton, StackPanel.treeSpinner:focus-within RepeatButton">
+        <Setter Property="Opacity" Value="1" />
+    </Style>
+    <Style Selector="StackPanel.treeSpinner Path">
+        <Setter Property="Stroke" Value="{DynamicResource SecondaryForegroundBrush}" />
+        <Setter Property="StrokeThickness" Value="1.4" />
+    </Style>
+
+    <!-- Logo -->
+    <Style Selector="Button.treeLogo">
+        <Setter Property="Width" Value="118" />
+        <Setter Property="Height" Value="100" />
+        <Setter Property="Margin" Value="0,4,10,0" />
+    </Style>
+
+    <!-- Badges and statistics -->
+    <Style Selector="Border.treeBadge">
+        <Setter Property="Background" Value="{DynamicResource PartialBadgeBrush}" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="8,2" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.treeBadge > TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource PartialBadgeForegroundBrush}" />
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="Border.treeBadge.filled">
+        <Setter Property="Background" Value="{DynamicResource FilledBadgeBrush}" />
+    </Style>
+    <Style Selector="Border.treeBadge.filled > TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource FilledBadgeForegroundBrush}" />
+    </Style>
+    <Style Selector="TextBlock.treeStatistics">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBlock.treeStatistics.tries">
+        <Setter Property="Foreground" Value="{DynamicResource LinkBrush}" />
+    </Style>
+    <Style Selector="TextBlock.treeStatistics.right">
+        <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+    </Style>
+
+    <!-- Short form of a question -->
+    <Style Selector="TextBlock.summaryText">
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="MaxLines" Value="2" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="4,2,0,2" />
+        <Setter Property="Padding" Value="0,0,5,0" /> <!-- Otherwise a part of the ellipsis is cut off -->
+    </Style>
+    <Style Selector="Border.summaryLabel">
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="Padding" Value="6,2" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource ContentItemBrush}" />
+    </Style>
+    <Style Selector="Border.summaryLabel TextBlock">
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="MaxLines" Value="2" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.summaryLabel.answer">
+        <Setter Property="Background" Value="{DynamicResource RightAnswerBrush}" />
+        <Setter Property="MaxWidth" Value="380" />
+    </Style>
+    <Style Selector="Border.summaryLabel.answer TextBlock">
+        <Setter Property="FontStyle" Value="Italic" />
+    </Style>
+    <Style Selector="Border.summaryLabel.missing">
+        <Setter Property="Background" Value="{DynamicResource PartialBadgeBrush}" />
+    </Style>
+    <Style Selector="Border.summaryLabel.missing TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource PartialBadgeForegroundBrush}" />
+    </Style>
+    <Style Selector="Border.summaryLabel.time TextBlock, Border.summaryLabel.type TextBlock">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource WindowForegroundBrush}" />
+    </Style>
+    <Style Selector="Border.summaryLabel.type">
+        <Setter Property="MaxWidth" Value="220" />
+        <Setter Property="Margin" Value="0,0,6,0" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="Border.summaryMark">
+        <Setter Property="Width" Value="7" />
+        <Setter Property="Height" Value="7" />
+        <Setter Property="CornerRadius" Value="3.5" />
+        <Setter Property="Margin" Value="0,0,5,0" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource SecondaryForegroundBrush}" />
+    </Style>
+    <Style Selector="Border.summaryLabel.type TextBlock">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="MaxLines" Value="1" />
+    </Style>
+    <Style Selector="c|Icon.summaryIcon">
+        <Setter Property="Foreground" Value="{DynamicResource IconBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="0,0,4,0" />
+    </Style>
+    <Style Selector="c|Icon.summaryWarning">
+        <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+    </Style>
+    <Style Selector="c|Icon.summaryWarning.small">
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+        <Setter Property="Margin" Value="2" />
+    </Style>
+    <Style Selector="TextBlock.summaryJoin">
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Margin" Value="4,0,0,0" />
+    </Style>
+    <Style Selector="Button.summaryFile">
+        <Setter Property="Padding" Value="6,2" />
+        <Setter Property="MaxWidth" Value="260" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Background" Value="{DynamicResource ContentItemBrush}" />
+    </Style>
+    <Style Selector="Button.summaryFile TextBlock">
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Border.summaryFrame">
+        <Setter Property="Background" Value="{DynamicResource ContentItemBrush}" />
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <!-- The item that is used by commands of the toolbar -->
+    <Style Selector="Border.summaryFrame.current">
+        <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+        <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="Button.summaryFile.current">
+        <Setter Property="Background" Value="{DynamicResource PressedBrush}" />
+    </Style>
+    <Style Selector="TextBlock.summaryText.current, DockPanel.current > TextBlock.summaryText">
+        <Setter Property="Background" Value="{DynamicResource PressedBrush}" />
+    </Style>
+    <Style Selector="Border.summaryDuration">
+        <Setter Property="Background" Value="#A0000000" />
+        <Setter Property="CornerRadius" Value="3,0,0,0" />
+        <Setter Property="Padding" Value="3,0" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+    </Style>
+    <Style Selector="Border.summaryDuration > TextBlock">
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="FontSize" Value="10" />
+    </Style>
+</Styles>

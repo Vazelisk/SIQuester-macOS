@@ -1,0 +1,28 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:f="using:SIQuester.Mac.Tools.Frames"
+    xmlns:s="using:SIQuester.Mac.Tools.Frames.Sources"
+    x:Class="SIQuester.Mac.Tools.Frames.Views.EngineHelp"
+    x:ClassModifier="internal"
+    x:DataType="f:FrameGrabberViewModel">
+    <StackPanel Spacing="8">
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center">
+            <TextBlock Text="{h:Loc Ru='Команда для Терминала:', En='Command for Terminal:'}" Foreground="{DynamicResource WindowForegroundBrush}" VerticalAlignment="Center" />
+            <Border Background="{DynamicResource ContentItemDurationBrush}" CornerRadius="4" Padding="8,3">
+                <SelectableTextBlock Text="{x:Static s:FfmpegLocator.InstallCommand}" FontFamily="Menlo, Consolas, monospace" Foreground="{DynamicResource WindowForegroundBrush}" VerticalAlignment="Center" />
+            </Border>
+            <Button x:Name="copyButton" Classes="command" Content="{h:Loc Ru='Скопировать', En='Copy'}" />
+        </StackPanel>
+        <WrapPanel HorizontalAlignment="Center" ItemsAlignment="Center" ItemSpacing="8" LineSpacing="6">
+            <Button x:Name="retryButton" Classes="command" Content="{h:Loc Ru='Уже установлено, повторить', En='Installed, try again'}" />
+            <Button
+                x:Name="browserButton"
+                Classes="command"
+                Content="{h:Loc Ru='Открыть в браузере', En='Open in browser'}"
+                ToolTip.Tip="{h:Loc Ru='Chrome и другие браузеры открывают больше форматов, чем система', En='Chrome and other browsers open more formats than the system'}" />
+            <Button x:Name="selectButton" Classes="command" Content="{h:Loc Ru='Указать ffmpeg…', En='Locate ffmpeg…'}" />
+        </WrapPanel>
+    </StackPanel>
+</UserControl>

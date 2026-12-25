@@ -1,0 +1,56 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:f="using:SIQuester.Mac.Tools.Frames"
+    xmlns:w="using:SIQuester.Mac.Tools.Wizards.Views"
+    x:Class="SIQuester.Mac.Tools.Frames.Views.FrameTargetView"
+    x:ClassModifier="internal"
+    x:DataType="f:FrameTargetViewModel">
+    <WrapPanel ItemSpacing="8" LineSpacing="4">
+        <ComboBox x:Name="place" AutomationProperties.Name="{h:Loc Ru='Куда добавить', En='Place for questions'}" ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}" Width="300" MaxDropDownHeight="420" VerticalAlignment="Center">
+            <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="f:FrameTargetOption">
+                    <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
+
+        <CheckBox
+            x:Name="isReplaced"
+            IsVisible="{Binding CanReplace}"
+            IsChecked="{Binding IsReplaced}"
+            Focusable="False"
+            Content="{h:Loc Ru='заменить содержимое', En='replace the content'}"
+            VerticalAlignment="Center" />
+
+        <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding HasLimit}">
+            <TextBlock Text="{h:Loc Ru='вопросов в теме', En='questions in a theme'}" VerticalAlignment="Center" />
+            <c:NumberBox
+                x:Name="questionsPerTheme"
+                AutomationProperties.Name="{h:Loc Ru='Вопросов в теме', En='Questions in a theme'}"
+                Value="{Binding QuestionsPerTheme}"
+                Maximum="50"
+                Width="44"
+                VerticalAlignment="Center"
+                ToolTip.Tip="{h:Loc Ru='Когда тема заполнится, вопросы пойдут в следующую. 0 — без ограничения', En='When the theme is full, the next one is used. 0 means no limit'}" />
+        </StackPanel>
+
+        <Button x:Name="structureButton" Classes="command" IsVisible="{Binding HasStructure}" Content="{h:Loc Ru='Темы, раунды, цены…', En='Themes, rounds, prices…'}">
+            <Button.Flyout>
+                <Flyout Placement="TopEdgeAlignedLeft">
+                    <ScrollViewer MaxHeight="480">
+                        <w:StructureView DataContext="{Binding Structure}" Width="350" Margin="4,4,12,4">
+                            <w:StructureView.Styles>
+                                <StyleInclude Source="/Tools/Wizards/Views/WizardStyles.axaml" />
+                            </w:StructureView.Styles>
+                        </w:StructureView>
+                    </ScrollViewer>
+                </Flyout>
+            </Button.Flyout>
+        </Button>
+
+        <TextBlock x:Name="description" Text="{Binding Description}" Foreground="{DynamicResource SecondaryForegroundBrush}" VerticalAlignment="Center" TextWrapping="Wrap" />
+    </WrapPanel>
+</UserControl>

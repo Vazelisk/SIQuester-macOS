@@ -1,0 +1,207 @@
+<b:ToolWindow
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:b="using:SIQuester.Mac.Tools.Bulk"
+    xmlns:t="using:SIQuester.Mac.Tools.Validation"
+    xmlns:p="using:SIQuester.Properties"
+    x:Class="SIQuester.Mac.Tools.Validation.ValidationWindow"
+    x:DataType="t:ValidationViewModel"
+    Classes="toolWindow"
+    Title="{Binding Title}"
+    Width="620"
+    Height="720"
+    MinWidth="540"
+    MinHeight="460">
+    <Window.Styles>
+        <StyleInclude Source="/Tools/Bulk/ToolStyles.axaml" />
+
+        <Style Selector="Border.conclusion">
+            <Setter Property="CornerRadius" Value="6" />
+            <Setter Property="Padding" Value="12,10" />
+            <Setter Property="Background" Value="{DynamicResource EditPanelBrush}" />
+        </Style>
+        <Style Selector="Border.conclusion.ready">
+            <Setter Property="Background" Value="{DynamicResource FilledBadgeBrush}" />
+        </Style>
+        <Style Selector="Border.conclusion.warnings">
+            <Setter Property="Background" Value="{DynamicResource PartialBadgeBrush}" />
+        </Style>
+        <Style Selector="Border.conclusion.errors">
+            <Setter Property="Background" Value="{DynamicResource WrongAnswerBrush}" />
+        </Style>
+
+        <!-- General numbers -->
+        <Style Selector="StackPanel.total">
+            <Setter Property="Spacing" Value="2" />
+        </Style>
+        <Style Selector="StackPanel.total > TextBlock:nth-child(1)">
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style Selector="StackPanel.total > TextBlock:nth-child(2)">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+
+        <!-- Severity filters -->
+        <Style Selector="ToggleButton.severity">
+            <Setter Property="Padding" Value="8,3" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SeparatorBrush}" />
+            <Setter Property="Opacity" Value="0.5" />
+        </Style>
+        <Style Selector="ToggleButton.severity:checked">
+            <Setter Property="Opacity" Value="1" />
+        </Style>
+        <Style Selector="ToggleButton.severity:checked /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.severity:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.severity:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource WindowForegroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SeparatorBrush}" />
+        </Style>
+    </Window.Styles>
+
+    <!-- Rows of a Grid are used instead of a DockPanel: when several docked elements change their size at once, Avalonia can leave
+         children of the last ones in old places. Automatic rows are measured independently of each other -->
+    <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto,Auto" Margin="14">
+        <!-- Conclusion -->
+        <Border Classes="conclusion" Classes.ready="{Binding IsReady}" Classes.warnings="{Binding HasOnlyWarnings}" Classes.errors="{Binding HasErrors}">
+            <Grid ColumnDefinitions="34,*,Auto" RowDefinitions="Auto,Auto">
+                <Panel HorizontalAlignment="Left">
+                    <c:Icon Data="{StaticResource mac_check}" Foreground="{DynamicResource SuccessBrush}" IconSize="22" IsVisible="{Binding IsReady}" />
+                    <c:Icon Data="{StaticResource app_warning}" Foreground="{DynamicResource WarningBrush}" IconSize="22" IsVisible="{Binding HasOnlyWarnings}" />
+                    <c:Icon Data="{StaticResource app_wrong}" Foreground="{DynamicResource ErrorBrush}" IconSize="22" IsVisible="{Binding HasErrors}" />
+                </Panel>
+                <TextBlock x:Name="conclusion" Grid.Column="1" Text="{Binding Conclusion}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center" />
+                <Button x:Name="refreshButton" Grid.Column="2" Classes="link" Content="{x:Static p:Resources.Refresh}" VerticalAlignment="Center" Margin="8,0,0,0" />
+
+                <!-- Another file is checked -->
+                <StackPanel Grid.Row="1" Grid.Column="1" Grid.ColumnSpan="2" Margin="0,4,0,0" Spacing="4" IsVisible="{Binding IsFile}">
+                    <TextBlock Text="{h:Loc Ru='Проверен файл на диске. Чтобы переходить к вопросам и исправлять их, откройте пакет.', En='The file on the disk has been checked. Open the package to navigate to questions and correct them.'}" TextWrapping="Wrap" />
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8" Margin="-4,0,0,0">
+                        <Button x:Name="openFileButton" Classes="link" Content="{h:Loc Ru='Открыть пакет', En='Open the package'}" />
+                        <Button x:Name="backButton" Grid.Column="1" Classes="link" HorizontalAlignment="Left" ToolTip.Tip="{h:Loc Ru='Вернуться к проверке открытого пакета', En='Return to the opened package'}">
+                            <TextBlock Text="{Binding DocumentName, StringFormat='← {0}'}" TextTrimming="CharacterEllipsis" />
+                        </Button>
+                    </Grid>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <ProgressBar Grid.Row="1" IsIndeterminate="{Binding IsBusy}" Opacity="{Binding IsBusy, Converter={x:Static t:ValidationWindow.BusyOpacity}}" Height="3" MinHeight="3" Margin="0,3" />
+
+        <!-- General numbers -->
+        <WrapPanel Grid.Row="2" Margin="2,4,0,10" ItemSpacing="24" LineSpacing="8" IsVisible="{Binding HasTotals}">
+            <StackPanel Classes="total">
+                <TextBlock Text="{h:Loc Ru='Раунды', En='Rounds'}" />
+                <TextBlock Text="{Binding RoundCount}" />
+            </StackPanel>
+            <StackPanel Classes="total">
+                <TextBlock Text="{h:Loc Ru='Темы', En='Themes'}" />
+                <TextBlock Text="{Binding ThemeCount}" />
+            </StackPanel>
+            <StackPanel Classes="total">
+                <TextBlock Text="{h:Loc Ru='Вопросы', En='Questions'}" />
+                <TextBlock Text="{Binding QuestionCount}" />
+            </StackPanel>
+            <StackPanel Classes="total" ToolTip.Tip="{Binding PlayTimeDetails}" Background="Transparent">
+                <TextBlock Text="{h:Loc Ru='Время игры', En='Play time'}" />
+                <TextBlock Text="{Binding PlayTime}" />
+            </StackPanel>
+            <StackPanel Classes="total" ToolTip.Tip="{Binding MediaSizeDetails}" Background="Transparent">
+                <TextBlock Text="{h:Loc Ru='Размер медиа', En='Media size'}" />
+                <TextBlock Text="{Binding MediaSize}" />
+                <ProgressBar Classes.exceeded="{Binding IsSizeExceeded}" Value="{Binding SizePercent}" Height="4" MinHeight="4" MinWidth="150" />
+            </StackPanel>
+        </WrapPanel>
+
+        <!-- Filters -->
+        <Grid Grid.Row="3" RowDefinitions="Auto,Auto" RowSpacing="8" Margin="0,0,0,8">
+            <WrapPanel ItemSpacing="6" LineSpacing="6">
+                <ToggleButton Classes="severity" IsChecked="{Binding ShowErrors}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <c:Icon Data="{StaticResource app_wrong}" Foreground="{DynamicResource ErrorBrush}" IconSize="14" />
+                        <TextBlock Text="{Binding ErrorCount, StringFormat={h:Loc Ru='Ошибки: {0}', En='Errors: {0}'}}" />
+                    </StackPanel>
+                </ToggleButton>
+                <ToggleButton x:Name="warningsToggle" Classes="severity" IsChecked="{Binding ShowWarnings}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <c:Icon Data="{StaticResource app_warning}" Foreground="{DynamicResource WarningBrush}" IconSize="14" />
+                        <TextBlock Text="{Binding WarningCount, StringFormat={h:Loc Ru='Предупреждения: {0}', En='Warnings: {0}'}}" />
+                    </StackPanel>
+                </ToggleButton>
+                <ToggleButton x:Name="infoToggle" Classes="severity" IsChecked="{Binding ShowInfo}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <c:Icon Data="{StaticResource app_bulb}" Foreground="{DynamicResource LinkBrush}" IconSize="14" />
+                        <TextBlock Text="{Binding InfoCount, StringFormat={h:Loc Ru='Сведения: {0}', En='Information: {0}'}}" />
+                    </StackPanel>
+                </ToggleButton>
+            </WrapPanel>
+            <Grid Grid.Row="1" ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                <ComboBox x:Name="grouping" AutomationProperties.Name="{h:Loc Ru='Группировка', En='Grouping'}" SelectedIndex="{Binding Grouping}" MinWidth="140">
+                    <ComboBoxItem Content="{h:Loc Ru='По темам', En='By themes'}" />
+                    <ComboBoxItem Content="{h:Loc Ru='По важности', En='By importance'}" />
+                </ComboBox>
+                <TextBox x:Name="filter" Grid.Column="1" Text="{Binding FilterText}" PlaceholderText="{x:Static p:Resources.Filter}" />
+            </Grid>
+        </Grid>
+
+        <!-- Findings -->
+        <Border Grid.Row="4" Classes="table">
+            <Panel>
+                <b:ToolListBox x:Name="list" Classes="table" ItemsSource="{Binding Rows}">
+                    <ListBox.DataTemplates>
+                        <DataTemplate x:DataType="t:ValidationGroupRow">
+                            <TextBlock Margin="0,8,0,4" TextWrapping="Wrap">
+                                <Run Text="{Binding Title, Mode=OneWay}" FontWeight="SemiBold" />
+                                <Run Text="{Binding Count, Mode=OneWay}" Foreground="{DynamicResource SecondaryForegroundBrush}" />
+                            </TextBlock>
+                        </DataTemplate>
+                        <DataTemplate x:DataType="t:ValidationFindingRow">
+                            <Grid ColumnDefinitions="26,*,Auto" Margin="8,4,0,4" Background="Transparent">
+                                <Panel VerticalAlignment="Top" Margin="0,1,0,0" Background="Transparent" ToolTip.Tip="{Binding Hint}">
+                                    <c:Icon Data="{StaticResource app_wrong}" Foreground="{DynamicResource ErrorBrush}" IconSize="16" HorizontalAlignment="Left" IsVisible="{Binding IsError}" />
+                                    <c:Icon Data="{StaticResource app_warning}" Foreground="{DynamicResource WarningBrush}" IconSize="16" HorizontalAlignment="Left" IsVisible="{Binding IsWarning}" />
+                                    <c:Icon Data="{StaticResource app_bulb}" Foreground="{DynamicResource LinkBrush}" IconSize="16" HorizontalAlignment="Left" IsVisible="{Binding IsInfo}" />
+                                </Panel>
+                                <StackPanel Grid.Column="1" Spacing="1">
+                                    <TextBlock Text="{Binding Message}" TextWrapping="Wrap" />
+                                    <TextBlock Classes="hint" Text="{Binding Details}" IsVisible="{Binding Details, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="4,0,-4,0">
+                                    <Button Classes="link fix" Content="{h:Loc Ru='Исправить', En='Correct'}" IsVisible="{Binding CanFix}" ToolTip.Tip="{Binding FixHint}" Focusable="False" />
+                                    <Button Classes="link navigate" Content="{x:Static p:Resources.Goto}" IsVisible="{Binding CanNavigate}" Focusable="False" />
+                                </StackPanel>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.DataTemplates>
+                </b:ToolListBox>
+                <TextBlock x:Name="emptyText" Classes="emptyTable" FontSize="15" Text="{Binding EmptyText}" IsVisible="{Binding EmptyText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </Panel>
+        </Border>
+
+        <WrapPanel Grid.Row="5" Margin="0,8,0,0" ItemSpacing="8" LineSpacing="2">
+            <StackPanel Orientation="Horizontal" Spacing="20">
+                <CheckBox x:Name="spellingBox" Content="{h:Loc Ru='Искать опечатки', En='Look for misprints'}" IsChecked="{Binding CheckSpelling}" IsVisible="{Binding CanCheckSpelling}" />
+                <CheckBox Content="{h:Loc Ru='Проверять ссылки (нужен интернет)', En='Check links (requires the internet)'}" IsChecked="{Binding CheckLinks}" IsVisible="{Binding !IsFile}" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+                <Button x:Name="checkFileButton" Classes="link" Content="{h:Loc Ru='Проверить файл…', En='Check a file…'}" ToolTip.Tip="{h:Loc Ru='Проверить другой пакет, не открывая его', En='Check another package without opening it'}" />
+                <Button x:Name="copyButton" Classes="link" Content="{h:Loc Ru='Скопировать отчёт', En='Copy the report'}" />
+            </StackPanel>
+        </WrapPanel>
+
+        <!-- Result and buttons -->
+        <Grid Grid.Row="6" ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,8,0,0">
+            <b:ToolResultView x:Name="result" IsVisible="{Binding !IsFile}" />
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                <Button x:Name="closeButton" Classes="dialog" Content="{x:Static p:Resources.Close}" />
+                <Button x:Name="fixAllButton" Classes="dialog accent" IsVisible="{Binding FixCount}" ToolTip.Tip="{h:Loc Ru='Исправления можно отменить одним действием', En='All corrections can be reverted by one undo'}">
+                    <TextBlock Text="{Binding FixCount, StringFormat={h:Loc Ru='Исправить всё безопасное ({0})', En='Correct everything safe ({0})'}}" />
+                </Button>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</b:ToolWindow>

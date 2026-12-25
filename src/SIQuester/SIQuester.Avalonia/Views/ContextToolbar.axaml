@@ -1,0 +1,490 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:p="using:SIQuester.Properties"
+    xmlns:vp="using:SIQuester.ViewModel.Properties"
+    xmlns:vm="using:SIQuester.ViewModel"
+    xmlns:v="using:SIQuester.Mac.Views"
+    x:Class="SIQuester.Mac.Views.ContextToolbar"
+    x:DataType="vm:QDocument">
+    <UserControl.Styles>
+        <Style Selector="StackPanel.commands">
+            <Setter Property="Orientation" Value="Horizontal" />
+        </Style>
+        <Style Selector="StackPanel.commands Button">
+            <Setter Property="Margin" Value="1,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="StackPanel.commands c|Icon">
+            <Setter Property="IconSize" Value="17" />
+        </Style>
+        <Style Selector="Path.arrow">
+            <Setter Property="Data" Value="M0,0L6,0L3,3z" />
+            <Setter Property="Fill" Value="{DynamicResource IconBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="3,0,0,0" />
+        </Style>
+        <Style Selector="TextBlock.owner">
+            <Setter Property="Width" Value="146" />
+            <Setter Property="Margin" Value="6,0,4,0" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border Background="{DynamicResource ToolbarBackgroundBrush}" BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="0,1" Padding="4,1">
+        <!-- Both rows always keep their height: the document must not jump when another editor gets the focus -->
+        <StackPanel>
+            <ContentControl x:Name="nodeRow" Height="30" Content="{Binding ActiveNode}">
+                <ContentControl.DataTemplates>
+                    <DataTemplate x:DataType="vm:PackageViewModel">
+                        <StackPanel Classes="commands">
+                            <TextBlock Classes="owner" Text="{h:Loc Ru='Пакет', En='Package'}" />
+                            <v:DocumentToolButton Command="{Binding AddRound}" IsEditing="True" ToolTip.Tip="{v:DocumentHint Text={x:Static vp:Resources.AddRound}, Keys='⌘↩'}">
+                                <c:Icon Data="{StaticResource app_add}" Foreground="{DynamicResource IconAddBrush}" />
+                            </v:DocumentToolButton>
+                            <v:DocumentToolButton
+                                Command="{Binding GenerateThemes}"
+                                IsEnabled="{Binding $parent[v:ContextToolbar].((vm:QDocument)DataContext).Settings.UseGPT}"
+                                ToolTip.Tip="{x:Static p:Resources.GenerateThemes}">
+                                <c:Icon Data="{StaticResource app_bulb}" Foreground="{DynamicResource WarningBrush}" />
+                            </v:DocumentToolButton>
+                            <Border Classes="toolSeparator" />
+                            <v:DocumentToolButton ToolTip.Tip="{x:Static p:Resources.FillPrices}">
+                                <StackPanel Orientation="Horizontal">
+                                    <c:Icon Data="{StaticResource app_sums}" />
+                                    <Path Classes="arrow" />
+                                </StackPanel>
+                                <v:DocumentToolButton.Flyout>
+                                    <v:DocumentMenuFlyout Opening="OnPricesMenuOpening" />
+                                </v:DocumentToolButton.Flyout>
+                            </v:DocumentToolButton>
+                            <v:DocumentToolButton Command="{Binding ChangeLanguage}" IsEditing="True" ToolTip.Tip="{x:Static p:Resources.ChangeLanguage}">
+                                <c:Icon Data="{StaticResource mac_globe}" />
+                            </v:DocumentToolButton>
+                            <v:DocumentToolButton ToolTip.Tip="{x:Static p:Resources.SetLogo}">
+                                <StackPanel Orientation="Horizontal">
+                                    <c:Icon Data="{StaticResource app_image}" />
+                                    <Path Classes="arrow" />
+                                </StackPanel>
+                                <v:DocumentToolButton.Flyout>
+                                    <v:DocumentMenuFlyout Opening="OnLogoMenuOpening" />
+                                </v:DocumentToolButton.Flyout>
+                            </v:DocumentToolButton>
+                            <Border Classes="toolSeparator" />
+                            <v:DocumentToolButton Command="{Binding AddAuthors}" IsEditing="True" ToolTip.Tip="{x:Static p:Resources.Authors}">
+                                <c:Icon Data="{StaticResource app_author}" />
+                            </v:DocumentToolButton>
+                            <v:DocumentToolButton Command="{Binding AddSources}" IsEditing="True" ToolTip.Tip="{x:Static p:Resources.Sources}">
+                                <c:Icon Data="{StaticResource app_source}" />
+                            </v:DocumentToolButton>
+                            <v:DocumentToolButton Command="{Binding AddComments}" IsEditing="True" ToolTip.Tip="{x:Static p:Resources.Comments}">
+                                <c:Icon Data="{StaticResource app_text}" />
+                            </v:DocumentToolButton>
+                            <Border Classes="toolSeparator" />
+                            <v:DocumentToolButton Command="{Binding CopyInfo}" ToolTip.Tip="{x:Static p:Resources.CopyInfo}">
+                                <c:Icon Data="{StaticResource app_copy}" />
+                            </v:DocumentToolButton>
+                            <v:DocumentToolButton Command="{Binding PasteInfo}" ToolTip.Tip="{x:Static p:Resources.PasteInfo}">
+                                <c:Icon Data="{StaticResource app_paste}" />
+                            </v:DocumentToolButton>
+                        </StackPanel>
+                    </DataTemplate>
+
+                    <DataTemplate x:DataType="vm:RoundViewModel">
+                        <StackPanel Classes="commands">
+                            <TextBlock Classes="owner" Text="{x:Static vp:Resources.Round}" />
+                            <v:DocumentToolButton Command="{Binding AddTheme}" IsEditing="True" ToolTip.Tip="{v:DocumentHint Text={x:Static vp:Resources.AddTheme}, Keys='⌘↩'}">
+                                <c:Icon Data="{StaticResource app_add}" Foreground="{DynamicResource IconAddBrush}" />
+                            </v:DocumentToolButton>
+                            <v:DocumentToolButton Click="OnDuplicateClick" IsEditing="True" ToolTip.Tip="{v:DocumentHint Text={h:Loc Ru='Дублировать раунд', En='Duplicate round'}, Keys='⌘D'}">
+                                <c:Icon Data="{StaticResource app_copy}" />
+                            </v:DocumentToolButton>
+                            <v:DocumentToolButton Command="{Binding Remove}" IsEditing="True" ToolTip.Tip="{v:DocumentHint Text={x:Static p:Resources.RemoveRound}, Keys='⌘⌫'}">
+                                <c:Icon Data="{StaticResource app_delete}" StrokeThickness="2" Foreground="{DynamicResource IconRemoveBrush}" />
+                            </v:DocumentToolButton>
+                            <Border Classes="toolSeparator" />
+                            <v:DocumentToolButton ToolTip.Tip="{x:Static p:Resources.FillPrices}">
+                                <StackPanel Orientation="Horizontal">
+                                    <c:Icon Data="{StaticResource app_sums}" />
+                                    <Path Classes="arrow" />
+                                </StackPanel>
+                                <v:DocumentToolButton.Flyout>
+                                    <v:DocumentMenuFlyout Opening="OnPricesMenuOpening" />
+                                </v:DocumentToolButton.Flyout>
+                            </v:DocumentToolButton>
+                            <Border Classes="toolSeparator" />
+                            <v:DocumentToolButton Command="{Binding AddAuthors}" IsEditing="True" ToolTip.Tip="{x:Static p:Resources.Authors}">
+                                <c:Icon Data="{StaticResource app_author}" />
+                            </v:DocumentToolButton>
+                            <v:DocumentToolButton Command="{Binding AddSources}" IsEditing="True" ToolTip.Tip="{x:Static p:Resources.Sources}">
+                                <c:Icon Data="{StaticResource app_source}" />
+                            </v:DocumentToolButton>
+                            <v:DocumentToolButton Command="{Binding AddComments}" IsEditing="True" ToolTip.Tip="{x:Static p:Resources.Comments}">
+                                <c:Icon Data="{StaticResource app_text}" />
+                            </v:DocumentToolButton>
+                        </StackPanel>
+                    </DataTemplate>
+
+                    <DataTemplate x:DataType="vm:ThemeViewModel">
+                        <StackPanel Classes="commands">
+                            <TextBlock Classes="owner" Text="{x:Static vp:Resources.Theme}" />
+                            <v:DocumentToolButton Command="{Binding AddQuestion}" IsEditing="True" ToolTip.Tip="{v:DocumentHint Text={x:Static vp:Resources.AddQuestion}, Keys='⌘↩'}">
+                                <c:Icon Data="{StaticResource app_add}" Foreground="{DynamicResource IconAddBrush}" />
+                            </v:DocumentToolButton>
+                            <v:DocumentToolButton Command="{Binding AddEmptyQuestion}" IsEditing="True" ToolTip.Tip="{x:Static p:Resources.AddEmptyQuestion}">
+                                <c:Icon Data="{StaticResource app_add}" />
+                            </v:DocumentToolButton>
+                            <v:DocumentToolButton
+                                Command="{Binding GenerateQuestions}"
+                                IsEnabled="{Binding $parent[v:ContextToolbar].((vm:QDocument)DataContext).Settings.UseGPT}"
+                                ToolTip.Tip="{x:Static p:Resources.GenerateQuestions}">
+                                <c:Icon Data="{StaticResource app_bulb}" Foreground="{DynamicResource WarningBrush}" />
+                            </v:DocumentToolButton>
+                            <v:DocumentToolButton Click="OnDuplicateClick" IsEditing="True" ToolTip.Tip="{v:DocumentHint Text={h:Loc Ru='Дублировать тему', En='Duplicate theme'}, Keys='⌘D'}">
+                                <c:Icon Data="{StaticResource app_copy}" />
+                            </v:DocumentToolButton>
+                            <v:DocumentToolButton Command="{Binding Remove}" IsEditing="True" ToolTip.Tip="{v:DocumentHint Text={x:Static p:Resources.RemoveTheme}, Keys='⌘⌫'}">
+                                <c:Icon Data="{StaticResource app_delete}" StrokeThickness="2" Foreground="{DynamicResource IconRemoveBrush}" />
+                            </v:DocumentToolButton>
+                            <Border Classes="toolSeparator" />
+                            <v:DocumentToolButton Command="{Binding SortQuestions}" IsEditing="True" ToolTip.Tip="{x:Static p:Resources.SortQuestionsByPrice}">
+                                <c:Icon Data="{StaticResource app_sort}" />
+                            </v:DocumentToolButton>
+                            <v:DocumentToolButton Command="{Binding ShuffleQuestions}" IsEditing="True" ToolTip.Tip="{x:Static p:Resources.ShuffleQuestions}">
+                                <c:Icon Data="{StaticResource app_shuffle}" />
+                            </v:DocumentToolButton>
+                            <v:DocumentToolButton ToolTip.Tip="{x:Static p:Resources.FillPrices}">
+                                <StackPanel Orientation="Horizontal">
+                                    <c:Icon Data="{StaticResource app_sums}" />
+                                    <Path Classes="arrow" />
+                                </StackPanel>
+                                <v:DocumentToolButton.Flyout>
+                                    <v:DocumentMenuFlyout Opening="OnPricesMenuOpening" />
+                                </v:DocumentToolButton.Flyout>
+                            </v:DocumentToolButton>
+                            <Border Classes="toolSeparator" />
+                            <v:DocumentToolButton Command="{Binding AddAuthors}" IsEditing="True" ToolTip.Tip="{x:Static p:Resources.Authors}">
+                                <c:Icon Data="{StaticResource app_author}" />
+                            </v:DocumentToolButton>
+                            <v:DocumentToolButton Command="{Binding AddSources}" IsEditing="True" ToolTip.Tip="{x:Static p:Resources.Sources}">
+                                <c:Icon Data="{StaticResource app_source}" />
+                            </v:DocumentToolButton>
+                            <v:DocumentToolButton Command="{Binding AddComments}" IsEditing="True" ToolTip.Tip="{x:Static p:Resources.Comments}">
+                                <c:Icon Data="{StaticResource app_text}" />
+                            </v:DocumentToolButton>
+                        </StackPanel>
+                    </DataTemplate>
+
+                    <DataTemplate x:DataType="vm:QuestionViewModel">
+                        <StackPanel Classes="commands">
+                            <TextBlock Classes="owner" Text="{x:Static vp:Resources.Question}" />
+                            <v:DocumentToolButton
+                                Command="{Binding Add}"
+                                IsEditing="True"
+                                IsEnabled="{Binding Model.Price, Converter={x:Static v:ContextToolbar.IsNotEmpty}}"
+                                ToolTip.Tip="{v:DocumentHint Text={x:Static p:Resources.AddText}, Keys='⌘↩'}">
+                                <c:Icon Data="{StaticResource app_add}" Foreground="{DynamicResource IconAddBrush}" />
+                            </v:DocumentToolButton>
+                            <v:DocumentToolButton Click="OnDuplicateClick" IsEditing="True" ToolTip.Tip="{v:DocumentHint Text={h:Loc Ru='Дублировать вопрос', En='Duplicate question'}, Keys='⌘D'}">
+                                <c:Icon Data="{StaticResource app_copy}" />
+                            </v:DocumentToolButton>
+                            <v:DocumentToolButton Command="{Binding Remove}" IsEditing="True" ToolTip.Tip="{v:DocumentHint Text={x:Static p:Resources.RemoveQuestion}, Keys='⌘⌫'}">
+                                <c:Icon Data="{StaticResource app_delete}" StrokeThickness="2" Foreground="{DynamicResource IconRemoveBrush}" />
+                            </v:DocumentToolButton>
+                            <v:DocumentToolButton
+                                Command="{Binding SwitchEmpty}"
+                                IsEditing="True"
+                                ToolTip.Tip="{Binding Model.Price, Converter={x:Static v:ContextToolbar.SwitchEmptyHint}}">
+                                <c:Icon Data="{StaticResource app_contrast}" />
+                            </v:DocumentToolButton>
+
+                            <!-- An empty question has nothing to set up -->
+                            <StackPanel Orientation="Horizontal" IsVisible="{Binding Model.Price, Converter={x:Static v:ContextToolbar.IsNotEmpty}}">
+                                <Border Classes="toolSeparator" />
+                                <v:DocumentToolButton ToolTip.Tip="{x:Static p:Resources.QuestionType}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <c:Icon Data="{StaticResource app_type}" />
+                                        <Path Classes="arrow" />
+                                    </StackPanel>
+                                    <v:DocumentToolButton.Flyout>
+                                        <v:DocumentMenuFlyout Opening="OnQuestionTypeMenuOpening" />
+                                    </v:DocumentToolButton.Flyout>
+                                </v:DocumentToolButton>
+                                <v:DocumentToolButton ToolTip.Tip="{x:Static p:Resources.AnswerType}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <c:Icon Data="{StaticResource app_answer}" Foreground="{DynamicResource SuccessBrush}" />
+                                        <Path Classes="arrow" />
+                                    </StackPanel>
+                                    <v:DocumentToolButton.Flyout>
+                                        <v:DocumentMenuFlyout Opening="OnAnswerTypeMenuOpening" />
+                                    </v:DocumentToolButton.Flyout>
+                                </v:DocumentToolButton>
+                                <v:DocumentToolButton Command="{Binding AddComplexAnswer}" IsEditing="True" IsVisible="{Binding !Parameters.HasComplexAnswer}" ToolTip.Tip="{x:Static p:Resources.AddComplexAnswer}">
+                                    <c:Icon Data="{StaticResource app_mark}" />
+                                </v:DocumentToolButton>
+                                <v:DocumentToolButton Command="{Binding RemoveComplexAnswer}" IsEditing="True" IsVisible="{Binding Parameters.HasComplexAnswer}" ToolTip.Tip="{x:Static p:Resources.RemoveComplexAnswer}">
+                                    <c:Icon Data="{StaticResource app_mark}" Foreground="{DynamicResource IconRemoveBrush}" />
+                                </v:DocumentToolButton>
+                                <v:DocumentToolButton
+                                    Command="{Binding AddWrongAnswers}"
+                                    IsEditing="True"
+                                    IsEnabled="{Binding !Wrong.Count}"
+                                    IsVisible="{Binding !IsManagedByClient}"
+                                    ToolTip.Tip="{x:Static p:Resources.WrongAnswers}">
+                                    <c:Icon Data="{StaticResource app_wrong}" Foreground="{DynamicResource IconRemoveBrush}" />
+                                </v:DocumentToolButton>
+                                <v:DocumentToolButton Command="{Binding SetAnswerTime}" IsEditing="True" ToolTip.Tip="{x:Static p:Resources.SetAnswerTime}">
+                                    <c:Icon Data="{StaticResource app_time}" />
+                                </v:DocumentToolButton>
+                                <v:DocumentToolButton
+                                    Command="{Binding $parent[v:ContextToolbar].((vm:QDocument)DataContext).PlayQuestion}"
+                                    CommandParameter="{Binding}"
+                                    ToolTip.Tip="{v:DocumentHint Text={x:Static p:Resources.PlayQuestion}, Keys='⌘P'}">
+                                    <c:Icon Data="{StaticResource app_play}" Foreground="{DynamicResource IconAddBrush}" />
+                                </v:DocumentToolButton>
+                                <Border Classes="toolSeparator" />
+                                <v:DocumentToolButton Command="{Binding AddAuthors}" IsEditing="True" ToolTip.Tip="{x:Static p:Resources.Authors}">
+                                    <c:Icon Data="{StaticResource app_author}" />
+                                </v:DocumentToolButton>
+                                <v:DocumentToolButton Command="{Binding AddSources}" IsEditing="True" ToolTip.Tip="{x:Static p:Resources.Sources}">
+                                    <c:Icon Data="{StaticResource app_source}" />
+                                </v:DocumentToolButton>
+                                <v:DocumentToolButton Command="{Binding AddComments}" IsEditing="True" ToolTip.Tip="{x:Static p:Resources.Comments}">
+                                    <c:Icon Data="{StaticResource app_text}" />
+                                </v:DocumentToolButton>
+                                <v:DocumentToolButton Command="{Binding AddShowmanComments}" IsEditing="True" ToolTip.Tip="{x:Static p:Resources.ShowmanComments}">
+                                    <c:Icon Data="{StaticResource app_at}" Foreground="{DynamicResource IconMoveBrush}" />
+                                </v:DocumentToolButton>
+                            </StackPanel>
+                        </StackPanel>
+                    </DataTemplate>
+                </ContentControl.DataTemplates>
+            </ContentControl>
+
+            <Panel Height="30">
+                <TextBlock
+                    x:Name="itemHint"
+                    Classes="owner"
+                    Width="NaN"
+                    IsVisible="{Binding ActiveItem, Converter={x:Static ObjectConverters.IsNull}}"
+                    Text="{h:Loc Ru='Поставьте курсор в текст вопроса, ответ, автора или источник: здесь появятся команды для них', En='Put the cursor into a question text, an answer, an author or a source to see commands for it here'}" />
+
+                <ContentControl x:Name="itemRow" Content="{Binding ActiveItem}">
+                    <ContentControl.DataTemplates>
+                        <!-- The logo is selected -->
+                        <DataTemplate x:DataType="vm:PackageViewModel">
+                            <StackPanel Classes="commands">
+                                <TextBlock Classes="owner" Text="{x:Static p:Resources.PackageLogo}" />
+                                <v:DocumentToolButton Command="{Binding RemoveLogo}" IsEditing="True" IsEnabled="{Binding Model.Logo, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" ToolTip.Tip="{x:Static p:Resources.RemoveLogo}">
+                                    <c:Icon Data="{StaticResource app_delete}" StrokeThickness="2" Foreground="{DynamicResource IconRemoveBrush}" />
+                                </v:DocumentToolButton>
+                            </StackPanel>
+                        </DataTemplate>
+
+                        <DataTemplate x:DataType="vm:ContentItemsViewModel">
+                            <StackPanel Classes="commands">
+                                <TextBlock Classes="owner" Text="{Binding Converter={x:Static v:ContextToolbar.ContentTitle}}" />
+                                <v:DocumentToolButton Command="{Binding MoveLeft}" IsEditing="True" ToolTip.Tip="{x:Static p:Resources.MoveUp}">
+                                    <c:Icon Data="{StaticResource app_up}" Foreground="{DynamicResource IconMoveBrush}" />
+                                </v:DocumentToolButton>
+                                <v:DocumentToolButton Command="{Binding AddText}" IsEditing="True" ToolTip.Tip="{x:Static p:Resources.AddText}">
+                                    <c:Icon Data="{StaticResource app_add}" Foreground="{DynamicResource IconAddBrush}" />
+                                </v:DocumentToolButton>
+                                <v:DocumentToolButton Command="{Binding AddVoice}" IsEditing="True" IsVisible="{Binding IsTopLevel}" ToolTip.Tip="{x:Static p:Resources.AddOral}">
+                                    <c:Icon Data="{StaticResource app_message}" />
+                                </v:DocumentToolButton>
+                                <v:DocumentToolButton Tag="image" ToolTip.Tip="{x:Static p:Resources.AddImage}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <c:Icon Data="{StaticResource app_image}" />
+                                        <Path Classes="arrow" />
+                                    </StackPanel>
+                                    <v:DocumentToolButton.Flyout>
+                                        <v:DocumentMenuFlyout Opening="OnMediaMenuOpening" />
+                                    </v:DocumentToolButton.Flyout>
+                                </v:DocumentToolButton>
+                                <v:DocumentToolButton Tag="audio" IsVisible="{Binding IsTopLevel}" ToolTip.Tip="{x:Static p:Resources.AddAudio}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <c:Icon Data="{StaticResource app_audio}" />
+                                        <Path Classes="arrow" />
+                                    </StackPanel>
+                                    <v:DocumentToolButton.Flyout>
+                                        <v:DocumentMenuFlyout Opening="OnMediaMenuOpening" />
+                                    </v:DocumentToolButton.Flyout>
+                                </v:DocumentToolButton>
+                                <v:DocumentToolButton Tag="video" IsVisible="{Binding IsTopLevel}" ToolTip.Tip="{x:Static p:Resources.AddVideo}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <c:Icon Data="{StaticResource app_video}" />
+                                        <Path Classes="arrow" />
+                                    </StackPanel>
+                                    <v:DocumentToolButton.Flyout>
+                                        <v:DocumentMenuFlyout Opening="OnMediaMenuOpening" />
+                                    </v:DocumentToolButton.Flyout>
+                                </v:DocumentToolButton>
+                                <v:DocumentToolButton Tag="html" IsVisible="{Binding IsTopLevel}" ToolTip.Tip="{x:Static p:Resources.AddHtml}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <c:Icon Data="{StaticResource app_html}" />
+                                        <Path Classes="arrow" />
+                                    </StackPanel>
+                                    <v:DocumentToolButton.Flyout>
+                                        <v:DocumentMenuFlyout Opening="OnMediaMenuOpening" />
+                                    </v:DocumentToolButton.Flyout>
+                                </v:DocumentToolButton>
+                                <Border Classes="toolSeparator" IsVisible="{Binding IsTopLevel}" />
+                                <v:DocumentToolButton Command="{Binding ChangePlacement}" IsEditing="True" IsVisible="{Binding IsTopLevel}" ToolTip.Tip="{x:Static p:Resources.ToggleToOralAndBack}">
+                                    <c:Icon Data="{StaticResource mac_speech}" />
+                                </v:DocumentToolButton>
+                                <v:DocumentToolButton Command="{Binding RemoveItem}" IsEditing="True" ToolTip.Tip="{x:Static p:Resources.Delete}">
+                                    <c:Icon Data="{StaticResource app_delete}" StrokeThickness="2" Foreground="{DynamicResource IconRemoveBrush}" />
+                                </v:DocumentToolButton>
+
+                                <!-- These commands process the current item. Without it they are enabled in the view model but do nothing -->
+                                <StackPanel Orientation="Horizontal" IsEnabled="{Binding CurrentItem, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                    <v:DocumentToolButton Command="{Binding SetTime}" IsEditing="True" IsVisible="{Binding IsTopLevel}" ToolTip.Tip="{x:Static p:Resources.SetTime}">
+                                        <c:Icon Data="{StaticResource app_time}" />
+                                    </v:DocumentToolButton>
+                                    <Panel IsVisible="{Binding IsTopLevel}">
+                                        <v:DocumentToolButton
+                                            Command="{Binding JoinWithNext}"
+                                            IsEditing="True"
+                                            IsVisible="{Binding CurrentItem.Model.WaitForFinish, FallbackValue=True}"
+                                            ToolTip.Tip="{x:Static p:Resources.JoinWithNext}">
+                                            <c:Icon Data="{StaticResource app_layer}" />
+                                        </v:DocumentToolButton>
+                                        <v:DocumentToolButton
+                                            Command="{Binding JoinWithNext}"
+                                            IsEditing="True"
+                                            IsVisible="{Binding !CurrentItem.Model.WaitForFinish, FallbackValue=False}"
+                                            ToolTip.Tip="{x:Static p:Resources.UnlinkFromNext}">
+                                            <c:Icon Data="{StaticResource app_layer}" Foreground="{DynamicResource IconRemoveBrush}" />
+                                        </v:DocumentToolButton>
+                                    </Panel>
+                                    <v:DocumentToolButton Command="{Binding CollapseMedia}" ToolTip.Tip="{x:Static p:Resources.CollapseMedia}">
+                                        <c:Icon Data="{StaticResource app_collapsed}" />
+                                    </v:DocumentToolButton>
+                                    <v:DocumentToolButton Command="{Binding ExpandMedia}" ToolTip.Tip="{x:Static p:Resources.ExpandMedia}">
+                                        <c:Icon Data="{StaticResource app_expanded}" />
+                                    </v:DocumentToolButton>
+                                    <v:DocumentToolButton Command="{Binding ExportMedia}" ToolTip.Tip="{x:Static p:Resources.ExportMediaCommand}">
+                                        <c:Icon Data="{StaticResource app_save}" />
+                                    </v:DocumentToolButton>
+                                    <v:DocumentToolButton Command="{Binding NavigateToFile}" ToolTip.Tip="{x:Static p:Resources.NavigateToFile}">
+                                        <c:Icon Data="{StaticResource app_right}" />
+                                    </v:DocumentToolButton>
+                                </StackPanel>
+                                <v:DocumentToolButton Command="{Binding MoveRight}" IsEditing="True" ToolTip.Tip="{x:Static p:Resources.MoveDown}">
+                                    <c:Icon Data="{StaticResource app_down}" Foreground="{DynamicResource IconMoveBrush}" />
+                                </v:DocumentToolButton>
+                            </StackPanel>
+                        </DataTemplate>
+
+                        <DataTemplate x:DataType="vm:AnswersViewModel">
+                            <StackPanel Classes="commands">
+                                <TextBlock Classes="owner" Text="{Binding IsRight, Converter={x:Static v:ContextToolbar.AnswersTitle}}" />
+                                <v:DocumentToolButton Command="{Binding MoveLeft}" IsEditing="True" ToolTip.Tip="{x:Static p:Resources.MoveLeft}">
+                                    <c:Icon Data="{StaticResource app_left}" Foreground="{DynamicResource IconMoveBrush}" />
+                                </v:DocumentToolButton>
+                                <v:DocumentToolButton Command="{Binding AddItem}" IsEditing="True" ToolTip.Tip="{x:Static p:Resources.AddAnswer}">
+                                    <c:Icon Data="{StaticResource app_add}" Foreground="{DynamicResource IconAddBrush}" />
+                                </v:DocumentToolButton>
+                                <StackPanel Orientation="Horizontal" IsVisible="{Binding IsRight}">
+                                    <StackPanel Orientation="Horizontal" IsVisible="{Binding !Owner.Parameters.HasComplexAnswer}">
+                                        <v:DocumentToolButton Tag="image" ToolTip.Tip="{x:Static p:Resources.AddImage}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <c:Icon Data="{StaticResource app_image}" />
+                                                <Path Classes="arrow" />
+                                            </StackPanel>
+                                            <v:DocumentToolButton.Flyout>
+                                                <v:DocumentMenuFlyout Opening="OnMediaMenuOpening" />
+                                            </v:DocumentToolButton.Flyout>
+                                        </v:DocumentToolButton>
+                                        <v:DocumentToolButton Tag="audio" ToolTip.Tip="{x:Static p:Resources.AddAudio}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <c:Icon Data="{StaticResource app_audio}" />
+                                                <Path Classes="arrow" />
+                                            </StackPanel>
+                                            <v:DocumentToolButton.Flyout>
+                                                <v:DocumentMenuFlyout Opening="OnMediaMenuOpening" />
+                                            </v:DocumentToolButton.Flyout>
+                                        </v:DocumentToolButton>
+                                        <v:DocumentToolButton Tag="video" ToolTip.Tip="{x:Static p:Resources.AddVideo}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <c:Icon Data="{StaticResource app_video}" />
+                                                <Path Classes="arrow" />
+                                            </StackPanel>
+                                            <v:DocumentToolButton.Flyout>
+                                                <v:DocumentMenuFlyout Opening="OnMediaMenuOpening" />
+                                            </v:DocumentToolButton.Flyout>
+                                        </v:DocumentToolButton>
+                                        <v:DocumentToolButton Tag="html" ToolTip.Tip="{x:Static p:Resources.AddHtml}">
+                                            <StackPanel Orientation="Horizontal">
+                                                <c:Icon Data="{StaticResource app_html}" />
+                                                <Path Classes="arrow" />
+                                            </StackPanel>
+                                            <v:DocumentToolButton.Flyout>
+                                                <v:DocumentMenuFlyout Opening="OnMediaMenuOpening" />
+                                            </v:DocumentToolButton.Flyout>
+                                        </v:DocumentToolButton>
+                                    </StackPanel>
+                                </StackPanel>
+                                <v:DocumentToolButton Command="{Binding RemoveItem}" IsEditing="True" ToolTip.Tip="{x:Static p:Resources.RemoveAnswer}">
+                                    <c:Icon Data="{StaticResource app_delete}" StrokeThickness="2" Foreground="{DynamicResource IconRemoveBrush}" />
+                                </v:DocumentToolButton>
+                                <v:DocumentToolButton ToolTip.Tip="{x:Static p:Resources.Advanced}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <c:Icon Data="{StaticResource app_selection}" />
+                                        <Path Classes="arrow" />
+                                    </StackPanel>
+                                    <v:DocumentToolButton.Flyout>
+                                        <v:DocumentMenuFlyout Opening="OnAnswersMenuOpening" />
+                                    </v:DocumentToolButton.Flyout>
+                                </v:DocumentToolButton>
+                                <v:DocumentToolButton Command="{Binding MoveRight}" IsEditing="True" ToolTip.Tip="{x:Static p:Resources.MoveRight}">
+                                    <c:Icon Data="{StaticResource app_right}" Foreground="{DynamicResource IconMoveBrush}" />
+                                </v:DocumentToolButton>
+                            </StackPanel>
+                        </DataTemplate>
+
+                        <DataTemplate x:DataType="vm:LinksViewModel">
+                            <StackPanel Classes="commands">
+                                <TextBlock Classes="owner" Text="{Binding Converter={x:Static v:ContextToolbar.LinksTitle}}" />
+                                <v:DocumentToolButton Command="{Binding MoveLeft}" IsEditing="True" ToolTip.Tip="{x:Static p:Resources.MoveLeft}">
+                                    <c:Icon Data="{StaticResource app_left}" Foreground="{DynamicResource IconMoveBrush}" />
+                                </v:DocumentToolButton>
+                                <v:DocumentToolButton Command="{Binding AddItem}" IsEditing="True" ToolTip.Tip="{x:Static p:Resources.Add}">
+                                    <c:Icon Data="{StaticResource app_add}" Foreground="{DynamicResource IconAddBrush}" />
+                                </v:DocumentToolButton>
+                                <v:DocumentToolButton ToolTip.Tip="{h:Loc Ru='Ссылка', En='Link'}">
+                                    <v:DocumentToolButton.IsVisible>
+                                        <MultiBinding Converter="{x:Static v:ContextToolbar.HasLinks}">
+                                            <Binding />
+                                            <Binding Path="OwnerDocument.Authors.Collection.Count" />
+                                            <Binding Path="OwnerDocument.Sources.Collection.Count" />
+                                        </MultiBinding>
+                                    </v:DocumentToolButton.IsVisible>
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="…" FontWeight="Bold" />
+                                        <Path Classes="arrow" />
+                                    </StackPanel>
+                                    <v:DocumentToolButton.Flyout>
+                                        <v:DocumentMenuFlyout Opening="OnLinksMenuOpening" />
+                                    </v:DocumentToolButton.Flyout>
+                                </v:DocumentToolButton>
+                                <v:DocumentToolButton Command="{Binding RemoveItem}" IsEditing="True" ToolTip.Tip="{x:Static p:Resources.Delete}">
+                                    <c:Icon Data="{StaticResource app_delete}" StrokeThickness="2" Foreground="{DynamicResource IconRemoveBrush}" />
+                                </v:DocumentToolButton>
+                                <v:DocumentToolButton Command="{Binding MoveRight}" IsEditing="True" ToolTip.Tip="{x:Static p:Resources.MoveRight}">
+                                    <c:Icon Data="{StaticResource app_right}" Foreground="{DynamicResource IconMoveBrush}" />
+                                </v:DocumentToolButton>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ContentControl.DataTemplates>
+                </ContentControl>
+            </Panel>
+        </StackPanel>
+    </Border>
+</UserControl>

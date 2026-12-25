@@ -1,0 +1,33 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:p="using:SIQuester.Properties"
+    xmlns:vm="using:SIQuester.ViewModel"
+    xmlns:t="using:SIQuester.Mac.Views.Tree"
+    x:Class="SIQuester.Mac.Views.Tree.QuestionEditor"
+    x:DataType="vm:QuestionViewModel">
+    <DockPanel Margin="0,2">
+        <StackPanel x:Name="priceArea" DockPanel.Dock="Left" Margin="0,0,8,0" MinWidth="58">
+            <c:NumberBox
+                x:Name="priceBox"
+                Classes="inline treeField"
+                AutomationProperties.Name="{x:Static p:Resources.Price}"
+                Value="{Binding Model.Price}"
+                TextAlignment="Right" />
+            <TextBlock x:Name="emptyText" Classes="treeValue empty" Text="{x:Static p:Resources.EmptyQuestion}" TextAlignment="Right" />
+            <StackPanel x:Name="statistics" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right" IsVisible="False">
+                <TextBlock
+                    Classes="treeStatistics tries"
+                    Text="{Binding TriesPercent, Converter={x:Static t:TreeConverters.Percent}}"
+                    ToolTip.Tip="{x:Static p:Resources.TriesPercentTooltip}" />
+                <TextBlock
+                    Classes="treeStatistics right"
+                    Text="{Binding RightPercent, Converter={x:Static t:TreeConverters.Percent}}"
+                    ToolTip.Tip="{x:Static p:Resources.RightPercentTooltip}" />
+            </StackPanel>
+        </StackPanel>
+
+        <Decorator x:Name="body" />
+    </DockPanel>
+</UserControl>

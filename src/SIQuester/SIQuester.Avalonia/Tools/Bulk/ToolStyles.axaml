@@ -1,0 +1,144 @@
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers">
+    <!-- Styles shared by windows of package tools -->
+
+    <Style Selector="Window.toolWindow">
+        <Setter Property="Background" Value="{DynamicResource WindowBackgroundBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource WindowForegroundBrush}" />
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="ShowInTaskbar" Value="False" />
+        <Setter Property="WindowStartupLocation" Value="CenterOwner" />
+    </Style>
+
+    <!-- Table: a header and a list with the same columns -->
+    <Style Selector="Border.table">
+        <Setter Property="BorderBrush" Value="{DynamicResource SeparatorBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="Border.tableHeader">
+        <Setter Property="Background" Value="{DynamicResource EditPanelBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource SeparatorBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+        <Setter Property="Padding" Value="8,5,14,5" />
+    </Style>
+    <Style Selector="Border.tableHeader TextBlock">
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="Margin" Value="0,0,8,0" />
+    </Style>
+    <Style Selector="ListBox.table">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    </Style>
+    <!-- The scroll bar is shown over the content: the right margin keeps the text visible and columns aligned with the header -->
+    <Style Selector="ListBox.table > ListBoxItem">
+        <Setter Property="Padding" Value="8,0,14,0" />
+        <Setter Property="MinHeight" Value="26" />
+        <Setter Property="CornerRadius" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="ListBox.table > ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource WindowForegroundBrush}" />
+    </Style>
+    <Style Selector="ListBox.table > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBox.table > ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter, ListBox.table > ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource ActiveNodeBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource WindowForegroundBrush}" />
+    </Style>
+    <Style Selector="ListBox.table TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <!-- Names for VoiceOver -->
+    <Style Selector="ListBox.table CheckBox">
+        <Setter Property="AutomationProperties.Name" Value="{h:Loc Ru='Отметка', En='Selection'}" />
+    </Style>
+    <Style Selector="TextBox">
+        <Setter Property="AutomationProperties.Name" Value="{Binding $self.PlaceholderText}" />
+    </Style>
+    <Style Selector="ListBox.table TextBlock.cell">
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        <Setter Property="Margin" Value="0,0,8,0" />
+    </Style>
+    <Style Selector="ListBox.table TextBlock.dimmed">
+        <Setter Property="Opacity" Value="0.6" />
+    </Style>
+
+    <!-- Text over an empty table -->
+    <Style Selector="TextBlock.emptyTable">
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="TextAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Center" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="MaxWidth" Value="560" />
+        <Setter Property="Margin" Value="24,12" />
+    </Style>
+
+    <!-- Group of options: a title with a check box and parameters below it -->
+    <Style Selector="TextBlock.group">
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}" />
+        <Setter Property="Margin" Value="0,12,0,2" />
+    </Style>
+    <Style Selector="StackPanel.parameters">
+        <Setter Property="Margin" Value="28,0,0,10" />
+        <Setter Property="Spacing" Value="6" />
+    </Style>
+    <Style Selector="StackPanel.line">
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="Spacing" Value="8" />
+    </Style>
+    <Style Selector="StackPanel.line > TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="StackPanel.line > TextBox">
+        <Setter Property="Width" Value="72" />
+    </Style>
+    <Style Selector="CheckBox">
+        <Setter Property="MinHeight" Value="24" />
+        <Setter Property="MinWidth" Value="0" />
+        <Setter Property="Padding" Value="8,0,0,0" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+    <!-- Buttons in the bottom of a window -->
+    <Style Selector="Button.dialog">
+        <Setter Property="MinWidth" Value="96" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.link">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="4,2" />
+        <Setter Property="Foreground" Value="{DynamicResource LinkBrush}" />
+    </Style>
+    <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.link:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource LinkBrush}" />
+    </Style>
+    <Style Selector="Button.link:disabled /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Opacity" Value="0.45" />
+    </Style>
+
+    <!-- Size of the package is larger than allowed -->
+    <Style Selector="ProgressBar.exceeded">
+        <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
+    </Style>
+
+    <Style Selector="TextBlock.error">
+        <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+</Styles>

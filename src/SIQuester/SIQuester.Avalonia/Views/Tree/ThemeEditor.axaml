@@ -1,0 +1,29 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:p="using:SIQuester.Properties"
+    xmlns:vm="using:SIQuester.ViewModel"
+    xmlns:t="using:SIQuester.Mac.Views.Tree"
+    xmlns:sp="using:SIQuester.Mac.Views.Spelling"
+    x:Class="SIQuester.Mac.Views.Tree.ThemeEditor"
+    x:DataType="vm:ThemeViewModel">
+    <StackPanel>
+        <t:TitlePanel Spacing="8">
+            <TextBox
+                x:Name="nameBox"
+                Classes="inline treeField"
+                MinWidth="90"
+                AutomationProperties.Name="{h:Loc Ru='Название темы', En='Theme name'}"
+                sp:SpellCheck.Kind="Title"
+                Text="{Binding Model.Name, UpdateSourceTrigger=LostFocus, TargetNullValue=''}"
+                PlaceholderText="{x:Static p:Resources.Empty}"
+                FontSize="{Binding $parent[UserControl].FontSize, Converter={x:Static t:TreeConverters.Scale}, ConverterParameter=1.267}" />
+            <Border x:Name="badge" Classes="treeBadge" ToolTip.Tip="{x:Static p:Resources.ThemeFillToolTip}">
+                <TextBlock x:Name="badgeText" />
+            </Border>
+        </t:TitlePanel>
+
+        <t:InfoHost />
+    </StackPanel>
+</UserControl>

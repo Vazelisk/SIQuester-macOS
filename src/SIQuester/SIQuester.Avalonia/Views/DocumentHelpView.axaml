@@ -1,0 +1,81 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:p="using:SIQuester.Properties"
+    xmlns:vp="using:SIQuester.ViewModel.Properties"
+    x:Class="SIQuester.Mac.Views.DocumentHelpView"
+    Width="430"
+    MaxHeight="500">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.section">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource LinkBrush}" />
+            <Setter Property="Margin" Value="0,8,0,0" />
+        </Style>
+        <Style Selector="StackPanel.card">
+            <Setter Property="Spacing" Value="2" />
+            <Setter Property="Margin" Value="8,0,12,0" />
+        </Style>
+        <Style Selector="StackPanel.card > TextBlock">
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+        <Style Selector="StackPanel.card > TextBlock:nth-child(1)">
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style Selector="StackPanel.card > TextBlock:nth-child(2)">
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <!-- Has the focus while the help is opened: it can be scrolled from the keyboard and closed with Escape -->
+    <ScrollViewer Focusable="True">
+        <StackPanel Spacing="8">
+            <TextBlock Text="{x:Static p:Resources.HelpPanelTitle}" FontSize="16" FontWeight="Bold" />
+
+            <TextBlock Classes="section" Text="{x:Static p:Resources.RoundTypesHeader}" />
+            <StackPanel Classes="card">
+                <TextBlock Text="{x:Static p:Resources.RoundTypeStandard}" />
+                <TextBlock Text="{x:Static p:Resources.RoundTypeStandardHint}" />
+            </StackPanel>
+            <StackPanel Classes="card">
+                <TextBlock Text="{x:Static p:Resources.RoundTypeFinal}" />
+                <TextBlock Text="{x:Static p:Resources.RoundTypeFinalHint}" />
+            </StackPanel>
+
+            <TextBlock Classes="section" Text="{x:Static p:Resources.QuestionTypesHeader}" />
+            <StackPanel Classes="card">
+                <TextBlock Text="{x:Static vp:Resources.SimpleQuestion}" />
+                <TextBlock Text="{x:Static p:Resources.QuestionTypeSimpleHint}" />
+            </StackPanel>
+            <StackPanel Classes="card">
+                <TextBlock Text="{x:Static vp:Resources.StakeQuestion}" />
+                <TextBlock Text="{x:Static p:Resources.QuestionTypeStakeHint}" />
+            </StackPanel>
+            <StackPanel Classes="card">
+                <TextBlock Text="{x:Static vp:Resources.SecretQuestion}" />
+                <TextBlock Text="{x:Static p:Resources.QuestionTypeSecretHint}" />
+            </StackPanel>
+            <StackPanel Classes="card">
+                <TextBlock Text="{x:Static vp:Resources.SecretPublicPrice}" />
+                <TextBlock Text="{x:Static p:Resources.QuestionTypeSecretPublicPriceHint}" />
+            </StackPanel>
+            <StackPanel Classes="card">
+                <TextBlock Text="{x:Static vp:Resources.SecretNoQuestion}" />
+                <TextBlock Text="{x:Static p:Resources.QuestionTypeSecretNoQuestionHint}" />
+            </StackPanel>
+            <StackPanel Classes="card">
+                <TextBlock Text="{x:Static vp:Resources.NoRiskQuestion}" />
+                <TextBlock Text="{x:Static p:Resources.QuestionTypeNoRiskHint}" />
+            </StackPanel>
+            <StackPanel Classes="card">
+                <TextBlock Text="{x:Static vp:Resources.QuestionForAll}" />
+                <TextBlock Text="{x:Static p:Resources.QuestionTypeForAllHint}" />
+            </StackPanel>
+            <StackPanel Classes="card">
+                <TextBlock Text="{x:Static vp:Resources.StakeAllQuestion}" />
+                <TextBlock Text="{x:Static p:Resources.QuestionTypeStakeAllHint}" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

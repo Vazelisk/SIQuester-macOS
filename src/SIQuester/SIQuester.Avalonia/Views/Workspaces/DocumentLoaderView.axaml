@@ -1,0 +1,55 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:l="using:SIQuester.Mac.Views.Workspaces.Loading"
+    xmlns:p="using:SIQuester.Properties"
+    xmlns:vp="using:SIQuester.ViewModel.Properties"
+    x:Class="SIQuester.Mac.Views.Workspaces.DocumentLoaderView">
+    <UserControl.Styles>
+        <StyleInclude Source="/Views/Workspaces/PageStyles.axaml" />
+    </UserControl.Styles>
+
+    <ScrollViewer x:Name="root" x:DataType="l:LoadingPageModel" DataContext="{x:Null}">
+        <StackPanel Margin="24" MaxWidth="560" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Panel Margin="0,0,0,12">
+                <c:Icon Data="{StaticResource app_open}" IconSize="40" Foreground="{DynamicResource AccentBrush}" IsVisible="{Binding !IsFailed}" />
+                <c:Icon Data="{StaticResource app_warning}" IconSize="40" Foreground="{DynamicResource ErrorBrush}" IsVisible="{Binding IsFailed}" />
+            </Panel>
+            <TextBlock Classes="h2" TextAlignment="Center" TextWrapping="Wrap" Text="{Binding Name}" />
+            <TextBlock
+                Classes="hint"
+                TextAlignment="Center"
+                Text="{Binding Folder}"
+                IsVisible="{Binding IsFile}" />
+
+            <StackPanel IsVisible="{Binding !IsFailed}" Margin="0,18,0,0" Spacing="10">
+                <ProgressBar IsIndeterminate="True" Width="300" Height="6" HorizontalAlignment="Center" />
+                <TextBlock HorizontalAlignment="Center" Text="{x:Static vp:Resources.DocumentLoading}" />
+                <Button x:Name="cancelButton" Classes="command" HorizontalAlignment="Center" Content="{x:Static p:Resources.Cancel}" />
+            </StackPanel>
+
+            <StackPanel x:Name="errorPanel" IsVisible="{Binding IsFailed}" Margin="0,18,0,0" Spacing="12">
+                <Border Classes="notice error">
+                    <StackPanel Spacing="8">
+                        <SelectableTextBlock
+                            x:Name="reason"
+                            TextWrapping="Wrap"
+                            Text="{Binding Reason}"
+                            IsVisible="{Binding Reason, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                        <SelectableTextBlock
+                            x:Name="details"
+                            Classes="hint"
+                            Text="{Binding Details}"
+                            IsVisible="{Binding HasDetails}" />
+                    </StackPanel>
+                </Border>
+                <WrapPanel HorizontalAlignment="Center" ItemSpacing="8" LineSpacing="8">
+                    <Button x:Name="retryButton" Classes="command" Content="{h:Loc Ru='Повторить', En='Try again'}" IsVisible="{Binding IsFile}" />
+                    <Button x:Name="closeButton" Classes="command accent" Content="{x:Static p:Resources.Close}" />
+                </WrapPanel>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

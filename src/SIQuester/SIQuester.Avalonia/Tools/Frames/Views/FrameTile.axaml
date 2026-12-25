@@ -1,0 +1,31 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:f="using:SIQuester.Mac.Tools.Frames"
+    x:Class="SIQuester.Mac.Tools.Frames.Views.FrameTile"
+    x:ClassModifier="internal"
+    x:DataType="f:FrameViewModel"
+    AutomationProperties.Name="{Binding}">
+    <Border x:Name="tile" Classes="tile" Classes.selected="{Binding IsSelected}">
+        <Panel Background="Transparent">
+            <c:MediaImage Path="{Binding Path}" DecodeWidth="240" StretchDirection="Both" />
+            <ProgressBar Classes="tileProgress" IsIndeterminate="True" IsVisible="{Binding IsWaiting}" />
+            <Border Classes="tileBadge number">
+                <TextBlock Text="{Binding Number}" />
+            </Border>
+            <Border Classes="tileBadge time" IsVisible="{Binding !IsWaiting}">
+                <TextBlock Text="{Binding TimeText}" />
+            </Border>
+            <StackPanel Classes="tileCommands" IsVisible="{Binding !IsWaiting}">
+                <Button x:Name="anotherButton" ToolTip.Tip="{h:Loc Ru='Другой кадр (R)', En='Another frame (R)'}">
+                    <c:Icon Data="{StaticResource frames_another}" StrokeThickness="1.6" IconSize="13" />
+                </Button>
+                <Button x:Name="removeButton" ToolTip.Tip="{h:Loc Ru='Убрать (⌫)', En='Remove (⌫)'}">
+                    <c:Icon Data="{StaticResource mac_close}" StrokeThickness="1.6" IconSize="10" />
+                </Button>
+            </StackPanel>
+        </Panel>
+    </Border>
+</UserControl>

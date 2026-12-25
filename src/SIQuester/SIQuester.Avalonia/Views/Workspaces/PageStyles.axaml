@@ -1,0 +1,110 @@
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Common look of the pages opened in tabs: the same margins, width limit, headers and lists -->
+
+    <Style Selector=":is(Layoutable).page">
+        <Setter Property="MaxWidth" Value="1040" />
+        <Setter Property="Margin" Value="24,18,24,24" />
+    </Style>
+    <Style Selector=":is(Layoutable).page.wide">
+        <Setter Property="MaxWidth" Value="1600" />
+    </Style>
+    <Style Selector="TextBlock.pageTitle">
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Margin" Value="0,0,0,14" />
+    </Style>
+    <Style Selector="TextBlock.section">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Margin" Value="0,22,0,8" />
+    </Style>
+    <Style Selector="TextBlock.field">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style Selector="SelectableTextBlock.hint">
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+    <Style Selector="TextBox">
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+    <Style Selector="TextBox[AcceptsReturn=True]">
+        <Setter Property="VerticalContentAlignment" Value="Top" />
+    </Style>
+    <Style Selector="Expander">
+        <Setter Property="MinHeight" Value="34" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+
+    <!-- Buttons with captions -->
+    <Style Selector="Button.command">
+        <Setter Property="MinWidth" Value="96" />
+        <Setter Property="Padding" Value="14,5" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+
+    <!-- Panel with the main buttons, always visible at the bottom of the page -->
+    <Style Selector="Border.pageFooter">
+        <Setter Property="Background" Value="{DynamicResource ToolbarBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource SeparatorBrush}" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+        <Setter Property="Padding" Value="24,10" />
+    </Style>
+
+    <!-- Frame around lists and texts -->
+    <Style Selector="Border.frame">
+        <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+
+    <!-- Messages inside a page -->
+    <Style Selector="Border.notice">
+        <Setter Property="Background" Value="{DynamicResource PartialBadgeBrush}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource PartialBadgeForegroundBrush}" />
+        <Setter Property="CornerRadius" Value="6" />
+        <Setter Property="Padding" Value="12,9" />
+    </Style>
+    <Style Selector="Border.notice.error">
+        <Setter Property="Background" Value="{DynamicResource WrongAnswerBrush}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource WindowForegroundBrush}" />
+    </Style>
+    <Style Selector="Border.notice.success">
+        <Setter Property="Background" Value="{DynamicResource FilledBadgeBrush}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource FilledBadgeForegroundBrush}" />
+    </Style>
+
+    <!-- Lists: selection colours of the original editor -->
+    <Style Selector="ListBox.pageList">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    </Style>
+    <Style Selector="ListBox.pageList > ListBoxItem">
+        <Setter Property="Padding" Value="10,7" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="ListBox.pageList > ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource WindowForegroundBrush}" />
+    </Style>
+    <Style Selector="ListBox.pageList > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBox.pageList > ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter, ListBox.pageList > ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource ActiveNodeBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource WindowForegroundBrush}" />
+    </Style>
+    <Style Selector="TreeViewItem:selected /template/ Border#PART_LayoutRoot, TreeViewItem:selected /template/ Border#PART_LayoutRoot:pointerover">
+        <Setter Property="Background" Value="{DynamicResource ActiveNodeBrush}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource WindowForegroundBrush}" />
+    </Style>
+</Styles>

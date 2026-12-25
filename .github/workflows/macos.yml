@@ -1,0 +1,97 @@
+name: macOS
+
+# Builds the application on both types of Mac, checks that it starts and runs all tests.
+# Disk images are available on the page of the run; for a tag like "v1.0.0" they are also attached to a release draft.
+on:
+  push:
+    branches: [main, master]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: 1
+  DOTNET_NOLOGO: 1
+  AVALONIA_TELEMETRY_OPTOUT: 1
+
+jobs:
+  build:
+    name: Application (${{ matrix.architecture }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            architecture: arm64
+          - runner: macos-15-intel
+            architecture: x64
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      # Scripts are started through bash: a repository created on Windows does not keep the executable permission
+      - name: Build
+        run: bash tools/macos/build.sh ${{ matrix.architecture }}
+
+      - name: Check that the application starts
+        run: bash tools/macos/smoke-test.sh dist/*.dmg test/SIGame/SIGame.Tests/SIGameTestNew.siq screenshots
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: SIQuester-${{ matrix.architecture }}
+          path: |
+            dist/*.dmg
+            screenshots/*.png
+
+  # Interface tests take about half an hour on a fast computer. Disk images are available earlier, only a release waits for the tests
+  test:
+    name: Tests (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test
+        run: |
+          result=0
+          for project in $(find test -name '*.Tests.csproj' | sort); do
+            dotnet test "$project" --configuration Release --verbosity quiet || result=1
+          done
+          exit $result
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [build, test]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+
+      - name: Create a release draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" artifacts/*/dist/*.dmg --draft --title "SIQuester for macOS $GITHUB_REF_NAME"

@@ -1,0 +1,55 @@
+<Window
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:p="using:SIQuester.Properties"
+    x:Class="SIQuester.Mac.Views.Editors.PointWindow"
+    Title="{x:Static p:Resources.SelectPointHint}"
+    Width="880"
+    Height="680"
+    MinWidth="560"
+    MinHeight="420"
+    ShowInTaskbar="False"
+    CanMinimize="False"
+    WindowStartupLocation="CenterOwner"
+    Background="{DynamicResource WindowBackgroundBrush}"
+    Foreground="{DynamicResource WindowForegroundBrush}">
+    <DockPanel>
+        <Grid DockPanel.Dock="Bottom" Margin="14,10,14,12" ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="6">
+            <StackPanel Orientation="Horizontal" Spacing="6">
+                <TextBlock Text="X" VerticalAlignment="Center" />
+                <Decorator x:Name="xPlace" />
+                <TextBlock Text="Y" VerticalAlignment="Center" Margin="6,0,0,0" />
+                <Decorator x:Name="yPlace" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4" HorizontalAlignment="Right">
+                <TextBlock Text="{x:Static p:Resources.Scale}" VerticalAlignment="Center" Margin="0,0,4,0" />
+                <Button x:Name="zoomOut" Content="−" Width="28" HorizontalContentAlignment="Center" ToolTip.Tip="{h:Loc Ru='Уменьшить (−)', En='Zoom out (−)'}" />
+                <Button x:Name="zoomReset" Content="100 %" Width="64" HorizontalContentAlignment="Center" ToolTip.Tip="{h:Loc Ru='Показать изображение целиком (0)', En='Show the whole image (0)'}" />
+                <Button x:Name="zoomIn" Content="+" Width="28" HorizontalContentAlignment="Center" ToolTip.Tip="{h:Loc Ru='Увеличить (+)', En='Zoom in (+)'}" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="10">
+                <TextBlock Text="{x:Static p:Resources.AnswerDeviation}" VerticalAlignment="Center" />
+                <Slider x:Name="deviationSlider" Minimum="0" Maximum="0.5" SmallChange="0.01" LargeChange="0.05" Width="240" VerticalAlignment="Center" />
+                <Decorator x:Name="deviationPlace" VerticalAlignment="Center" />
+            </StackPanel>
+
+            <TextBlock
+                Grid.Row="2"
+                Classes="hint"
+                VerticalAlignment="Center"
+                Text="{h:Loc Ru='Щёлкните по изображению или двигайте точку стрелками (с Shift — быстрее). Колесо мыши меняет масштаб, правая кнопка двигает изображение. Игра засчитывает ответы в радиусе не меньше 0,02.', En='Click the image or move the point by arrows (faster with Shift). Mouse wheel changes the scale, right button moves the image. The game accepts answers within 0.02 at least.'}" />
+
+            <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Spacing="8" HorizontalAlignment="Right" VerticalAlignment="Bottom">
+                <Button x:Name="cancelButton" Content="{x:Static p:Resources.Cancel}" MinWidth="88" HorizontalContentAlignment="Center" />
+                <Button x:Name="acceptButton" Classes="accent" Content="{x:Static p:Resources.OK}" IsDefault="True" MinWidth="88" HorizontalContentAlignment="Center" />
+            </StackPanel>
+        </Grid>
+
+        <Panel x:Name="area">
+            <TextBlock x:Name="message" Classes="hint" ZIndex="1" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Panel>
+    </DockPanel>
+</Window>

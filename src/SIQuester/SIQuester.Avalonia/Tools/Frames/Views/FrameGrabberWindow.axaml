@@ -1,0 +1,170 @@
+<b:ToolWindow
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:b="using:SIQuester.Mac.Tools.Bulk"
+    xmlns:f="using:SIQuester.Mac.Tools.Frames"
+    xmlns:sp="using:SIQuester.Mac.Views.Spelling"
+    xmlns:v="using:SIQuester.Mac.Tools.Frames.Views"
+    x:Class="SIQuester.Mac.Tools.Frames.Views.FrameGrabberWindow"
+    x:ClassModifier="internal"
+    x:DataType="f:FrameGrabberViewModel"
+    Classes="toolWindow"
+    Title="{Binding Title}"
+    Width="1180"
+    Height="780"
+    MinWidth="820"
+    MinHeight="560">
+    <b:ToolWindow.Styles>
+        <StyleInclude Source="/Tools/Bulk/ToolStyles.axaml" />
+        <StyleInclude Source="/Tools/Frames/Views/FrameStyles.axaml" />
+    </b:ToolWindow.Styles>
+
+    <!-- The area has the focus when nothing is typed, so keys of the window work -->
+    <Border x:Name="dropArea" Classes="dropArea" Background="Transparent" Focusable="True">
+        <Grid RowDefinitions="Auto,*,Auto">
+            <!-- Film -->
+            <Border Background="{DynamicResource EditPanelBrush}" BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="0,0,0,1" Padding="12,6">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                    <!-- The page which decodes the video must be visible, so it is shown as a small picture of the film -->
+                    <Border Width="64" Height="36" CornerRadius="4" ClipToBounds="True" Background="{DynamicResource FrameScreenBrush}">
+                        <Panel>
+                            <c:Icon Data="{StaticResource mac_film}" IconSize="18" Foreground="{DynamicResource FrameScreenForegroundBrush}" />
+                            <v:FrameWebView x:Name="webView" />
+                        </Panel>
+                    </Border>
+
+                    <Panel Grid.Column="1" VerticalAlignment="Center">
+                        <StackPanel IsVisible="{Binding IsDetail}">
+                            <TextBlock x:Name="fileName" Text="{Binding CurrentFilm.FileName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding CurrentFilm.Path}" />
+                            <TextBlock x:Name="fileInfo" Text="{Binding CurrentFilm.SummaryText}" FontSize="12" Foreground="{DynamicResource SecondaryForegroundBrush}" TextTrimming="CharacterEllipsis" />
+                        </StackPanel>
+                        <TextBlock IsVisible="{Binding !HasFilms}" Text="{h:Loc Ru='Кадры для вопросов «Угадай фильм»', En='Frames for &quot;Guess the film&quot; questions'}" Foreground="{DynamicResource SecondaryForegroundBrush}" />
+                        <StackPanel IsVisible="{Binding IsList}" Spacing="4">
+                            <TextBlock x:Name="listText" Text="{Binding Summary.Text}" FontWeight="SemiBold" />
+                            <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" MaxWidth="560" HorizontalAlignment="Left" IsVisible="{Binding Queue.IsWorking}">
+                                <TextBlock Text="{Binding Queue.ProgressText}" FontSize="12" Foreground="{DynamicResource SecondaryForegroundBrush}" VerticalAlignment="Center" />
+                                <ProgressBar Grid.Column="1" Value="{Binding Queue.Progress}" Maximum="1" Height="4" MinHeight="4" MinWidth="120" />
+                                <Button x:Name="stopButton" Grid.Column="2" Classes="link small" Content="{h:Loc Ru='Остановить', En='Stop'}" />
+                            </Grid>
+                            <Button x:Name="continueButton" Classes="link small" IsVisible="{Binding Queue.CanContinue}" Content="{h:Loc Ru='Продолжить выбор кадров', En='Go on selecting frames'}" />
+                        </StackPanel>
+                    </Panel>
+
+                    <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
+                        <StackPanel Orientation="Horizontal" IsVisible="{Binding HasSeveralFilms}" Spacing="2">
+                            <StackPanel Orientation="Horizontal" IsVisible="{Binding IsDetail}">
+                                <Button x:Name="previousFilmButton" Classes="tool" Focusable="False" ToolTip.Tip="{h:Loc Ru='Предыдущий фильм (⌘[)', En='Previous film (⌘[)'}">
+                                    <Path Data="M6,0L0,5L6,10Z" Fill="{DynamicResource IconBrush}" />
+                                </Button>
+                                <TextBlock Text="{Binding PositionText}" VerticalAlignment="Center" Margin="4,0" />
+                                <Button x:Name="nextFilmButton" Classes="tool" Focusable="False" ToolTip.Tip="{h:Loc Ru='Следующий фильм (⌘])', En='Next film (⌘])'}">
+                                    <Path Data="M0,0L6,5L0,10Z" Fill="{DynamicResource IconBrush}" />
+                                </Button>
+                            </StackPanel>
+                            <ToggleButton x:Name="listButton" Classes="tool nameFromHint" Focusable="False" IsChecked="{Binding IsList}" Padding="8,5" ToolTip.Tip="{h:Loc Ru='Показать все фильмы списком (⌘L)', En='Show all films as a list (⌘L)'}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <c:Icon Data="{StaticResource mac_menu}" IconSize="14" />
+                                    <TextBlock Text="{h:Loc Ru='Все фильмы', En='All films'}" Foreground="{DynamicResource WindowForegroundBrush}" />
+                                </StackPanel>
+                            </ToggleButton>
+                        </StackPanel>
+                        <Button x:Name="openButton" Classes="command nameFromHint" ToolTip.Tip="{h:Loc Ru='Выбрать один или несколько видеофайлов (⌘O)', En='Select one or several video files (⌘O)'}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <c:Icon Data="{StaticResource app_add}" IconSize="12" Foreground="{DynamicResource IconAddBrush}" />
+                                <TextBlock Text="{h:Loc Ru='Открыть видео…', En='Open video…'}" />
+                            </StackPanel>
+                        </Button>
+                        <Button x:Name="optionsButton" Classes="tool" Focusable="False" ToolTip.Tip="{h:Loc Ru='Параметры кадров и картинок', En='Options of frames and pictures'}">
+                            <c:Icon Data="{StaticResource app_cog}" />
+                            <Button.Flyout>
+                                <Flyout Placement="BottomEdgeAlignedRight">
+                                    <v:FrameOptionsView x:Name="optionsView" DataContext="{Binding Options}" />
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Panel Grid.Row="1">
+                <StackPanel x:Name="welcome" IsVisible="{Binding !HasFilms}" VerticalAlignment="Center" HorizontalAlignment="Center" Spacing="12" MaxWidth="520" Margin="24">
+                    <c:Icon Data="{StaticResource mac_film}" IconSize="48" Foreground="{DynamicResource IconBrush}" HorizontalAlignment="Center" />
+                    <TextBlock Classes="h1" Text="{h:Loc Ru='Перетащите сюда фильм', En='Drop a film here'}" HorizontalAlignment="Center" />
+                    <TextBlock
+                        Text="{h:Loc Ru='Можно сразу несколько файлов или папку: программа сама выберет кадры из каждого фильма, останется просмотреть их и добавить вопросы в пакет.', En='You can drop several files or a folder: the program selects frames from every film, and you only have to look through them and add questions to the package.'}"
+                        TextWrapping="Wrap"
+                        TextAlignment="Center"
+                        Foreground="{DynamicResource SecondaryForegroundBrush}" />
+                    <Button x:Name="welcomeButton" Classes="command accent" Content="{h:Loc Ru='Открыть видео…', En='Open video…'}" HorizontalAlignment="Center" />
+                    <TextBlock x:Name="welcomeMessage" Text="{Binding Message}" Foreground="{DynamicResource ErrorBrush}" HorizontalAlignment="Center" TextWrapping="Wrap" />
+                </StackPanel>
+                <v:FilmView x:Name="filmView" IsVisible="{Binding IsDetail}" />
+                <v:FilmListView x:Name="listView" IsVisible="{Binding IsList}" />
+            </Panel>
+
+            <!-- Answer and place -->
+            <Border Grid.Row="2" IsVisible="{Binding HasFilms}" Background="{DynamicResource EditPanelBrush}" BorderBrush="{DynamicResource SeparatorBrush}" BorderThickness="0,1,0,0" Padding="12,8">
+                <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="Auto,Auto" RowSpacing="6">
+                    <v:PosterView x:Name="poster" DataContext="{Binding CurrentFilm}" IsVisible="{Binding $parent[Window].((f:FrameGrabberViewModel)DataContext).IsDetail, FallbackValue=False}" Width="46" Height="64" Margin="0,0,12,0" VerticalAlignment="Top" />
+
+                    <StackPanel Grid.Column="1" Spacing="6" VerticalAlignment="Center">
+                        <Grid ColumnDefinitions="52,*,Auto" IsVisible="{Binding IsDetail}">
+                            <TextBlock Text="{h:Loc Ru='Ответ', En='Answer'}" VerticalAlignment="Center" />
+                            <TextBox
+                                x:Name="answers"
+                                AutomationProperties.Name="{h:Loc Ru='Ответ', En='Answer'}"
+                                Classes.noAnswer="{Binding CurrentFilm.HasNoAnswer, FallbackValue=False}"
+                                Grid.Column="1"
+                                VerticalContentAlignment="Center"
+                                Text="{Binding CurrentFilm.AnswersText}"
+                                sp:SpellCheck.Kind="Title"
+                                PlaceholderText="{h:Loc Ru='Название фильма / Original title', En='Film title / Another title'}"
+                                ToolTip.Tip="{h:Loc Ru='Несколько ответов через « / »: Рио / RIO', En='Several answers separated by &quot; / &quot;'}" />
+                            <Button
+                                x:Name="findFilmButton"
+                                Grid.Column="2"
+                                Classes="command"
+                                Margin="6,0,0,0"
+                                Content="{h:Loc Ru='Найти фильм…', En='Find a film…'}"
+                                ToolTip.Tip="{h:Loc Ru='Добавить другие названия фильма из Wikidata', En='Add other titles of the film from Wikidata'}" />
+                        </Grid>
+                        <Grid ColumnDefinitions="52,*">
+                            <TextBlock Text="{h:Loc Ru='Куда', En='Place'}" VerticalAlignment="Top" Margin="0,5,0,0" />
+                            <v:FrameTargetView x:Name="target" Grid.Column="1" DataContext="{Binding Target}" />
+                        </Grid>
+                    </StackPanel>
+
+                    <Button
+                        x:Name="addButton"
+                        Grid.Column="2"
+                        Classes="command accent"
+                        Padding="18,9"
+                        MinWidth="150"
+                        Margin="12,0,0,0"
+                        VerticalAlignment="Center"
+                        IsEnabled="{Binding CanAdd}"
+                        Content="{Binding AddText}"
+                        ToolTip.Tip="{h:Loc Ru='Добавить и перейти к следующему фильму (⌘↩)', En='Add and go to the next film (⌘↩)'}" />
+
+                    <DockPanel Grid.Row="1" Grid.ColumnSpan="3" MinHeight="20">
+                        <TextBlock x:Name="sizeText" DockPanel.Dock="Right" Text="{Binding PackageSize.Text}" Classes.exceeded="{Binding PackageSize.IsTooBig}" FontSize="12" VerticalAlignment="Center" Margin="12,0,0,0" />
+                        <WrapPanel ItemSpacing="10">
+                            <TextBlock x:Name="message" Text="{Binding Message}" IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" VerticalAlignment="Center" FontSize="12" TextWrapping="Wrap" />
+                            <Button x:Name="undoButton" Classes="link small" IsVisible="{Binding LastOperation.CanUndo}" Content="{h:Loc Ru='Отменить', En='Undo'}" ToolTip.Tip="{h:Loc Ru='Отменить последнее действие (⌘Z)', En='Undo the last action (⌘Z)'}" />
+                            <Button
+                                x:Name="nextFileButton"
+                                Classes="link small nameFromHint"
+                                IsVisible="{Binding NextFile, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                MaxWidth="420"
+                                ToolTip.Tip="{h:Loc Ru='Открыть следующий фильм из той же папки (⌘])', En='Open the next film from the same folder (⌘])'}">
+                                <TextBlock Text="{Binding NextFileText}" TextTrimming="CharacterEllipsis" />
+                            </Button>
+                        </WrapPanel>
+                    </DockPanel>
+                </Grid>
+            </Border>
+        </Grid>
+    </Border>
+</b:ToolWindow>

@@ -1,0 +1,175 @@
+<Styles
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:w="using:SIQuester.Mac.Tools.Wizards.Views">
+    <!-- Pages of wizards look like all other pages -->
+    <StyleInclude Source="/Views/Workspaces/PageStyles.axaml" />
+
+    <!-- Section of options with a number -->
+    <Style Selector="Border.section">
+        <Setter Property="Padding" Value="16,14" />
+        <Setter Property="BorderBrush" Value="{DynamicResource SeparatorBrush}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
+    <Style Selector="Border.section:nth-last-child(1)">
+        <Setter Property="BorderThickness" Value="0" />
+    </Style>
+    <Style Selector="Border.section > StackPanel">
+        <Setter Property="Spacing" Value="8" />
+    </Style>
+    <Style Selector="TextBlock.sectionTitle">
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="0,0,0,2" />
+    </Style>
+
+    <!-- Caption and editor in one row -->
+    <Style Selector="w|FieldRow">
+        <Setter Property="MinHeight" Value="28" />
+    </Style>
+    <Style Selector="w|FieldRow > TextBlock.caption">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Margin" Value="0,0,8,0" />
+    </Style>
+    <Style Selector="w|FieldRow.column > TextBlock.caption">
+        <Setter Property="TextWrapping" Value="NoWrap" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="w|FieldRow > TextBox, w|FieldRow > StackPanel, w|FieldRow > DockPanel">
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="w|FieldRow > ComboBox">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="ComboBox TextBlock">
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="TextBox.number">
+        <Setter Property="Width" Value="64" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+    </Style>
+    <Style Selector="CheckBox, RadioButton">
+        <Setter Property="MinHeight" Value="24" />
+    </Style>
+    <Style Selector="Button.link">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="Foreground" Value="{DynamicResource LinkBrush}" />
+        <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.link:pressed /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource LinkBrush}" />
+    </Style>
+
+    <!-- State of answers -->
+    <Style Selector="TextBlock.complete">
+        <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}" />
+    </Style>
+
+    <!-- Preview of the package -->
+    <Style Selector="ListBox.preview">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="0,0,0,12" />
+    </Style>
+    <Style Selector="ListBox.preview > ListBoxItem">
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="ListBox.preview > ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource WindowForegroundBrush}" />
+    </Style>
+    <Style Selector="ListBox.preview > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBox.preview > ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter, ListBox.preview > ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource WindowForegroundBrush}" />
+    </Style>
+
+    <Style Selector="Border.picture">
+        <Setter Property="Background" Value="{DynamicResource ContentItemBrush}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Margin" Value="0,0,4,4" />
+        <Setter Property="ClipToBounds" Value="True" />
+    </Style>
+    <Style Selector="Border.picture:pointerover">
+        <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
+    </Style>
+    <Style Selector="Border.picture.selected">
+        <Setter Property="BorderBrush" Value="{DynamicResource ContentItemActiveBorderBrush}" />
+    </Style>
+    <Style Selector="Border.picture.missing">
+        <Setter Property="BorderBrush" Value="{DynamicResource ErrorBrush}" />
+    </Style>
+    <Style Selector="Border.badge">
+        <Setter Property="CornerRadius" Value="3" />
+        <Setter Property="Padding" Value="4,0" />
+        <Setter Property="Background" Value="{DynamicResource ContentItemDurationBrush}" />
+    </Style>
+    <Style Selector="Border.answer">
+        <Setter Property="Background" Value="{DynamicResource RightAnswerBrush}" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="Padding" Value="8,4" />
+        <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+    <Style Selector="Border.answer.absent">
+        <Setter Property="Background" Value="{DynamicResource PartialBadgeBrush}" />
+        <Setter Property="TextElement.Foreground" Value="{DynamicResource PartialBadgeForegroundBrush}" />
+    </Style>
+
+    <!-- Answers stand to the right of the question or under it if there is not enough space -->
+    <Style Selector="StackPanel.answers">
+        <Setter Property="Grid.Column" Value="2" />
+        <Setter Property="MaxWidth" Value="190" />
+    </Style>
+    <Style Selector="ListBox.wide StackPanel.answers">
+        <Setter Property="MaxWidth" Value="320" />
+    </Style>
+    <Style Selector="StackPanel.answers > :is(Control)">
+        <Setter Property="HorizontalAlignment" Value="Right" />
+    </Style>
+    <Style Selector="ListBox.narrow StackPanel.answers">
+        <Setter Property="Grid.Column" Value="1" />
+        <Setter Property="Grid.Row" Value="1" />
+        <Setter Property="Orientation" Value="Horizontal" />
+        <Setter Property="MaxWidth" Value="1000" />
+        <Setter Property="Margin" Value="0,2,0,4" />
+    </Style>
+
+    <!-- Row of the list of problems -->
+    <Style Selector="c|Icon.severity">
+        <Setter Property="Foreground" Value="{DynamicResource WarningBrush}" />
+    </Style>
+    <Style Selector="c|Icon.severity.error">
+        <Setter Property="Foreground" Value="{DynamicResource ErrorBrush}" />
+    </Style>
+    <Style Selector="c|Icon.severity.information">
+        <Setter Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}" />
+    </Style>
+    <Style Selector="Button.problem">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Padding" Value="6,3" />
+        <Setter Property="MinHeight" Value="0" />
+        <Setter Property="CornerRadius" Value="4" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+    </Style>
+
+    <!-- Area for files dropped from Finder -->
+    <Style Selector="Border.dropArea">
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="2" />
+    </Style>
+    <Style Selector="Border.dropArea.over">
+        <Setter Property="BorderBrush" Value="{DynamicResource DropIndicatorBrush}" />
+        <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+    </Style>
+</Styles>

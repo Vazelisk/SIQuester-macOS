@@ -1,0 +1,56 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:p="using:SIQuester.Properties"
+    xmlns:sp="using:SIQuester.Mac.Views.Spelling"
+    xmlns:w="using:SIQuester.Mac.Tools.Wizards.Views"
+    x:Class="SIQuester.Mac.Tools.Wizards.Views.PackageInfoView"
+    x:ClassModifier="internal"
+    x:DataType="w:WizardViewModel">
+    <StackPanel Spacing="8">
+        <StackPanel Spacing="8" IsVisible="{Binding Target.IsNew}">
+            <w:FieldRow Caption="{x:Static p:Resources.PackageName}">
+                <TextBox x:Name="packageName" Text="{Binding Info.Name}" sp:SpellCheck.Kind="Title" />
+            </w:FieldRow>
+            <w:FieldRow Caption="{x:Static p:Resources.PackageAuthor}">
+                <TextBox Text="{Binding Info.Author}" />
+            </w:FieldRow>
+            <w:FieldRow Caption="{x:Static p:Resources.Tags}">
+                <TextBox Text="{Binding Info.Tags}" PlaceholderText="{h:Loc Ru='через запятую', En='separated by commas'}" />
+            </w:FieldRow>
+            <w:FieldRow Caption="{h:Loc Ru='Комментарий', En='Comment'}">
+                <TextBox Text="{Binding Info.Comment}" TextWrapping="Wrap" AcceptsReturn="True" MaxHeight="96" sp:SpellCheck.Kind="Text" />
+            </w:FieldRow>
+            <CheckBox
+                x:Name="qualityControl"
+                IsChecked="{Binding Info.HasQualityControl}"
+                Content="{x:Static p:Resources.QualityControl}"
+                ToolTip.Tip="{x:Static p:Resources.QualityControlHint}" />
+        </StackPanel>
+
+        <CheckBox
+            x:Name="updateDescription"
+            IsVisible="{Binding Info.Changes, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+            IsChecked="{Binding Info.AreChangesAccepted}">
+            <TextBlock Text="{Binding Info.Changes}" TextWrapping="Wrap" />
+        </CheckBox>
+
+        <CheckBox x:Name="reducePictures" IsChecked="{Binding Pictures.IsEnabled}" Content="{h:Loc Ru='Уменьшить картинки', En='Reduce pictures'}" />
+        <StackPanel Spacing="8" IsVisible="{Binding Pictures.IsEnabled}">
+            <w:FieldRow Caption="{h:Loc Ru='Наибольшая сторона', En='Longer side'}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <c:NumberBox x:Name="maxPictureSize" Classes="number" Minimum="100" Maximum="8000" Step="100" Value="{Binding Pictures.MaxSize}" />
+                    <TextBlock Text="{h:Loc Ru='пикселей', En='pixels'}" VerticalAlignment="Center" />
+                </StackPanel>
+            </w:FieldRow>
+            <w:FieldRow Caption="{h:Loc Ru='Качество JPEG', En='JPEG quality'}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <c:NumberBox Classes="number" Minimum="10" Maximum="100" Step="5" Value="{Binding Pictures.Quality}" />
+                    <TextBlock Text="%" VerticalAlignment="Center" />
+                </StackPanel>
+            </w:FieldRow>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

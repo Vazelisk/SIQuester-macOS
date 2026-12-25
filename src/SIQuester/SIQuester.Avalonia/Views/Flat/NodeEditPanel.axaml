@@ -1,0 +1,194 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:e="using:SIQuester.Mac.Views.Editors"
+    xmlns:f="using:SIQuester.Mac.Views.Flat"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:p="using:SIQuester.Properties"
+    xmlns:s="using:SIQuester.Mac.Services"
+    xmlns:sp="using:SIQuester.Mac.Views.Spelling"
+    xmlns:t="using:SIQuester.Mac.Views.Tree"
+    xmlns:v="using:SIQuester.Mac.Views"
+    xmlns:vm="using:SIQuester.ViewModel"
+    x:Class="SIQuester.Mac.Views.Flat.NodeEditPanel"
+    FontFamily="{DynamicResource DocumentFontFamily}"
+    FontSize="{DynamicResource DocumentFontSize}">
+    <UserControl.Styles>
+        <Style Selector="TextBlock.cardTitle">
+            <Setter Property="FontSize" Value="18" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Foreground" Value="{DynamicResource WindowForegroundBrush}" />
+        </Style>
+        <Style Selector="TextBlock.field">
+            <Setter Property="Margin" Value="0,8,0,2" />
+        </Style>
+        <Style Selector="TextBox.fieldBox, AutoCompleteBox.fieldBox, ComboBox.fieldBox">
+            <Setter Property="Background" Value="{DynamicResource InputBackgroundBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource InputBorderBrush}" />
+            <!-- Captions, texts of questions and comments use the font of the document: names and prices must not be smaller than their captions -->
+            <Setter Property="FontFamily" Value="{DynamicResource DocumentFontFamily}" />
+            <Setter Property="FontSize" Value="{DynamicResource DocumentFontSize}" />
+        </Style>
+        <Style Selector="Button.treeLogo">
+            <Setter Property="Width" Value="112" />
+            <Setter Property="Height" Value="80" />
+        </Style>
+        <Style Selector="Border.tag">
+            <Setter Property="Background" Value="{DynamicResource ActiveNodeBrush}" />
+            <Setter Property="CornerRadius" Value="9" />
+            <Setter Property="Padding" Value="8,1" />
+        </Style>
+    </UserControl.Styles>
+
+    <UserControl.DataTemplates>
+        <DataTemplate DataType="vm:PackageViewModel">
+            <StackPanel>
+                <TextBlock Classes="cardTitle" Text="{x:Static p:Resources.Package}" IsVisible="{Binding $parent[f:NodeEditPanel].ShowHeader}" />
+
+                <TextBlock Classes="label field" Text="{x:Static p:Resources.Name}" />
+                <TextBox Classes="fieldBox main" sp:SpellCheck.Kind="Title" Text="{Binding Model.Name, UpdateSourceTrigger=LostFocus, Converter={x:Static f:FlatConverters.Text}}" />
+
+                <TextBlock Classes="label field" Text="{x:Static p:Resources.PackageLogo}" />
+                <DockPanel>
+                    <t:LogoEditor DockPanel.Dock="Left" />
+                    <TextBlock Classes="hint" Margin="10,0,0,0" VerticalAlignment="Center" Text="{h:Loc Ru='Нажмите, чтобы выбрать изображение, или перетащите его сюда', En='Click to select an image, or drop it here'}" />
+                </DockPanel>
+
+                <TextBlock Classes="label field" Text="{x:Static p:Resources.CreationDate}" />
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Margin="4,0,0,0" Padding="8,2" VerticalAlignment="Stretch" Focusable="False" Content="{x:Static p:Resources.Today}" ToolTip.Tip="{x:Static p:Resources.TodayTip}" Click="Today_Click" />
+                    <TextBox Classes="fieldBox" Text="{Binding Model.Date, UpdateSourceTrigger=LostFocus, Converter={x:Static f:FlatConverters.Text}}" />
+                </DockPanel>
+
+                <TextBlock Classes="label field" Text="{x:Static p:Resources.Publisher}" />
+                <t:SuggestBox Classes="fieldBox" ItemsSource="{Binding Document.StorageContext.Publishers}" Value="{Binding Model.Publisher}" PlaceholderText="{h:Loc Ru='не указан', En='not set'}" GotFocus="Publisher_GotFocus" />
+
+                <TextBlock Classes="label field" Text="{x:Static p:Resources.Tags}" />
+                <DockPanel>
+                    <v:DocumentToolButton Command="{Binding AddTags}" DockPanel.Dock="Right" VerticalAlignment="Top" ToolTip.Tip="{x:Static p:Resources.SetTags}">
+                        <c:Icon Data="{StaticResource app_edit}" IconSize="16" />
+                    </v:DocumentToolButton>
+                    <Panel>
+                        <TextBlock Text="{h:Loc Ru='Теги не заданы', En='No tags'}" Opacity="0.6" VerticalAlignment="Center" IsVisible="{Binding !Tags.Count}" />
+                        <ItemsControl ItemsSource="{Binding Tags}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel ItemSpacing="4" LineSpacing="4" />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="x:String">
+                                    <Border Classes="tag">
+                                        <TextBlock Text="{Binding}" TextTrimming="CharacterEllipsis" />
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </Panel>
+                </DockPanel>
+
+                <TextBlock Classes="label field" Text="{x:Static p:Resources.Language}" />
+                <c:OptionPicker Classes="fieldBox" HorizontalAlignment="Stretch" Options="{x:Static s:OptionLists.Languages}" Value="{Binding Model.Language, Mode=TwoWay}" PlaceholderText="{h:Loc Ru='не указан', En='not set'}" />
+
+                <TextBlock Classes="label field" Text="{x:Static p:Resources.Restriction}" />
+                <TextBox Classes="fieldBox restriction" Text="{Binding Model.Restriction, UpdateSourceTrigger=LostFocus, Converter={x:Static f:FlatConverters.Text}}" PlaceholderText="{h:Loc Ru='например, 12+', En='e.g. 12+'}" />
+
+                <TextBlock Classes="label field" Text="{h:Loc Ru='Сложность (от 1 до 10)', En='Difficulty (from 1 to 10)'}" />
+                <c:NumberBox Classes="fieldBox" HorizontalAlignment="Left" Width="80" Minimum="1" Maximum="10" Value="{Binding Model.Difficulty, Mode=TwoWay}" />
+
+                <TextBlock Classes="label field" Text="{x:Static p:Resources.ContactUri}" />
+                <TextBox Classes="fieldBox" Text="{Binding Model.ContactUri, UpdateSourceTrigger=LostFocus, Converter={x:Static f:FlatConverters.Text}}" PlaceholderText="{x:Static p:Resources.ContactUriHint}" />
+
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <CheckBox Content="{x:Static p:Resources.QualityControl}" IsChecked="{Binding HasQualityControl, Mode=OneWay}" Click="QualityControl_Click" />
+                    <c:Icon Data="{StaticResource app_warning}" IconSize="16" Margin="8,0,0,0" Foreground="{DynamicResource WarningBrush}" IsVisible="{Binding !HasQualityControl}" ToolTip.Tip="{x:Static p:Resources.QualityControlWarning}" />
+                </StackPanel>
+
+                <e:InfoView Margin="0,12,0,0" ShowEmpty="True" />
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:RoundViewModel">
+            <StackPanel>
+                <DockPanel IsVisible="{Binding $parent[f:NodeEditPanel].ShowHeader}">
+                    <v:DocumentToolButton Command="{Binding Remove}" IsEditing="True" DockPanel.Dock="Right" ToolTip.Tip="{v:DocumentHint Text={x:Static p:Resources.RemoveRound}, Keys='⌘⌫'}">
+                        <c:Icon Data="{StaticResource app_delete}" StrokeThickness="2" Foreground="{DynamicResource IconRemoveBrush}" />
+                    </v:DocumentToolButton>
+                    <TextBlock Classes="cardTitle" Text="{x:Static p:Resources.Round}" />
+                </DockPanel>
+
+                <TextBlock Classes="label field" Text="{x:Static p:Resources.Name}" />
+                <TextBox Classes="fieldBox main" sp:SpellCheck.Kind="Title" Text="{Binding Model.Name, UpdateSourceTrigger=LostFocus, Converter={x:Static f:FlatConverters.Text}}" />
+
+                <TextBlock Classes="label field" Text="{x:Static p:Resources.Type}" />
+                <c:OptionPicker Classes="fieldBox" HorizontalAlignment="Stretch" Options="{x:Static s:OptionLists.RoundTypes}" OwnValueTitle="{h:Loc Ru='Собственный тип раунда: его поймёт только программа, для которой он придуман', En='Own round type: only the application it was created for knows it'}" Value="{Binding Model.Type, Mode=TwoWay}" />
+                <TextBlock Classes="hint" Margin="0,4,0,0" Text="{Binding Model.Type, Converter={x:Static t:TreeConverters.RoundTypeHint}}" />
+
+                <e:InfoView Margin="0,12,0,0" ShowEmpty="True" />
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:ThemeViewModel">
+            <StackPanel>
+                <DockPanel IsVisible="{Binding $parent[f:NodeEditPanel].ShowHeader}">
+                    <v:DocumentToolButton Command="{Binding Remove}" IsEditing="True" DockPanel.Dock="Right" ToolTip.Tip="{v:DocumentHint Text={x:Static p:Resources.RemoveTheme}, Keys='⌘⌫'}">
+                        <c:Icon Data="{StaticResource app_delete}" StrokeThickness="2" Foreground="{DynamicResource IconRemoveBrush}" />
+                    </v:DocumentToolButton>
+                    <TextBlock Classes="cardTitle" Text="{x:Static p:Resources.Theme}" />
+                </DockPanel>
+
+                <TextBlock Classes="label field" Text="{x:Static p:Resources.Name}" />
+                <TextBox Classes="fieldBox main" sp:SpellCheck.Kind="Title" Text="{Binding Model.Name, UpdateSourceTrigger=LostFocus, Converter={x:Static f:FlatConverters.Text}}" />
+
+                <e:InfoView Margin="0,12,0,0" ShowEmpty="True" />
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate DataType="vm:QuestionViewModel">
+            <StackPanel>
+                <DockPanel IsVisible="{Binding $parent[f:NodeEditPanel].ShowHeader}">
+                    <v:DocumentToolButton Command="{Binding Remove}" IsEditing="True" DockPanel.Dock="Right" ToolTip.Tip="{v:DocumentHint Text={x:Static p:Resources.RemoveQuestion}, Keys='⌘⌫'}">
+                        <c:Icon Data="{StaticResource app_delete}" StrokeThickness="2" Foreground="{DynamicResource IconRemoveBrush}" />
+                    </v:DocumentToolButton>
+                    <v:DocumentToolButton Command="{Binding SwitchEmpty}" IsEditing="True" DockPanel.Dock="Right" ToolTip.Tip="{x:Static p:Resources.MakeEmpty}" IsVisible="{Binding Model.Price, Converter={x:Static f:FlatConverters.IsUsualPrice}}">
+                        <c:Icon Data="{StaticResource app_contrast}" />
+                    </v:DocumentToolButton>
+                    <v:DocumentToolButton Command="{Binding OwnerTheme.OwnerRound.OwnerPackage.Document.PlayQuestion}" CommandParameter="{Binding}" DockPanel.Dock="Right" ToolTip.Tip="{v:DocumentHint Text={x:Static p:Resources.PlayQuestion}, Keys='⌘P'}" IsVisible="{Binding Model.Price, Converter={x:Static f:FlatConverters.IsUsualPrice}}">
+                        <c:Icon Data="{StaticResource app_play}" Foreground="{DynamicResource IconAddBrush}" />
+                    </v:DocumentToolButton>
+                    <TextBlock Classes="cardTitle" Text="{x:Static p:Resources.Question}" />
+                    <StackPanel Orientation="Horizontal" Margin="8,0">
+                        <Button Classes="tool" Focusable="False" ToolTip.Tip="{v:DocumentHint Text={h:Loc Ru='Предыдущий вопрос', En='Previous question'}, Keys='⌥⌘←'}" Click="Previous_Click">
+                            <c:Icon Data="{StaticResource mac_chevron}" IconSize="12" StrokeThickness="2" RenderTransform="rotate(90deg)" />
+                        </Button>
+                        <Button Classes="tool" Focusable="False" ToolTip.Tip="{v:DocumentHint Text={h:Loc Ru='Следующий вопрос', En='Next question'}, Keys='⌥⌘→'}" Click="Next_Click">
+                            <c:Icon Data="{StaticResource mac_chevron}" IconSize="12" StrokeThickness="2" RenderTransform="rotate(-90deg)" />
+                        </Button>
+                    </StackPanel>
+                </DockPanel>
+
+                <TextBlock Classes="label field" Text="{x:Static p:Resources.Price}" />
+                <Panel>
+                    <c:NumberBox Classes="fieldBox main" HorizontalAlignment="Left" Width="120" Value="{Binding Model.Price, Mode=TwoWay}" IsVisible="{Binding Model.Price, Converter={x:Static f:FlatConverters.IsUsualPrice}}" />
+                    <StackPanel Orientation="Horizontal" Spacing="10" IsVisible="{Binding Model.Price, Converter={x:Static f:FlatConverters.IsEmptyPrice}}">
+                        <TextBlock Text="{x:Static p:Resources.EmptyQuestion}" VerticalAlignment="Center" Opacity="0.7" />
+                        <Button Focusable="False" Content="{x:Static p:Resources.MakeNonEmpty}" Click="SwitchEmpty_Click" />
+                    </StackPanel>
+                </Panel>
+
+                <StackPanel IsVisible="{Binding Model.Price, Converter={x:Static f:FlatConverters.IsUsualPrice}}">
+                    <e:QuestionParametersView Margin="-2,8,0,0" ImageSize="120" />
+                    <e:AnswersView Margin="0,8,0,0" />
+                </StackPanel>
+
+                <e:InfoView Margin="0,12,0,0" ShowEmpty="True" />
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.DataTemplates>
+
+    <ScrollViewer x:Name="scroller" HorizontalScrollBarVisibility="Disabled">
+        <!-- Frames of selected texts and pictures go a bit beyond the left edge of fields -->
+        <ContentControl x:Name="card" HorizontalContentAlignment="Stretch" ClipToBounds="False" />
+    </ScrollViewer>
+</UserControl>

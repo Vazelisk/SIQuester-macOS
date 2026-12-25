@@ -1,0 +1,85 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:p="using:SIQuester.Properties"
+    xmlns:vm="using:SIQuester.ViewModel"
+    xmlns:ws="using:SIQuester.ViewModel.Workspaces.Sidebar"
+    x:Class="SIQuester.Mac.Views.Sidebar.StatisticsView"
+    x:DataType="vm:StatisticsViewModel">
+    <UserControl.Styles>
+        <Style Selector="CheckBox">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="MinHeight" Value="24" />
+        </Style>
+        <Style Selector="Grid.buttons > Button">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Center" />
+            <Setter Property="Background" Value="{DynamicResource SidebarContentBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SeparatorBrush}" />
+        </Style>
+        <Style Selector="Button.warning">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="4" />
+        </Style>
+    </UserControl.Styles>
+
+    <DockPanel Margin="8,2,8,8">
+        <StackPanel DockPanel.Dock="Top">
+            <CheckBox x:Name="authorsBox" IsChecked="{Binding CheckEmptyAuthors}">
+                <TextBlock Text="{x:Static p:Resources.AuthorsAbsence}" TextWrapping="Wrap" />
+            </CheckBox>
+            <CheckBox x:Name="sourcesBox" IsChecked="{Binding CheckEmptySources}">
+                <TextBlock Text="{x:Static p:Resources.SourcesAbsense}" TextWrapping="Wrap" />
+            </CheckBox>
+            <CheckBox x:Name="bracketsBox" IsChecked="{Binding CheckBrackets}">
+                <TextBlock Text="{x:Static p:Resources.OpenCloseBracketsIncosistency}" TextWrapping="Wrap" />
+            </CheckBox>
+
+            <Grid Classes="buttons" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" RowSpacing="4" ColumnSpacing="4" Margin="0,6">
+                <Button x:Name="refreshButton" Content="{x:Static p:Resources.Refresh}" />
+                <Button x:Name="copyButton" Grid.Column="1" Content="{h:Loc Ru='Копировать текст', En='Copy text'}" />
+                <Button x:Name="removeUnusedButton" Grid.Row="1" Grid.ColumnSpan="2" Content="{x:Static p:Resources.RemoveUnusedFiles}" />
+                <Button x:Name="validationButton" Grid.Row="2" Grid.ColumnSpan="2" Content="{h:Loc Ru='Полная проверка пакета…', En='Full package check…'}" />
+            </Grid>
+
+            <TextBlock
+                x:Name="outdatedText"
+                Classes="hint"
+                IsVisible="False"
+                Margin="0,0,0,6"
+                Text="{h:Loc Ru='Пакет изменён после проверки. Нажмите «Обновить»', En='The package has been changed since the check. Press &quot;Refresh&quot;'}" />
+            <ProgressBar x:Name="progress" IsIndeterminate="True" IsVisible="False" Height="3" MinHeight="3" Margin="0,0,0,6" />
+        </StackPanel>
+
+        <Border Background="{DynamicResource SidebarContentBrush}" CornerRadius="4">
+            <ScrollViewer>
+                <StackPanel Margin="6">
+                    <ItemsControl x:Name="warnings" ItemsSource="{Binding Warnings}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <VirtualizingStackPanel />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="ws:WarningViewModel">
+                                <Button Classes="warning" Command="{Binding NavigateToSource}" ToolTip.Tip="{x:Static p:Resources.Goto}">
+                                    <DockPanel>
+                                        <c:Icon DockPanel.Dock="Left" Data="{StaticResource app_warning}" IconSize="14" Margin="0,2,6,0" VerticalAlignment="Top" Foreground="{DynamicResource WarningBrush}" />
+                                        <c:Icon DockPanel.Dock="Right" Data="{StaticResource app_right}" IconSize="14" Margin="6,0,0,0" Foreground="{DynamicResource IconMoveBrush}" />
+                                        <TextBlock Text="{Binding Title}" TextWrapping="Wrap" />
+                                    </DockPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <SelectableTextBlock x:Name="resultText" Text="{Binding Result}" TextWrapping="Wrap" Margin="4,6" />
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </DockPanel>
+</UserControl>

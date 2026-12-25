@@ -1,0 +1,50 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:p="using:SIQuester.Properties"
+    xmlns:v="using:SIQuester.Mac.Views"
+    xmlns:w="using:SIQuester.Mac.Tools.Wizards.Views"
+    x:Class="SIQuester.Mac.Tools.Wizards.Views.WizardFooter"
+    x:ClassModifier="internal"
+    x:DataType="w:WizardViewModel">
+    <Border Classes="pageFooter" Padding="16,10">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="16">
+            <Grid x:Name="progress" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12" IsVisible="{Binding IsBusy}">
+                <TextBlock Text="{Binding BusyText}" VerticalAlignment="Center" />
+                <ProgressBar Grid.Column="1" Maximum="1" Value="{Binding Progress}" VerticalAlignment="Center" MinWidth="80" />
+                <Button x:Name="cancel" Grid.Column="2" Command="{Binding Cancel}" Content="{x:Static p:Resources.Cancel}" />
+            </Grid>
+
+            <!-- The place of the result is always near the button which creates it -->
+            <Grid ColumnDefinitions="Auto,Auto,*" ColumnSpacing="8" IsVisible="{Binding !IsBusy}">
+                <TextBlock Text="{h:Loc Ru='Куда:', En='To:'}" VerticalAlignment="Center" IsVisible="{Binding Target.HasOptions}" />
+                <ComboBox
+                    x:Name="target"
+                    Grid.Column="1"
+                    MinWidth="200"
+                    MaxWidth="420"
+                    VerticalAlignment="Center"
+                    IsVisible="{Binding Target.HasOptions}"
+                    ItemsSource="{Binding Target.Options}"
+                    SelectedItem="{Binding Target.Selected}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="w:TargetOption">
+                            <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Title}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Grid.Column="2" Classes="hint" VerticalAlignment="Center" Margin="8,0,0,0" Text="{Binding TargetHint}" />
+            </Grid>
+
+            <Button
+                x:Name="create"
+                Grid.Column="1"
+                Classes="command accent"
+                MinWidth="140"
+                Command="{Binding Create}"
+                Content="{Binding CreateTitle}"
+                ToolTip.Tip="{v:DocumentHint Text={h:Loc Ru='Создать вопросы', En='Create questions'}, Keys='⌘↩'}" />
+        </Grid>
+    </Border>
+</UserControl>

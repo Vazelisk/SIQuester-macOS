@@ -1,0 +1,123 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:p="using:SIQuester.Properties"
+    xmlns:vp="using:SIQuester.ViewModel.Properties"
+    xmlns:vm="using:SIQuester.ViewModel"
+    xmlns:v="using:SIQuester.Mac.Views"
+    x:Class="SIQuester.Mac.Views.Sidebar.SidePanelView"
+    x:DataType="vm:QDocument">
+    <UserControl.Styles>
+        <Style Selector="ListBox#tabs">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="SelectionMode" Value="AlwaysSelected" />
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+            <Setter Property="ScrollViewer.VerticalScrollBarVisibility" Value="Disabled" />
+        </Style>
+        <Style Selector="ListBox#tabs > ListBoxItem">
+            <Setter Property="Padding" Value="7,6" />
+            <Setter Property="Margin" Value="1" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="Focusable" Value="False" />
+        </Style>
+        <Style Selector="ListBox#tabs c|Icon">
+            <Setter Property="IconSize" Value="18" />
+            <Setter Property="Foreground" Value="{DynamicResource IconBrush}" />
+        </Style>
+        <Style Selector="ListBox#tabs > ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource HoverBrush}" />
+        </Style>
+        <Style Selector="ListBox#tabs > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBox#tabs > ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter, ListBox#tabs > ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="{DynamicResource SidebarTabSelectedBrush}" />
+        </Style>
+        <Style Selector="ListBox#tabs > ListBoxItem:selected c|Icon">
+            <Setter Property="Foreground" Value="White" />
+        </Style>
+
+        <!-- Cards of files, authors and sources -->
+        <Style Selector="ListBox.cards">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Padding" Value="0,0,0,4" />
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+        </Style>
+        <Style Selector="ListBox.cards > ListBoxItem">
+            <Setter Property="Padding" Value="6" />
+            <Setter Property="Margin" Value="4,4,4,0" />
+            <Setter Property="CornerRadius" Value="4" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="Background" Value="{DynamicResource MediaCardBrush}" />
+            <Setter Property="Foreground" Value="{DynamicResource WindowForegroundBrush}" />
+        </Style>
+        <Style Selector="ListBox.cards > ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource WindowForegroundBrush}" />
+            <Setter Property="Background" Value="{DynamicResource ActiveNodeBrush}" />
+        </Style>
+        <Style Selector="ListBox.cards > ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBox.cards > ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter, ListBox.cards > ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource WindowForegroundBrush}" />
+            <Setter Property="Background" Value="{DynamicResource ActiveNodeBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource SidebarTabSelectedBrush}" />
+        </Style>
+
+        <!-- Link to the questions which use a file, an author or a source -->
+        <Style Selector="Button.usage">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Foreground" Value="{DynamicResource IconMoveBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="FontSize" Value="12" />
+        </Style>
+        <Style Selector="Button.usage:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.usage:pressed /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource IconMoveBrush}" />
+        </Style>
+        <Style Selector="Button.usage:pointerover TextBlock">
+            <Setter Property="TextDecorations" Value="Underline" />
+        </Style>
+    </UserControl.Styles>
+
+    <Border Background="{DynamicResource SidebarBackgroundBrush}">
+        <DockPanel>
+            <DockPanel DockPanel.Dock="Top" Margin="3,3,3,0">
+                <v:DocumentToolButton x:Name="closeButton" DockPanel.Dock="Right" Padding="8" ToolTip.Tip="{x:Static p:Resources.Close}">
+                    <c:Icon Data="{StaticResource mac_close}" IconSize="11" StrokeThickness="1.8" />
+                </v:DocumentToolButton>
+                <ListBox x:Name="tabs" SelectedIndex="{Binding SideIndex, Mode=TwoWay}">
+                    <ListBox.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Orientation="Horizontal" />
+                        </ItemsPanelTemplate>
+                    </ListBox.ItemsPanel>
+                    <ListBoxItem AutomationProperties.Name="{x:Static p:Resources.Authors}" ToolTip.Tip="{x:Static p:Resources.Authors}">
+                        <c:Icon Data="{StaticResource app_author}" />
+                    </ListBoxItem>
+                    <ListBoxItem AutomationProperties.Name="{x:Static p:Resources.Sources}" ToolTip.Tip="{x:Static p:Resources.Sources}">
+                        <c:Icon Data="{StaticResource app_source}" />
+                    </ListBoxItem>
+                    <ListBoxItem AutomationProperties.Name="{x:Static p:Resources.Images}" ToolTip.Tip="{x:Static p:Resources.Images}">
+                        <c:Icon Data="{StaticResource app_image}" />
+                    </ListBoxItem>
+                    <ListBoxItem AutomationProperties.Name="{x:Static p:Resources.Audio}" ToolTip.Tip="{x:Static p:Resources.Audio}">
+                        <c:Icon Data="{StaticResource app_audio}" />
+                    </ListBoxItem>
+                    <ListBoxItem AutomationProperties.Name="{x:Static p:Resources.Video}" ToolTip.Tip="{x:Static p:Resources.Video}">
+                        <c:Icon Data="{StaticResource app_video}" />
+                    </ListBoxItem>
+                    <ListBoxItem AutomationProperties.Name="HTML" ToolTip.Tip="HTML">
+                        <c:Icon Data="{StaticResource app_html}" />
+                    </ListBoxItem>
+                    <ListBoxItem AutomationProperties.Name="{x:Static vp:Resources.Statistic}" ToolTip.Tip="{x:Static vp:Resources.Statistic}">
+                        <c:Icon Data="{StaticResource app_stat}" />
+                    </ListBoxItem>
+                </ListBox>
+            </DockPanel>
+
+            <TextBlock x:Name="title" DockPanel.Dock="Top" FontSize="16" FontWeight="Bold" Margin="8,6,8,4" />
+            <Decorator x:Name="content" />
+        </DockPanel>
+    </Border>
+</UserControl>

@@ -1,0 +1,96 @@
+<b:ToolWindow
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:b="using:SIQuester.Mac.Tools.Bulk"
+    xmlns:fl="using:SIQuester.Mac.Tools.Films"
+    xmlns:p="using:SIQuester.Properties"
+    x:Class="SIQuester.Mac.Tools.Films.FilmSearchWindow"
+    x:ClassModifier="internal"
+    x:DataType="fl:FilmSearchViewModel"
+    Classes="toolWindow"
+    Title="{h:Loc Ru='Найти фильм', En='Find a film'}"
+    Width="600"
+    Height="600"
+    MinWidth="460"
+    MinHeight="440">
+    <Window.Styles>
+        <StyleInclude Source="/Tools/Bulk/ToolStyles.axaml" />
+        <Style Selector="CheckBox.new TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <!-- There are no answers to show below -->
+        <Style Selector="Border.alone">
+            <Setter Property="Grid.RowSpan" Value="3" />
+        </Style>
+    </Window.Styles>
+
+    <Grid RowDefinitions="Auto,3*,Auto,2*,Auto" Margin="14">
+        <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+            <TextBox
+                x:Name="query"
+                AutomationProperties.Name="{h:Loc Ru='Название фильма', En='Film title'}"
+                PlaceholderText="{h:Loc Ru='Название фильма на любом языке', En='Film title in any language'}"
+                MaxLength="200"
+                Text="{Binding Query}" />
+            <Button x:Name="searchButton" Grid.Column="1" Classes="dialog" Content="{h:Loc Ru='Найти', En='Find'}" IsEnabled="{Binding CanSearch}" />
+        </Grid>
+
+        <!-- Found films -->
+        <Border Grid.Row="1" Classes="table" Classes.alone="{Binding !HasFilm}" Margin="0,12,0,0">
+            <Panel>
+                <b:ToolListBox x:Name="films" Classes="table" AutomationProperties.Name="{h:Loc Ru='Найденные фильмы', En='Found films'}" ItemsSource="{Binding Films}" SelectedItem="{Binding SelectedFilm}">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate x:DataType="fl:FilmRow">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Margin="0,5" Background="Transparent">
+                                <StackPanel Spacing="1">
+                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                    <TextBlock Classes="hint" Text="{Binding Details}" TextWrapping="NoWrap" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Details}" />
+                                </StackPanel>
+                                <TextBlock Grid.Column="1" Text="{Binding Year}" VerticalAlignment="Top" />
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </b:ToolListBox>
+                <TextBlock x:Name="message" Classes="emptyTable" Text="{Binding Message}" IsVisible="{Binding Message, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <ProgressBar IsIndeterminate="True" IsVisible="{Binding IsSearching}" Height="2" MinHeight="2" VerticalAlignment="Top" />
+            </Panel>
+        </Border>
+
+        <!-- What the question will have -->
+        <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="8" Margin="0,12,0,4" IsVisible="{Binding HasFilm}">
+            <TextBlock Text="{h:Loc Ru='Правильные ответы', En='Right answers'}" FontWeight="SemiBold" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Classes="hint" Text="{h:Loc Ru='жирным — новые', En='new ones are bold'}" VerticalAlignment="Center" />
+            <CheckBox
+                x:Name="hasYear"
+                Grid.Column="2"
+                Content="{h:Loc Ru='год в первом ответе', En='year in the first answer'}"
+                IsChecked="{Binding HasYear}"
+                IsEnabled="{Binding CanHaveYear}"
+                ToolTip.Tip="{h:Loc Ru='Нужен, если есть другие фильмы с таким же названием', En='Is necessary if there are other films with the same title'}" />
+        </Grid>
+        <Border Grid.Row="3" Classes="table" IsVisible="{Binding HasFilm}">
+            <ScrollViewer x:Name="answersScroll">
+                <ItemsControl x:Name="answers" ItemsSource="{Binding Answers}" Margin="8,4,14,4">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="fl:FilmAnswerRow">
+                            <CheckBox Classes.new="{Binding IsNew}" IsChecked="{Binding IsChecked}">
+                                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" />
+                            </CheckBox>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+
+        <Grid Grid.Row="4" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8" Margin="0,12,0,0">
+            <TextBlock
+                Classes="hint"
+                Text="{h:Loc Ru='На сайт wikidata.org отправляется только название фильма', En='Only the title of the film is sent to wikidata.org'}"
+                TextWrapping="Wrap"
+                VerticalAlignment="Center" />
+            <Button x:Name="closeButton" Grid.Column="1" Classes="dialog" Content="{x:Static p:Resources.Cancel}" />
+            <Button x:Name="applyButton" Grid.Column="2" Classes="dialog accent" Content="{h:Loc Ru='Записать ответы', En='Set answers'}" IsEnabled="{Binding CanApply}" />
+        </Grid>
+    </Grid>
+</b:ToolWindow>

@@ -1,0 +1,32 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:w="using:SIQuester.Mac.Tools.Wizards.Views"
+    x:Class="SIQuester.Mac.Tools.Wizards.Views.FrameView"
+    x:ClassModifier="internal"
+    x:DataType="w:FrameItem">
+    <Border Classes="picture" Classes.selected="{Binding IsSelected}" Classes.missing="{Binding IsMissing}" ToolTip.Tip="{Binding ToolTip}">
+        <Panel Width="86" Height="48">
+            <!-- The icon is seen while the picture is loading and when it cannot be shown -->
+            <StackPanel VerticalAlignment="Center" Spacing="2">
+                <Panel HorizontalAlignment="Center">
+                    <c:Icon Data="{StaticResource app_image}" IsVisible="{Binding IsImage}" IconSize="18" Foreground="{DynamicResource IconBrush}" />
+                    <c:Icon Data="{StaticResource app_audio}" IsVisible="{Binding IsAudio}" IconSize="18" Foreground="{DynamicResource IconBrush}" />
+                    <c:Icon Data="{StaticResource app_video}" IsVisible="{Binding IsVideo}" IconSize="18" Foreground="{DynamicResource IconBrush}" />
+                    <c:Icon Data="{StaticResource app_html}" IsVisible="{Binding IsHtml}" IconSize="18" Foreground="{DynamicResource IconBrush}" />
+                </Panel>
+                <TextBlock Text="{Binding Name}" FontSize="10" TextAlignment="Center" TextTrimming="CharacterEllipsis" Margin="3,0" />
+            </StackPanel>
+            <c:MediaImage IsVisible="{Binding IsImage}" Path="{Binding Path}" DecodeWidth="120" />
+            <Border
+                Classes="badge"
+                IsVisible="{Binding Duration, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Bottom"
+                Opacity="0.9">
+                <TextBlock Text="{Binding Duration}" FontSize="10" />
+            </Border>
+        </Panel>
+    </Border>
+</UserControl>

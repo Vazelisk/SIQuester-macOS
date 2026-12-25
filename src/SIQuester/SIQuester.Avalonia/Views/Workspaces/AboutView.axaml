@@ -1,0 +1,86 @@
+<UserControl
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:a="using:SIQuester.Mac.Views.Workspaces.About"
+    xmlns:p="using:SIQuester.Properties"
+    x:Class="SIQuester.Mac.Views.Workspaces.AboutView">
+    <UserControl.Styles>
+        <StyleInclude Source="/Views/Workspaces/PageStyles.axaml" />
+        <Style Selector="HyperlinkButton">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="MinHeight" Value="0" />
+            <Setter Property="Foreground" Value="{DynamicResource LinkBrush}" />
+        </Style>
+        <Style Selector="Expander">
+            <Setter Property="Margin" Value="0,0,0,4" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer x:Name="root" x:DataType="a:AboutPageModel" DataContext="{x:Null}">
+        <Panel Classes="page">
+            <StackPanel MaxWidth="720" HorizontalAlignment="Left">
+                <DockPanel>
+                    <Image DockPanel.Dock="Left" Source="/Assets/logo.png" Width="88" Height="88" Margin="0,2,20,0" VerticalAlignment="Top" />
+                    <StackPanel>
+                        <TextBlock Classes="pageTitle" Margin="0" Text="{h:Loc Ru='SIQuester для macOS', En='SIQuester for macOS'}" />
+                        <SelectableTextBlock x:Name="version" Margin="0,2,0,8" Foreground="{DynamicResource SecondaryForegroundBrush}" Text="{Binding VersionText}" />
+                        <TextBlock x:Name="origin" TextWrapping="Wrap" Text="{Binding Origin}" />
+                    </StackPanel>
+                </DockPanel>
+
+                <TextBlock Classes="section" Text="{h:Loc Ru='Оригинальная программа', En='Original application'}" />
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="6">
+                    <TextBlock Text="{x:Static p:Resources.Author}" />
+                    <TextBlock Grid.Column="1" Text="{x:Static p:Resources.AppAuthor}" />
+                    <TextBlock Grid.Row="1" Text="{x:Static p:Resources.OfficialSite}" />
+                    <HyperlinkButton x:Name="siteLink" Grid.Row="1" Grid.Column="1" Content="{x:Static a:AboutPageModel.SiteAddress}" />
+                    <TextBlock Grid.Row="2" Text="{h:Loc Ru='Исходный код', En='Source code'}" />
+                    <HyperlinkButton x:Name="repositoryLink" Grid.Row="2" Grid.Column="1" Content="{x:Static a:AboutPageModel.RepositoryAddress}" />
+                </Grid>
+
+                <TextBlock Classes="section" Text="{h:Loc Ru='Эта версия', En='This version'}" />
+                <TextBlock
+                    TextWrapping="Wrap"
+                    Text="{h:Loc Ru='Бесплатная программа с открытым исходным кодом. Распространяется по лицензии MIT, как и оригинал. Ошибки этой версии не относятся к автору оригинальной программы.', En='Free open source software distributed under the MIT license, like the original. Errors of this version are not related to the author of the original application.'}" />
+                <HyperlinkButton x:Name="appLink" Margin="0,6,0,0" Content="{x:Static a:AboutPageModel.AppAddress}" ToolTip.Tip="{h:Loc Ru='Исходный код и сообщения об ошибках', En='Source code and bug reports'}" />
+                <SelectableTextBlock x:Name="systemInfo" Classes="hint" Margin="0,8,0,8" Text="{Binding SystemInfo}" />
+                <WrapPanel ItemSpacing="8" LineSpacing="8">
+                    <Button
+                        x:Name="copyButton"
+                        Classes="command"
+                        Content="{h:Loc Ru='Скопировать сведения', En='Copy information'}"
+                        ToolTip.Tip="{h:Loc Ru='Версии программы и системы для сообщения об ошибке', En='Versions of the application and of the system for an error report'}" />
+                    <Button x:Name="logsButton" Classes="command" Content="{h:Loc Ru='Папка с журналами', En='Logs folder'}" />
+                </WrapPanel>
+
+                <TextBlock Classes="section" Text="{x:Static p:Resources.Licences}" />
+                <ItemsControl x:Name="licenses" ItemsSource="{Binding Licenses}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="a:LicenseItem">
+                            <Expander Header="{Binding Title}">
+                                <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="12" />
+                            </Expander>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <TextBlock
+                    Classes="hint"
+                    IsVisible="{Binding !HasLicenses}"
+                    Text="{h:Loc Ru='Тексты лицензий не найдены в папке программы', En='Licence texts are not found in the application folder'}" />
+
+                <TextBlock Margin="0,12,0,6" Text="{h:Loc Ru='Другие использованные библиотеки', En='Other libraries in use'}" />
+                <ItemsControl ItemsSource="{Binding Components}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="a:ComponentItem">
+                            <WrapPanel ItemSpacing="8" Margin="0,0,0,4">
+                                <HyperlinkButton Click="Component_Click" Content="{Binding Name}" ToolTip.Tip="{Binding Address}" />
+                                <TextBlock Classes="hint" VerticalAlignment="Center" Text="{Binding License}" />
+                            </WrapPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </Panel>
+    </ScrollViewer>
+</UserControl>

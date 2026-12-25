@@ -1,0 +1,381 @@
+<b:ToolWindow
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:h="using:SIQuester.Mac.Helpers"
+    xmlns:c="using:SIQuester.Mac.Controls"
+    xmlns:s="using:SIQuester.Mac.Services"
+    xmlns:sp="using:SIQuester.Mac.Views.Spelling"
+    xmlns:b="using:SIQuester.Mac.Tools.Bulk"
+    xmlns:p="using:SIQuester.Properties"
+    x:Class="SIQuester.Mac.Tools.Bulk.BulkEditWindow"
+    x:DataType="b:BulkEditViewModel"
+    Classes="toolWindow"
+    Title="{h:Loc Ru='Массовое редактирование', En='Bulk edit'}"
+    Width="1240"
+    Height="800"
+    MinWidth="980"
+    MinHeight="600">
+    <Window.Styles>
+        <StyleInclude Source="/Tools/Bulk/ToolStyles.axaml" />
+
+        <!-- Name of the round before the name of the theme: a long one must not displace the theme -->
+        <Style Selector="ListBox.table TextBlock.round">
+            <Setter Property="MaxWidth" Value="170" />
+            <Setter Property="Margin" Value="0,0,8,0" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryForegroundBrush}" />
+        </Style>
+    </Window.Styles>
+    <Window.DataTemplates>
+        <!-- Values of filters are cut with an ellipsis -->
+        <DataTemplate x:DataType="b:FilterOption">
+            <TextBlock Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
+        </DataTemplate>
+    </Window.DataTemplates>
+
+    <Grid RowDefinitions="*,Auto" RowSpacing="12" Margin="14">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MinWidth="440" />
+                <ColumnDefinition Width="10" />
+                <ColumnDefinition Width="384" MinWidth="360" />
+            </Grid.ColumnDefinitions>
+
+            <!-- What to change -->
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="3*" MinHeight="110" />
+                    <RowDefinition Height="10" />
+                    <RowDefinition Height="2*" MinHeight="110" />
+                </Grid.RowDefinitions>
+
+                <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="6" DataContext="{Binding Table}">
+                    <ComboBox ItemsSource="{Binding Rounds}" AutomationProperties.Name="{x:Static p:Resources.Round}" SelectedItem="{Binding Round}" HorizontalAlignment="Stretch" />
+                    <ComboBox Grid.Column="1" ItemsSource="{Binding Themes}" AutomationProperties.Name="{x:Static p:Resources.Theme}" SelectedItem="{Binding Theme}" HorizontalAlignment="Stretch" />
+                    <ComboBox Grid.Column="2" ItemsSource="{Binding Types}" AutomationProperties.Name="{x:Static p:Resources.QuestionType}" SelectedItem="{Binding Type}" HorizontalAlignment="Stretch" />
+                    <ComboBox Grid.Column="3" ItemsSource="{Binding AnswerTypes}" AutomationProperties.Name="{x:Static p:Resources.AnswerType}" SelectedItem="{Binding AnswerType}" HorizontalAlignment="Stretch" />
+                </Grid>
+
+                <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="14" Margin="0,6,0,0" DataContext="{Binding Table}">
+                    <TextBox x:Name="textFilter" Text="{Binding Text}" PlaceholderText="{h:Loc Ru='Поиск в вопросах и ответах', En='Search in questions and answers'}" />
+                    <CheckBox Grid.Column="1" Content="{h:Loc Ru='без ответа', En='without an answer'}" IsChecked="{Binding OnlyWithoutAnswer}" />
+                    <CheckBox Grid.Column="2" Content="{h:Loc Ru='без содержимого', En='without content'}" IsChecked="{Binding OnlyWithoutContent}" />
+                </Grid>
+
+                <WrapPanel Grid.Row="2" Margin="0,6" ItemSpacing="4" LineSpacing="2" DataContext="{Binding Table}">
+                    <TextBlock Text="{Binding SelectionText}" VerticalAlignment="Center" Margin="0,0,6,0" FontWeight="SemiBold" />
+                    <Button x:Name="allButton" Classes="link" Content="{h:Loc Ru='Отметить все', En='Select all'}" />
+                    <Button x:Name="noneButton" Classes="link" Content="{h:Loc Ru='Снять отметки', En='Clear'}" />
+                    <Button x:Name="invertButton" Classes="link" Content="{h:Loc Ru='Наоборот', En='Invert'}" />
+                    <TextBlock Text="{Binding HiddenText}" VerticalAlignment="Center" TextWrapping="Wrap" Foreground="{DynamicResource WarningTextBrush}" />
+                </WrapPanel>
+
+                <Border Grid.Row="3" Classes="table">
+                    <Grid RowDefinitions="Auto,*">
+                        <Border Classes="tableHeader">
+                            <Grid ColumnDefinitions="50,106,1*,2.2*,88,1.8*">
+                                <TextBlock Grid.Column="1" Text="{x:Static p:Resources.Price}" />
+                                <TextBlock Grid.Column="2" Text="{x:Static p:Resources.Type}" />
+                                <TextBlock Grid.Column="3" Text="{x:Static p:Resources.Question}" />
+                                <TextBlock Grid.Column="4" Text="{h:Loc Ru='Время', En='Time'}" />
+                                <TextBlock Grid.Column="5" Text="{x:Static p:Resources.Answer}" />
+                            </Grid>
+                        </Border>
+                        <b:ToolListBox x:Name="rows" Grid.Row="1" Classes="table" ItemsSource="{Binding Table.VisibleRows}">
+                            <ListBox.DataTemplates>
+                                <DataTemplate x:DataType="b:BulkGroupRow">
+                                    <Grid ColumnDefinitions="30,Auto,*,Auto" Background="Transparent">
+                                        <CheckBox IsThreeState="True" IsChecked="{Binding IsChecked, Mode=OneWay}" IsHitTestVisible="False" Focusable="False" />
+                                        <TextBlock Grid.Column="1" Classes="round" Text="{Binding Round}" ToolTip.Tip="{Binding Round}" />
+                                        <TextBlock Grid.Column="2" Classes="cell" Text="{Binding Theme}" FontWeight="SemiBold" ToolTip.Tip="{Binding Theme}" />
+                                        <TextBlock Grid.Column="3" Classes="hint" Text="{Binding QuestionCount}" />
+                                    </Grid>
+                                </DataTemplate>
+                                <DataTemplate x:DataType="b:BulkRow">
+                                    <Grid ColumnDefinitions="20,30,106,1*,2.2*,88,1.8*" Background="Transparent">
+                                        <CheckBox Grid.Column="1" IsChecked="{Binding IsChecked, Mode=OneWay}" IsHitTestVisible="False" Focusable="False" />
+                                        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
+                                            <TextBlock Text="{Binding Price}" Classes.dimmed="{Binding HasNewPrice}" />
+                                            <TextBlock Text="→" IsVisible="{Binding HasNewPrice}" Foreground="{DynamicResource LinkBrush}" />
+                                            <TextBlock Text="{Binding NewPrice}" IsVisible="{Binding HasNewPrice}" Foreground="{DynamicResource LinkBrush}" FontWeight="SemiBold" />
+                                        </StackPanel>
+                                        <TextBlock Grid.Column="3" Classes="cell" Text="{Binding Type}" Foreground="{Binding TypeBrush, TargetNullValue={x:Static AvaloniaProperty.UnsetValue}}" />
+                                        <TextBlock Grid.Column="4" Classes="cell" Classes.dimmed="{Binding IsEmpty}" Text="{Binding Content}" ToolTip.Tip="{Binding Content}" />
+                                        <TextBlock Grid.Column="5" Classes="cell" Text="{Binding Duration}" ToolTip.Tip="{Binding Duration}" />
+                                        <TextBlock Grid.Column="6" Classes="cell" Text="{Binding Answer}" ToolTip.Tip="{Binding Answer}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.DataTemplates>
+                        </b:ToolListBox>
+                        <TextBlock Grid.Row="1" Classes="emptyTable" Text="{h:Loc Ru='Нет вопросов, которые подходят под фильтр', En='No questions match the filter'}" IsVisible="{Binding !Table.VisibleRows.Count}" />
+                    </Grid>
+                </Border>
+
+                <GridSplitter Grid.Row="4" ResizeDirection="Rows" Background="Transparent" />
+
+                <!-- Preview -->
+                <Border Grid.Row="5" Classes="table">
+                    <Grid RowDefinitions="Auto,*">
+                        <Border Classes="tableHeader">
+                            <StackPanel Spacing="4">
+                                <TextBlock Text="{Binding PreviewText}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource WindowForegroundBrush}" />
+                                <TextBlock Text="{Binding NotesText}" TextWrapping="Wrap" IsVisible="{Binding NotesText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                <Grid ColumnDefinitions="100,1*,1.4*,1.4*" IsVisible="{Binding Changes.Count}">
+                                    <TextBlock Text="{h:Loc Ru='Где', En='Where'}" />
+                                    <TextBlock Grid.Column="1" Text="{h:Loc Ru='Что', En='What'}" />
+                                    <TextBlock Grid.Column="2" Text="{h:Loc Ru='Сейчас', En='Now'}" />
+                                    <TextBlock Grid.Column="3" Text="{h:Loc Ru='Станет', En='After'}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+                        <ListBox x:Name="changes" Grid.Row="1" Classes="table" ItemsSource="{Binding Changes}">
+                            <ListBox.DataTemplates>
+                                <DataTemplate x:DataType="b:PreviewGroupRow">
+                                    <Grid ColumnDefinitions="Auto,*">
+                                        <TextBlock Classes="round" Text="{Binding Round}" />
+                                        <TextBlock Grid.Column="1" Classes="cell" Text="{Binding Theme}" FontWeight="SemiBold" />
+                                    </Grid>
+                                </DataTemplate>
+                                <DataTemplate x:DataType="b:PreviewItem">
+                                    <Grid ColumnDefinitions="100,1*,1.4*,1.4*" Background="Transparent">
+                                        <TextBlock Classes="cell" Classes.dimmed="{Binding !IsFirst}" Text="{Binding Element}" />
+                                        <TextBlock Grid.Column="1" Classes="cell" Text="{Binding Property}" />
+                                        <TextBlock Grid.Column="2" Classes="cell" Text="{Binding OldValue}" Foreground="{DynamicResource SecondaryForegroundBrush}" ToolTip.Tip="{Binding OldValue}" />
+                                        <TextBlock Grid.Column="3" Classes="cell" Text="{Binding NewValue}" ToolTip.Tip="{Binding NewValue}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.DataTemplates>
+                        </ListBox>
+                        <TextBlock Grid.Row="1" Classes="emptyTable" Text="{Binding EmptyText}" IsVisible="{Binding EmptyText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </Grid>
+                </Border>
+            </Grid>
+
+            <GridSplitter Grid.Column="1" ResizeDirection="Columns" Background="Transparent" />
+
+            <!-- Operations -->
+            <Border Grid.Column="2" Classes="table" Background="{DynamicResource EditPanelBrush}">
+                <ScrollViewer x:Name="operations">
+                    <StackPanel Margin="12,2,16,12" DataContext="{Binding Options}">
+                        <TextBlock Classes="group" Text="{h:Loc Ru='Вопросы', En='Questions'}" />
+
+                        <CheckBox Content="{h:Loc Ru='Порядок вопросов в теме', En='Order of questions in a theme'}" IsChecked="{Binding IsOrderEnabled}" />
+                        <StackPanel Classes="parameters" IsVisible="{Binding IsOrderEnabled}">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <ComboBox SelectedIndex="{Binding OrderMode}" AutomationProperties.Name="{h:Loc Ru='Порядок вопросов в теме', En='Order of questions in a theme'}" HorizontalAlignment="Stretch">
+                                    <ComboBoxItem Content="{h:Loc Ru='Отсортировать по стоимости', En='Sort by price'}" />
+                                    <ComboBoxItem Content="{h:Loc Ru='Перемешать', En='Shuffle'}" />
+                                </ComboBox>
+                                <Button x:Name="reshuffleButton" Grid.Column="1" Classes="link" Margin="8,0,0,0" Content="{h:Loc Ru='Ещё раз', En='Again'}" IsVisible="{Binding IsShuffle}" />
+                            </Grid>
+                            <TextBlock Classes="hint" IsVisible="{Binding IsShuffle}" Text="{h:Loc Ru='Стоимости остаются на своих местах', En='Prices stay in their places'}" />
+                        </StackPanel>
+
+                        <CheckBox x:Name="priceCheck" Content="{x:Static p:Resources.Price}" IsChecked="{Binding IsPriceEnabled}" />
+                        <StackPanel Classes="parameters" IsVisible="{Binding IsPriceEnabled}">
+                            <ComboBox SelectedIndex="{Binding PriceMode}" AutomationProperties.Name="{x:Static p:Resources.Price}" HorizontalAlignment="Stretch">
+                                <ComboBoxItem Content="{h:Loc Ru='По возрастанию в каждой теме', En='Progression in each theme'}" />
+                                <ComboBoxItem Content="{h:Loc Ru='Умножить и прибавить', En='Multiply and add'}" />
+                                <ComboBoxItem Content="{h:Loc Ru='Одинаковая', En='The same value'}" />
+                            </ComboBox>
+                            <StackPanel Classes="line" IsVisible="{Binding IsProgression}">
+                                <TextBlock Text="{h:Loc Ru='Первый вопрос', En='First question'}" />
+                                <c:NumberBox x:Name="firstPrice" AutomationProperties.Name="{h:Loc Ru='Первый вопрос', En='First question'}" Value="{Binding FirstPrice}" Maximum="1000000" Step="100" />
+                                <TextBlock Text="{h:Loc Ru='шаг', En='step'}" />
+                                <c:NumberBox x:Name="priceStep" AutomationProperties.Name="{h:Loc Ru='Шаг', En='Step'}" Value="{Binding PriceStep}" Minimum="-1000000" Maximum="1000000" Step="100" />
+                            </StackPanel>
+                            <CheckBox IsVisible="{Binding IsProgression}" Content="{h:Loc Ru='Умножать на номер раунда: ×1, ×2, ×3…', En='Multiply by the round number: ×1, ×2, ×3…'}" IsChecked="{Binding MultiplyByRound}" />
+                            <StackPanel Classes="line" IsVisible="{Binding IsPriceFormula}">
+                                <TextBlock Text="{h:Loc Ru='Умножить на', En='Multiply by'}" />
+                                <TextBox Text="{Binding PriceFactor}" AutomationProperties.Name="{h:Loc Ru='Умножить на', En='Multiply by'}" />
+                                <TextBlock Text="{h:Loc Ru='и прибавить', En='and add'}" />
+                                <c:NumberBox Value="{Binding PriceAddend}" AutomationProperties.Name="{h:Loc Ru='Прибавить', En='Add'}" Minimum="-1000000" Maximum="1000000" Step="100" />
+                            </StackPanel>
+                            <StackPanel Classes="line" IsVisible="{Binding IsPriceValue}">
+                                <TextBlock Text="{x:Static p:Resources.Price}" />
+                                <c:NumberBox Value="{Binding Price}" AutomationProperties.Name="{x:Static p:Resources.Price}" Maximum="1000000" Step="100" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <CheckBox Content="{x:Static p:Resources.QuestionType}" IsChecked="{Binding IsQuestionTypeEnabled}" />
+                        <StackPanel Classes="parameters" IsVisible="{Binding IsQuestionTypeEnabled}">
+                            <c:OptionPicker Options="{x:Static s:OptionLists.QuestionTypes}" AutomationProperties.Name="{x:Static p:Resources.QuestionType}" Value="{Binding QuestionType}" HorizontalAlignment="Stretch" />
+                            <TextBlock Classes="hint" Text="{Binding QuestionTypeHint}" />
+                        </StackPanel>
+
+                        <TextBlock Classes="group" Text="{h:Loc Ru='Содержимое', En='Content'}" />
+
+                        <CheckBox x:Name="durationCheck" Content="{h:Loc Ru='Время показа', En='Display time'}" IsChecked="{Binding IsDurationEnabled}" />
+                        <StackPanel Classes="parameters" IsVisible="{Binding IsDurationEnabled}">
+                            <ComboBox x:Name="durationMode" AutomationProperties.Name="{h:Loc Ru='Время показа', En='Display time'}" SelectedIndex="{Binding DurationMode}" HorizontalAlignment="Stretch">
+                                <ComboBoxItem Content="{h:Loc Ru='Задать каждому элементу', En='Set for each item'}" />
+                                <ComboBoxItem Content="{h:Loc Ru='Распределить общее время по кадрам', En='Distribute the total time over frames'}" />
+                                <ComboBoxItem Content="{h:Loc Ru='Умножить', En='Multiply'}" />
+                                <ComboBoxItem Content="{h:Loc Ru='Убрать (определяет игра)', En='Remove (the game decides)'}" />
+                            </ComboBox>
+                            <StackPanel Classes="line" IsVisible="{Binding IsDurationValue}">
+                                <TextBlock Text="{x:Static p:Resources.Duration}" />
+                                <c:NumberBox Value="{Binding Duration}" AutomationProperties.Name="{x:Static p:Resources.Duration}" Minimum="1" Maximum="3600" />
+                                <TextBlock Text="{x:Static p:Resources.Seconds}" />
+                            </StackPanel>
+                            <StackPanel Classes="line" IsVisible="{Binding IsDurationTotal}">
+                                <TextBlock Text="{h:Loc Ru='Всего на вопрос', En='Total per question'}" />
+                                <c:NumberBox x:Name="totalDuration" AutomationProperties.Name="{h:Loc Ru='Всего на вопрос', En='Total per question'}" Value="{Binding TotalDuration}" Minimum="1" Maximum="3600" />
+                                <TextBlock Text="{x:Static p:Resources.Seconds}" />
+                            </StackPanel>
+                            <TextBlock Classes="hint" IsVisible="{Binding IsDurationTotal}" Text="{h:Loc Ru='Время делится поровну, остаток достаётся первым кадрам. Элементы, которые показываются вместе, считаются одним кадром.', En='The time is divided equally, the remainder goes to the first frames. Items which are shown together are a single frame.'}" />
+                            <StackPanel Classes="line" IsVisible="{Binding IsDurationFactor}">
+                                <TextBlock Text="{h:Loc Ru='Умножить на', En='Multiply by'}" />
+                                <TextBox Text="{Binding DurationMultiplier}" AutomationProperties.Name="{h:Loc Ru='Умножить на', En='Multiply by'}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <CheckBox Content="{h:Loc Ru='Показ вместе со следующим элементом', En='Showing together with the next item'}" IsChecked="{Binding IsWaitEnabled}" />
+                        <StackPanel Classes="parameters" IsVisible="{Binding IsWaitEnabled}">
+                            <ComboBox SelectedIndex="{Binding WaitMode}" AutomationProperties.Name="{h:Loc Ru='Показ вместе со следующим элементом', En='Showing together with the next item'}" HorizontalAlignment="Stretch">
+                                <ComboBoxItem Content="{h:Loc Ru='Ждать окончания элемента', En='Wait for the end of the item'}" />
+                                <ComboBoxItem Content="{h:Loc Ru='Показывать вместе со следующим', En='Show together with the next one'}" />
+                            </ComboBox>
+                        </StackPanel>
+
+                        <StackPanel Classes="parameters" IsVisible="{Binding IsContentEnabled}">
+                            <TextBlock Classes="hint" Text="{h:Loc Ru='Для чего менять время и показ:', En='Change time and showing of:'}" />
+                            <WrapPanel ItemSpacing="14">
+                                <CheckBox Content="{h:Loc Ru='изображения', En='images'}" IsChecked="{Binding HasImages}" />
+                                <CheckBox Content="{h:Loc Ru='текст', En='texts'}" IsChecked="{Binding HasTexts}" />
+                                <CheckBox Content="{h:Loc Ru='аудио', En='audio'}" IsChecked="{Binding HasAudio}" />
+                                <CheckBox Content="{h:Loc Ru='видео', En='video'}" IsChecked="{Binding HasVideo}" />
+                                <CheckBox Content="HTML" IsChecked="{Binding HasHtml}" />
+                                <CheckBox Content="{h:Loc Ru='также в сложном ответе', En='also in the complex answer'}" IsChecked="{Binding IncludeAnswer}" />
+                            </WrapPanel>
+                        </StackPanel>
+
+                        <CheckBox Content="{h:Loc Ru='Размещение', En='Placement'}" IsChecked="{Binding IsPlacementEnabled}" />
+                        <StackPanel Classes="parameters" IsVisible="{Binding IsPlacementEnabled}">
+                            <ComboBox SelectedIndex="{Binding PlacementMode}" AutomationProperties.Name="{h:Loc Ru='Размещение', En='Placement'}" HorizontalAlignment="Stretch">
+                                <ComboBoxItem Content="{h:Loc Ru='Текст — на экране', En='Texts on the screen'}" />
+                                <ComboBoxItem Content="{h:Loc Ru='Текст — устно, читает ведущий', En='Texts are read by the showman'}" />
+                                <ComboBoxItem Content="{h:Loc Ru='Аудио — фоном', En='Audio in background'}" />
+                            </ComboBox>
+                        </StackPanel>
+
+                        <TextBlock Classes="group" Text="{h:Loc Ru='Ответы', En='Answers'}" />
+
+                        <CheckBox Content="{x:Static p:Resources.AnswerType}" IsChecked="{Binding IsAnswerTypeEnabled}" />
+                        <StackPanel Classes="parameters" IsVisible="{Binding IsAnswerTypeEnabled}">
+                            <c:OptionPicker Options="{x:Static s:OptionLists.AnswerTypes}" AutomationProperties.Name="{x:Static p:Resources.AnswerType}" Value="{Binding AnswerType}" HorizontalAlignment="Stretch" />
+                            <TextBlock Classes="hint" Text="{Binding AnswerTypeHint}" />
+                        </StackPanel>
+
+                        <CheckBox Content="{h:Loc Ru='Порядок вариантов ответа', En='Order of answer options'}" IsChecked="{Binding IsOptionsEnabled}" />
+                        <StackPanel Classes="parameters" IsVisible="{Binding IsOptionsEnabled}">
+                            <Grid ColumnDefinitions="*,Auto">
+                                <ComboBox SelectedIndex="{Binding OptionsMode}" AutomationProperties.Name="{h:Loc Ru='Порядок вариантов ответа', En='Order of answer options'}" HorizontalAlignment="Stretch">
+                                    <ComboBoxItem Content="{h:Loc Ru='Перемешать', En='Shuffle'}" />
+                                    <ComboBoxItem Content="{h:Loc Ru='Отсортировать', En='Sort'}" />
+                                </ComboBox>
+                                <Button x:Name="reshuffleOptionsButton" Grid.Column="1" Classes="link" Margin="8,0,0,0" Content="{h:Loc Ru='Ещё раз', En='Again'}" IsVisible="{Binding IsOptionsShuffle}" />
+                            </Grid>
+                            <TextBlock Classes="hint" Text="{h:Loc Ru='Правильный вариант остаётся правильным', En='The right option stays right'}" />
+                        </StackPanel>
+
+                        <CheckBox Content="{h:Loc Ru='Дополнительные правильные ответы', En='More right answers'}" IsChecked="{Binding IsVariantsEnabled}" />
+                        <StackPanel Classes="parameters" IsVisible="{Binding IsVariantsEnabled}">
+                            <CheckBox Content="{h:Loc Ru='Без года: «Муха (1986)»', En='Without the year: King Kong (2005)'}" IsChecked="{Binding AnswersWithoutYear}" />
+                            <CheckBox Content="{h:Loc Ru='Два названия отдельно: «Рио / RIO»', En='Two titles separately: Рио / RIO'}" IsChecked="{Binding SeparateAnswers}" />
+                            <CheckBox Content="{h:Loc Ru='Без подзаголовка: «Терминатор: Генезис»', En='Without the subtitle: Terminator: Genisys'}" IsChecked="{Binding AnswersWithoutSubtitle}" />
+                            <CheckBox Content="{h:Loc Ru='С буквой «е» вместо «ё»: «Самолёты»', En='With the letter «е» instead of «ё»'}" IsChecked="{Binding AnswersWithoutYo}" />
+                            <TextBlock Classes="hint" Text="{h:Loc Ru='Повторяющиеся ответы не добавляются', En='Repeated answers are not added'}" />
+                        </StackPanel>
+
+                        <CheckBox Content="{h:Loc Ru='Время на ответ', En='Time for the answer'}" IsChecked="{Binding IsAnswerTimeEnabled}" />
+                        <StackPanel Classes="parameters" IsVisible="{Binding IsAnswerTimeEnabled}">
+                            <StackPanel Classes="line">
+                                <ComboBox SelectedIndex="{Binding AnswerTimeMode}" AutomationProperties.Name="{h:Loc Ru='Время на ответ', En='Time for the answer'}" Width="190">
+                                    <ComboBoxItem Content="{h:Loc Ru='Задать', En='Set'}" />
+                                    <ComboBoxItem Content="{h:Loc Ru='Убрать (как в игре)', En='Remove (game default)'}" />
+                                </ComboBox>
+                                <c:NumberBox Value="{Binding AnswerTime}" AutomationProperties.Name="{h:Loc Ru='Время на ответ', En='Time for the answer'}" Minimum="1" Maximum="120" IsVisible="{Binding HasAnswerTime}" />
+                                <TextBlock Text="{x:Static p:Resources.Seconds}" IsVisible="{Binding HasAnswerTime}" />
+                            </StackPanel>
+                        </StackPanel>
+
+                        <TextBlock Classes="group" Text="{h:Loc Ru='Авторы, источники, комментарии', En='Authors, sources, comments'}" />
+                        <ComboBox ItemsSource="{Binding InfoTargets}" AutomationProperties.Name="{h:Loc Ru='Авторы, источники, комментарии', En='Authors, sources, comments'}" SelectedIndex="{Binding InfoTarget}" Width="140" Margin="0,2,0,4" />
+                        <ItemsControl ItemsSource="{Binding InfoFields}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="b:InfoFieldOptions">
+                                    <StackPanel>
+                                        <CheckBox Content="{Binding Title}" IsChecked="{Binding IsEnabled}" />
+                                        <Grid ColumnDefinitions="144,*" Margin="28,0,0,8" IsVisible="{Binding IsEnabled}">
+                                            <ComboBox ItemsSource="{Binding Actions}" AutomationProperties.Name="{Binding Title}" SelectedIndex="{Binding Action}" HorizontalAlignment="Stretch" Margin="0,0,8,0" />
+                                            <TextBox Grid.Column="1" Text="{Binding Text}" sp:SpellCheck.Kind="{Binding Spelling}" AutomationProperties.Name="{Binding Title}" IsVisible="{Binding HasText}" />
+                                        </Grid>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock Classes="hint" Text="{h:Loc Ru='Нескольких авторов или источников разделяйте точкой с запятой', En='Separate several authors or sources by semicolons'}" />
+
+                        <TextBlock Classes="group" Text="{h:Loc Ru='Тексты', En='Texts'}" />
+
+                        <CheckBox Content="{h:Loc Ru='Исправить оформление текстов', En='Clean texts up'}" IsChecked="{Binding IsCleanupEnabled}" />
+                        <StackPanel Classes="parameters" IsVisible="{Binding IsCleanupEnabled}" Spacing="0">
+                            <CheckBox Content="{h:Loc Ru='Убрать лишние пробелы', En='Remove extra spaces'}" IsChecked="{Binding FixSpaces}" />
+                            <CheckBox Content="{h:Loc Ru='Кавычки «ёлочки», тире и многоточие', En='Typographic quotes, dashes and ellipsis'}" IsChecked="{Binding FixTypography}" />
+                            <CheckBox Content="{h:Loc Ru='Убрать точку в конце', En='Remove the final dot'}" IsChecked="{Binding RemoveFinalDot}" />
+                            <CheckBox Content="{h:Loc Ru='Начинать с заглавной буквы', En='Start with a capital letter'}" IsChecked="{Binding CapitalLetter}" />
+                            <TextBlock Classes="hint" Margin="0,6,0,0" Text="{h:Loc Ru='Где исправлять:', En='Where:'}" />
+                            <WrapPanel ItemSpacing="14">
+                                <CheckBox Content="{h:Loc Ru='названия', En='names'}" IsChecked="{Binding CleanNames}" />
+                                <CheckBox Content="{h:Loc Ru='вопросы', En='questions'}" IsChecked="{Binding CleanQuestions}" />
+                                <CheckBox Content="{h:Loc Ru='ответы', En='answers'}" IsChecked="{Binding CleanAnswers}" />
+                                <CheckBox Content="{h:Loc Ru='комментарии', En='comments'}" IsChecked="{Binding CleanComments}" />
+                            </WrapPanel>
+                        </StackPanel>
+
+                        <TextBlock Classes="group" Text="{h:Loc Ru='Темы и раунды, в которых отмечены вопросы', En='Themes and rounds with selected questions'}" />
+
+                        <CheckBox Content="{h:Loc Ru='Названия тем', En='Theme names'}" IsChecked="{Binding IsThemeNamesEnabled}" />
+                        <StackPanel Classes="parameters" IsVisible="{Binding IsThemeNamesEnabled}">
+                            <TextBox Text="{Binding ThemeTemplate}" AutomationProperties.Name="{h:Loc Ru='Названия тем', En='Theme names'}" />
+                            <StackPanel Classes="line">
+                                <TextBlock Text="{h:Loc Ru='Начать с', En='Start from'}" />
+                                <c:NumberBox Value="{Binding ThemeStart}" AutomationProperties.Name="{h:Loc Ru='Начать с', En='Start from'}" Maximum="10000" />
+                                <CheckBox Content="{h:Loc Ru='в каждом раунде заново', En='restart in every round'}" IsChecked="{Binding RestartThemes}" />
+                            </StackPanel>
+                            <TextBlock Classes="hint" Text="{x:Static b:BulkEditOptions.ThemeTemplateHint}" />
+                        </StackPanel>
+
+                        <CheckBox Content="{h:Loc Ru='Названия раундов', En='Round names'}" IsChecked="{Binding IsRoundNamesEnabled}" />
+                        <StackPanel Classes="parameters" IsVisible="{Binding IsRoundNamesEnabled}">
+                            <TextBox Text="{Binding RoundTemplate}" AutomationProperties.Name="{h:Loc Ru='Названия раундов', En='Round names'}" />
+                            <StackPanel Classes="line">
+                                <TextBlock Text="{h:Loc Ru='Начать с', En='Start from'}" />
+                                <c:NumberBox Value="{Binding RoundStart}" AutomationProperties.Name="{h:Loc Ru='Начать с', En='Start from'}" Maximum="10000" />
+                                <CheckBox Content="{h:Loc Ru='кроме финала', En='except the final'}" IsChecked="{Binding SkipFinal}" />
+                            </StackPanel>
+                            <TextBlock Classes="hint" Text="{x:Static b:BulkEditOptions.RoundTemplateHint}" />
+                        </StackPanel>
+
+                        <CheckBox Content="{h:Loc Ru='Тип раунда', En='Round type'}" IsChecked="{Binding IsRoundTypeEnabled}" />
+                        <StackPanel Classes="parameters" IsVisible="{Binding IsRoundTypeEnabled}">
+                            <c:OptionPicker Options="{x:Static s:OptionLists.RoundTypes}" AutomationProperties.Name="{h:Loc Ru='Тип раунда', En='Round type'}" Value="{Binding RoundType}" HorizontalAlignment="Stretch" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+
+        <!-- Result and buttons -->
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
+            <TextBlock x:Name="errorText" Classes="error" Text="{Binding ErrorText}" VerticalAlignment="Center" />
+            <b:ToolResultView x:Name="result" IsVisible="{Binding ErrorText, Converter={x:Static ObjectConverters.IsNull}}" />
+            <Button x:Name="closeButton" Grid.Column="1" Classes="dialog" Content="{x:Static p:Resources.Close}" />
+            <Button x:Name="applyButton" Grid.Column="2" Classes="dialog accent" Content="{h:Loc Ru='Применить', En='Apply'}" IsDefault="True" IsEnabled="{Binding CanApply}" />
+        </Grid>
+    </Grid>
+</b:ToolWindow>

@@ -1,0 +1,23 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/SIQuester/SIQuester.Avalonia/SIQuester.Avalonia.csproj" />
+    <Project Path="src/SIQuester/SIQuester.ViewModel/SIQuester.ViewModel.csproj" />
+    <Project Path="src/SIQuester/QTxtConverter/QTxtConverter.csproj" />
+  </Folder>
+  <Folder Name="/src/Common/">
+    <Project Path="src/Common/Notions/Notions.csproj" />
+    <Project Path="src/Common/SIEngine.Core/SIEngine.Core.csproj" />
+    <Project Path="src/Common/SIEngine/SIEngine.csproj" />
+    <Project Path="src/Common/SIPackages/SIPackages.csproj" />
+    <Project Path="src/Common/SIStorageService.ViewModel/SIStorageService.ViewModel.csproj" />
+    <Project Path="src/Common/Utils/Utils.csproj" />
+  </Folder>
+  <Folder Name="/test/">
+    <Project Path="test/SIQuester/SIQuester.Avalonia.Tests/SIQuester.Avalonia.Tests.csproj" />
+    <Project Path="test/SIQuester/SIQuester.ViewModel.Tests/SIQuester.ViewModel.Tests.csproj" />
+    <Project Path="test/Common/Notions.Tests/Notions.Tests.csproj" />
+    <Project Path="test/Common/SIEngine.Core.Tests/SIEngine.Core.Tests.csproj" />
+    <Project Path="test/Common/SIEngine.Tests/SIEngine.Tests.csproj" />
+    <Project Path="test/Common/SIPackages.Tests/SIPackages.Tests.csproj" />
+  </Folder>
+</Solution>
