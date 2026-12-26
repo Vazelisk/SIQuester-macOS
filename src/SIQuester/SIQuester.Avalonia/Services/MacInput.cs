@@ -1,14 +1,17 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Platform;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
+using SIQuester.Mac.Helpers;
+using SIQuester.Mac.Views;
 
 namespace SIQuester.Mac.Services;
 
 /// <summary>
 /// Adds input which works in all Mac applications but is not supported by Avalonia:
-/// Control+click, characters from the system panel with emoji, movement to the edges of a text.
+/// Control+click, characters from the system panel with emoji, movement to the edges of a text, shortcuts of the menu inside of web pages.
 /// </summary>
 internal static class MacInput
 {
@@ -34,7 +37,8 @@ internal static class MacInput
             InputElement.PointerPressedEvent.AddClassHandler<Window>(OnPressed, RoutingStrategies.Tunnel),
             InputElement.PointerReleasedEvent.AddClassHandler<Window>(OnReleased, RoutingStrategies.Tunnel),
             InputElement.GotFocusEvent.AddClassHandler<TextBox>((field, _) => LastField.SetTarget(field)),
-            InputElement.TextInputEvent.AddClassHandler<Window>(OnTextInput)
+            InputElement.TextInputEvent.AddClassHandler<Window>(OnTextInput),
+            InputElement.KeyDownEvent.AddClassHandler<NativeWebView>(OnPageKeyDown)
         ];
 
         // Cmd+arrows: Avalonia knows only Cmd+Home and Cmd+End, but there are no such keys on MacBooks
@@ -88,6 +92,18 @@ internal static class MacInput
             _isControlClick = false;
             e.Handled = true;
             (e.Source as Interactive)?.RaiseEvent(new PointerReleasedEventArgs(e.Source, e.Pointer, window, e.GetPosition(null), e.Timestamp, properties, KeyModifiers.None, MouseButton.Right));
+        }
+    }
+
+    /// <summary>
+    /// Executes the command of the menu. When a web page has the focus, it takes all shortcuts and the system does not offer them to the menu any more.
+    /// </summary>
+    private static void OnPageKeyDown(NativeWebView page, KeyEventArgs e)
+    {
+        if (!e.Handled && e.KeyModifiers.IsCommand() && MainMenu.Find(TopLevel.GetTopLevel(page), e) is { } item)
+        {
+            e.Handled = true;
+            ((INativeMenuItemExporterEventsImplBridge)item).RaiseClicked();
         }
     }
 

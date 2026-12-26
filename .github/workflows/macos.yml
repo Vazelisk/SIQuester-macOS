@@ -54,6 +54,13 @@ jobs:
             dist/*.dmg
             screenshots/*.png
 
+      # A single file is not archived: the screenshot can be viewed in a browser
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          path: screenshots/*.png
+          archive: false
+
   # Interface tests take about half an hour on a fast computer. Disk images are available earlier, only a release waits for the tests
   test:
     name: Tests (${{ matrix.runner }})
@@ -90,6 +97,7 @@ jobs:
 
       - uses: actions/download-artifact@v8
         with:
+          pattern: SIQuester-*
           path: artifacts
 
       - name: Create a release draft

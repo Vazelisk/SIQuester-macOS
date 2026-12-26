@@ -47,6 +47,22 @@ internal static partial class MainMenu
     }
 
     /// <summary>
+    /// Finds an enabled command of the system menu by its shortcut.
+    /// </summary>
+    /// <param name="window">Active window. Only the main window has its own menus, for others the menu with the application name is shown.</param>
+    /// <param name="e">Pressed keys.</param>
+    public static NativeMenuItem? Find(TopLevel? window, KeyEventArgs e)
+    {
+        return new[] { window == null ? null : NativeMenu.GetMenu(window), Application.Current == null ? null : NativeMenu.GetMenu(Application.Current) }
+            .OfType<NativeMenu>()
+            .SelectMany(GetItems)
+            .FirstOrDefault(item => item.IsEnabled && item.Gesture?.Matches(e) == true);
+
+        static IEnumerable<NativeMenuItem> GetItems(NativeMenu menu) =>
+            menu.Items.OfType<NativeMenuItem>().SelectMany(item => item.Menu == null ? [item] : GetItems(item.Menu));
+    }
+
+    /// <summary>
     /// Fills the menu with the application name. The menu itself must not be replaced: it has already been exported to the system.
     /// </summary>
     /// <remarks>

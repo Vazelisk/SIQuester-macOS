@@ -15,6 +15,7 @@ using SIQuester.Mac.Views.Editors;
 using SIQuester.Mac.Views.Sidebar;
 using SIQuester.Mac.Views.Tree;
 using SIQuester.Model;
+using SIQuester.ViewModel;
 using System.Reflection;
 
 namespace SIQuester.Mac.Tests;
@@ -161,6 +162,38 @@ internal sealed class MacInputTests
     /// <summary>
     /// Turns the input of macOS on until the end of the test.
     /// </summary>
+    /// <summary>
+    /// A web page with the focus (the game board, the player of media files) gets all keys first, so the system menu does not see its shortcuts.
+    /// </summary>
+    [AvaloniaTest]
+    public async Task ShortcutsOfMenu_WorkInsideOfWebPage()
+    {
+        using var input = Register();
+        using var host = await AppHost.StartAsync(TestPackages.CreateSimple());
+        var page = new NativeWebView { Width = 10, Height = 10 };
+        host.Window.FindDescendant<Panel>()!.Children.Add(page);
+        await host.LayoutAsync();
+
+        Assert.That(await PressAsync(Key.OemComma, PlatformKeys.CommandModifier), Is.True);
+        Assert.That(host.Main.DocList.Last(), Is.InstanceOf<SettingsViewModel>(), "Menu with the application name");
+
+        Assert.That(await PressAsync(Key.W, PlatformKeys.CommandModifier), Is.True);
+        Assert.That(host.Main.DocList, Has.Count.EqualTo(1), "Menu of the main window");
+
+        // Everything else belongs to the page
+        Assert.That(await PressAsync(Key.W, KeyModifiers.None), Is.False);
+        Assert.That(await PressAsync(Key.J, PlatformKeys.CommandModifier), Is.False);
+        Assert.That(host.Main.DocList, Has.Count.EqualTo(1));
+
+        async Task<bool> PressAsync(Key key, KeyModifiers modifiers)
+        {
+            var e = new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Source = page, Key = key, KeyModifiers = modifiers };
+            page.RaiseEvent(e);
+            await host.LayoutAsync(200);
+            return e.Handled;
+        }
+    }
+
     internal static IDisposable Register() => MacInput.Register(Application.Current!.PlatformSettings!.HotkeyConfiguration);
 
     private static async Task ControlClickAsync(TreeHost host, Point point)

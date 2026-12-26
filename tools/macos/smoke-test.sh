@@ -14,6 +14,9 @@ folder=$(mktemp -d)
 export SIQUESTER_DATA_DIR="$folder/data"
 log="$SIQUESTER_DATA_DIR/Logs"
 
+# Shows which file was checked: a published image must have the same checksum
+shasum -a 256 "$image"
+
 hdiutil verify -quiet "$image"
 hdiutil attach -quiet -nobrowse -readonly -mountpoint "$volume" "$image"
 cp -R "$volume/SIQuester.app" "$folder/"
