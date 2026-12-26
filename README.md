@@ -14,20 +14,19 @@ GitHub собирает программу, запускает её и прог�
 
 ## Установка
 
-Готовые файлы появятся на странице [Releases](https://github.com/Vazelisk/SIQuester-macOS/releases). Пока их там нет, программу можно
-[собрать из исходного кода](#сборка-из-исходного-кода).
+Скачайте файл для своего Mac:
 
 | Mac | Файл |
 |---|---|
-| Apple Silicon (M1 и новее) | `SIQuester-1.1.0-Apple-Silicon.dmg` |
-| Intel | `SIQuester-1.1.0-Intel.dmg` |
+| Apple Silicon (M1 и новее) | [SIQuester-1.1.0-Apple-Silicon.dmg](https://github.com/Vazelisk/SIQuester-macOS/releases/download/v1.1.0/SIQuester-1.1.0-Apple-Silicon.dmg) |
+| Intel | [SIQuester-1.1.0-Intel.dmg](https://github.com/Vazelisk/SIQuester-macOS/releases/download/v1.1.0/SIQuester-1.1.0-Intel.dmg) |
 
 Какой у вас Mac: меню Apple (яблоко в левом верхнем углу экрана) → «Об этом Mac». Если указан чип Apple, нужен первый файл,
-если процессор Intel, второй.
+если процессор Intel, второй. Все версии лежат на странице [Releases](https://github.com/Vazelisk/SIQuester-macOS/releases).
 
 1. Откройте `.dmg` и перетащите **SIQuester** на папку **Applications** («Программы»).
-2. Запустите SIQuester из «Программ». macOS его остановит: «Файл «SIQuester.app» не был открыт. Apple не удалось подтвердить,
-   что файл «SIQuester.app» не содержит вредоносного ПО…». Так macOS 15 и новее встречает все программы без платного сертификата Apple.
+2. Запустите SIQuester из «Программ». macOS его остановит: «Файл «SIQuester» не был открыт. Apple не удалось подтвердить,
+   что файл «SIQuester» не содержит вредоносного ПО…». Так macOS 15 и новее встречает все программы без платного сертификата Apple.
    Нажмите серую кнопку **«Готово»**. Синюю кнопку «Переместить в Корзину» не нажимайте: она удалит программу.
 3. Откройте **Системные настройки → Конфиденциальность и безопасность** и прокрутите вниз до раздела «Безопасность».
    Рядом с сообщением, что SIQuester заблокирован, нажмите **«Все равно открыть»**.
@@ -38,8 +37,8 @@ GitHub собирает программу, запускает её и прог�
 - Кнопка «Все равно открыть» появляется после попытки запуска и видна около часа. Если её нет, запустите SIQuester ещё раз и вернитесь в настройки.
   В некоторых версиях macOS она называется «Подтвердить вход».
 - Если macOS так же остановит сам файл `.dmg`, разрешите его тем же способом.
-- На macOS 14 и старше проще: щёлкните по SIQuester в «Программах» с нажатой клавишей Control, выберите «Открыть» и ещё раз «Открыть».
-- Если macOS пишет, что приложение повреждено, выполните в «Терминале» команду и запустите SIQuester снова:
+- На macOS 14 и более ранних проще: щёлкните по SIQuester в «Программах» с нажатой клавишей Control, выберите «Открыть» и ещё раз «Открыть».
+- Если macOS пишет, что приложение повреждено, откройте «Терминал» («Программы» → «Утилиты»), вставьте команду, нажмите Return и запустите SIQuester снова:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/SIQuester.app
@@ -47,7 +46,7 @@ xattr -dr com.apple.quarantine /Applications/SIQuester.app
 
 Когда программа впервые обратится к папке «Документы», «Загрузки» или к Рабочему столу, macOS спросит разрешение: согласитесь.
 
-Требуется macOS 12 или новее; .NET 10, на котором работает программа, официально поддерживает macOS 15 и новее.
+Требуется macOS 12 или новее, проверена программа на macOS 15.
 Для работы с пакетами интернет не нужен. Файлы `.siq` открываются двойным щелчком.
 
 ## Возможности
@@ -131,19 +130,19 @@ SIQuester for macOS is an unofficial native version of [SIQuester](https://vladi
 It is made for Apple Silicon and Intel Macs, needs no Windows, Wine or virtual machines and creates packages that are fully compatible with
 the original SIQuester and SIGame. The editing logic comes from the [original source code](https://github.com/VladimirKhil/SI) by Vladimir Khil (MIT),
 the interface is rewritten with Avalonia. GitHub builds the application, starts it and runs the tests on real Intel and Apple Silicon Macs, but nobody has worked with it on a Mac yet.
-The film search (⌘L, it uses Wikidata) and online question libraries need the Internet, everything else works offline.
+Packages are edited without the Internet. It is needed only for the film search (⌘L, Wikidata), online libraries, question statistics and generation, and for files linked by URL.
 
-**Installation:** ready files will appear on the [Releases](https://github.com/Vazelisk/SIQuester-macOS/releases) page. Until then, build the application yourself.
+**Installation:** download the application for [Apple Silicon](https://github.com/Vazelisk/SIQuester-macOS/releases/download/v1.1.0/SIQuester-1.1.0-Apple-Silicon.dmg) (M1 and later) or [Intel](https://github.com/Vazelisk/SIQuester-macOS/releases/download/v1.1.0/SIQuester-1.1.0-Intel.dmg). All versions are on the [Releases](https://github.com/Vazelisk/SIQuester-macOS/releases) page.
 
 1. Open the `.dmg` and drag SIQuester to Applications.
-2. Start SIQuester. macOS 15 and later stops it: “SIQuester.app” Not Opened. The application is free and is not notarized by Apple.
+2. Start SIQuester. macOS 15 and later stops it: “SIQuester” Not Opened. The application is free and is not notarized by Apple.
    Click the grey button *Done*. The blue button *Move to Trash* would delete the application.
 3. Open *System Settings → Privacy & Security*, scroll down to *Security* and click *Open Anyway* next to the message about SIQuester.
    The button is available for about an hour after an attempt to start the application.
 4. Click *Open Anyway* in the second warning and confirm with your password or Touch ID. This is required once for every version.
 
 If macOS stops the `.dmg` too, allow it in the same way. On macOS 14 and earlier, Control-click SIQuester and choose *Open*.
-If macOS reports that the application is damaged, run `xattr -dr com.apple.quarantine /Applications/SIQuester.app`.
-macOS 12 or later is required. The interface is in Russian at the first start, English can be selected in the settings (⌘,).
+If macOS reports that the application is damaged, run `xattr -dr com.apple.quarantine /Applications/SIQuester.app` in Terminal.
+macOS 12 or later is required, the application has been tested on macOS 15. The interface starts in Russian. For English, open the settings (⌘,), choose English under *Язык приложения* and restart the application.
 
 **Building:** `bash tools/macos/build.sh` on a Mac, or `python tools/macos/package.py` on any system. See the commands above.
