@@ -105,7 +105,7 @@ pip install pycdlib
 python tools/macos/package.py
 ```
 
-В репозитории есть готовый сценарий GitHub Actions (`.github/workflows/macos.yml`): он прогоняет тесты, собирает образы и проверяет запуск
+В репозитории есть готовый сценарий GitHub Actions (`.github/workflows/macos.yml`): он собирает образы, проверяет запуск и прогоняет короткие тесты
 на настоящих Mac с Apple Silicon и Intel.
 
 | Папка | Содержимое |
