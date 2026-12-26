@@ -101,9 +101,30 @@ internal sealed class TestUser(AppHost host)
         window.MouseMove(point, modifiers);
         window.MouseDown(point, button, modifiers);
 
-        if (window.IsVisible) // It can be closed by a double click
+        if (window.IsVisible)
         {
             window.MouseUp(point, button, modifiers);
+        }
+
+        await host.LayoutAsync();
+    }
+
+    /// <summary>
+    /// Clicks twice without a pause: on a slow computer two separate clicks would not become a double click.
+    /// </summary>
+    public async Task DoubleClickAsync(Point point)
+    {
+        var window = Window;
+        window.MouseMove(point);
+
+        for (var i = 0; i < 2; i++)
+        {
+            window.MouseDown(point, MouseButton.Left);
+
+            if (window.IsVisible) // It can be closed by a double click
+            {
+                window.MouseUp(point, MouseButton.Left);
+            }
         }
 
         await host.LayoutAsync();

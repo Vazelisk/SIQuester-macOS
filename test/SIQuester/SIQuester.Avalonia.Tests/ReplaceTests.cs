@@ -200,7 +200,7 @@ internal sealed class ReplaceWindowTests
         Assert.That(viewModel.CheckedCount, Is.EqualTo(2));
         window.replacement.Focus();
         ToolInput.Press(window, Key.Enter);
-        await host.WaitAsync(() => viewModel.CanUndo);
+        await host.WaitAsync(() => viewModel is { CanUndo: true, Rows.Count: 1 }); // Texts are searched again after the replacement
 
         Assert.That(questions.Select(question => question.Right[0]), Is.EqualTo(new[] { "R1-1", "R1T1Q2", "R1-3" }));
         Assert.That((viewModel.ResultText, viewModel.Rows.Count, viewModel.Rows[0].IsChecked), Is.EqualTo(("Заменено: 2", 1, false)), "The skipped fragment stays unmarked");

@@ -144,9 +144,7 @@ internal sealed class DialogsTests
 
         await user.TypeAsync("не добавленный");
         var known = dialog.FindDescendant<ToggleButton>(button => Equals(button.Tag, "Аниме"))!;
-        var point = user.GetPoint(known);
-        await user.ClickAsync(point);
-        await user.ClickAsync(point);
+        await user.DoubleClickAsync(user.GetPoint(known));
         Assert.That(await task, Is.EqualTo(new[] { "Тест", "Аниме", "не добавленный" }), "The typed text is not lost");
 
         (task, _) = await OpenTagsAsync(host);

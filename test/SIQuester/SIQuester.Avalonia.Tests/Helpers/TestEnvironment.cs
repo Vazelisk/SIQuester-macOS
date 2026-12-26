@@ -110,9 +110,14 @@ internal static class TestEnvironment
     }
 
     /// <summary>
+    /// Milliseconds added to every drawing of the interface. The SIQ_SLOW variable imitates a slow computer: it helps to find tests which depend on the speed.
+    /// </summary>
+    public static int SlowPause { get; } = int.TryParse(Environment.GetEnvironmentVariable("SIQ_SLOW"), out var pause) ? pause : 0;
+
+    /// <summary>
     /// Limits of time are multiplied by this number: computers of GitHub are several times slower than usual ones.
     /// </summary>
-    public static int TimeFactor { get; } = Environment.GetEnvironmentVariable("CI") is { Length: > 0 } ? 4 : 1;
+    public static int TimeFactor { get; } = Environment.GetEnvironmentVariable("CI") is { Length: > 0 } || SlowPause > 0 ? 4 : 1;
 
     /// <summary>
     /// Folder for screenshots or null when they are not required. Set by the SIQ_SHOTS environment variable.

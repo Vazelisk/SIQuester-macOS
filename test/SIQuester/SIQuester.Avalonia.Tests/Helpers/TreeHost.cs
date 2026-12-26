@@ -19,6 +19,8 @@ namespace SIQuester.Mac.Tests.Helpers;
 /// </summary>
 internal sealed class TreeHost : IDisposable
 {
+    private int _dragCount;
+
     public AppHost App { get; }
 
     public TreeDocView View { get; }
@@ -150,6 +152,8 @@ internal sealed class TreeHost : IDisposable
     /// </summary>
     public async Task DragAsync(Point from, Point to, RawInputModifiers modifiers = RawInputModifiers.None)
     {
+        // Two quick presses at the same place are a double click: it would open the question and move the rows under the pointer
+        from += new Point(0, _dragCount++ % 2 * 3);
         App.Window.MouseMove(from);
         App.Window.MouseDown(from, MouseButton.Left);
         App.Window.MouseMove(from + new Point(0, 6), modifiers | RawInputModifiers.LeftMouseButton);

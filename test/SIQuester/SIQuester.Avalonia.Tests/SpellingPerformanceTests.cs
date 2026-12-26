@@ -44,7 +44,7 @@ internal sealed class SpellingPerformanceTests
         using var page = await ImportTextPage.OpenAsync();
         await page.Host.WaitForDictionariesAsync();
         page.TextBox.Text = CreateText(2000);
-        await page.Host.LayoutAsync();
+        page.Host.Window.UpdateLayout(); // Without waiting: on a slow computer the check would start before the dictionary becomes slow
 
         var requestCount = 0;
         var portions = new List<int>();
@@ -89,7 +89,7 @@ internal sealed class SpellingPerformanceTests
         using var page = await ImportTextPage.OpenAsync();
         await page.Host.WaitForDictionariesAsync();
         page.TextBox.Text = CreateText(500);
-        await page.Host.LayoutAsync();
+        page.Host.Window.UpdateLayout();
 
         engine.Requesting = _ => Thread.Sleep(1);
         page.TextBox.Focus();
